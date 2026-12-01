@@ -179,3 +179,24 @@ body {
   transform: translate(2px, 2px);
   box-shadow: none;
 }
+
+.test-row {
+  gap: 8px;
+}
+
+.pixel-select {
+  flex: 1;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff5e4;
+  background-color: #1e1620;
+  border: 2px solid #4a384e;
+  padding: 5px 6px;
+  cursor: pointer;
+}
+
+.pixel-btn-sm {
+  width: auto;
+  padding: 5px 12px;
+}

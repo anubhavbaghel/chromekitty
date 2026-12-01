@@ -119,6 +119,17 @@
       }
       Storage.getSettings().then(applySettings);
     });
+
+    chrome.runtime.onMessage.addListener((msg) => {
+      if (!msg || msg.type !== 'CHROME_KITTY_TEST_ANIMATION' || !isMounted || !animationController) {
+        return;
+      }
+      if (msg.animation === 'paw') {
+        animationController.triggerInteract();
+      } else {
+        animationController.playAutonomous(msg.animation);
+      }
+    });
   }
 
   init();

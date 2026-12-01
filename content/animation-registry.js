@@ -38,7 +38,7 @@
     },
     look: {
       name: 'look',
-      frames: buildFrameList('look', 7, 'look', 'png'),
+      frames: buildFrameList('look', 7, 'look', 'svg'),
       frameCount: 7,
       fps: 7,
       loop: false,
@@ -47,7 +47,7 @@
     },
     sit: {
       name: 'sit',
-      frames: buildFrameList('sit', 4),
+      frames: buildFrameList('sit', 4, 'sit', 'svg'),
       frameCount: 4,
       fps: 4,
       loop: true,
@@ -56,7 +56,7 @@
     },
     walk: {
       name: 'walk',
-      frames: buildFrameList('walk', 8),
+      frames: buildFrameList('walk', 8, 'walk', 'svg'),
       frameCount: 8,
       fps: 10,
       loop: true,
@@ -65,7 +65,7 @@
     },
     run: {
       name: 'run',
-      frames: buildFrameList('run', 6),
+      frames: buildFrameList('run', 6, 'run', 'svg'),
       frameCount: 6,
       fps: 12,
       loop: true,
@@ -74,7 +74,7 @@
     },
     sleep: {
       name: 'sleep',
-      frames: buildFrameList('sleep', 6),
+      frames: buildFrameList('sleep', 6, 'sleep', 'svg'),
       frameCount: 6,
       fps: 4,
       loop: true,
@@ -83,7 +83,7 @@
     },
     jump: {
       name: 'jump',
-      frames: buildFrameList('jump', 6),
+      frames: buildFrameList('jump', 6, 'jump', 'svg'),
       frameCount: 6,
       fps: 12,
       loop: false,
@@ -92,7 +92,7 @@
     },
     play: {
       name: 'play',
-      frames: buildFrameList('play', 6),
+      frames: buildFrameList('play', 6, 'play', 'svg'),
       frameCount: 6,
       fps: 8,
       loop: true,
@@ -101,7 +101,7 @@
     },
     paw: {
       name: 'paw',
-      frames: buildFrameList('paw', 4),
+      frames: buildFrameList('paw', 4, 'paw', 'svg'),
       frameCount: 4,
       fps: 10,
       loop: false,
@@ -110,7 +110,7 @@
     },
     scratch: {
       name: 'scratch',
-      frames: buildFrameList('scratch', 6),
+      frames: buildFrameList('scratch', 6, 'scratch', 'svg'),
       frameCount: 6,
       fps: 8,
       loop: true,

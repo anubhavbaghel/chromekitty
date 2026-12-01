@@ -2,6 +2,14 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.5] - 2026-12-02
+### Added
+- Pixelated 64x64 SVG sprites for `look`, `sit`, `paw`, `sleep`, `walk`, `run`, `jump`, `play`, and `scratch`.
+- Popup animation tester dropdown and **Test** button (`popup/popup.html`, `popup/popup.css`, `popup/popup.js`, `content/content-script.js`).
+
+### Changed
+- `content/animation-registry.js`: Updated all 11 animations to load their `.svg` sprite frames.
+
 ## [0.2.4] - 2026-12-02
 ### Added
 - `assets/sprites/look/look_01.png` through `look_07.png`: 7-frame 128x128 transparent PNG look-around animation.

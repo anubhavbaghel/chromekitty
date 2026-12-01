@@ -7,6 +7,8 @@
   const visibleToggle = document.getElementById('toggle-visible');
   const statusBadge = document.getElementById('animation-status');
   const resetPosBtn = document.getElementById('btn-reset-pos');
+  const testSelect = document.getElementById('test-animation-select');
+  const testBtn = document.getElementById('btn-test-anim');
 
   function updateUI(settings) {
     enabledToggle.checked = settings.enabled;
@@ -43,6 +45,20 @@
 
     resetPosBtn.addEventListener('click', async () => {
       await Storage.resetPosition();
+    });
+
+    testBtn.addEventListener('click', () => {
+      const animation = testSelect.value;
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        if (tabs && tabs[0] && tabs[0].id !== undefined) {
+          chrome.tabs.sendMessage(tabs[0].id, {
+            type: 'CHROME_KITTY_TEST_ANIMATION',
+            animation
+          }, () => {
+            void chrome.runtime.lastError;
+          });
+        }
+      });
     });
   }
 
