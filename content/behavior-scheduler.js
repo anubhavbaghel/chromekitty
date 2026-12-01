@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  const MIN_INTERVAL_MS = 2 * 60 * 1000; // 2 minutes
-  const MAX_INTERVAL_MS = 4 * 60 * 1000; // 4 minutes
+  const MIN_INTERVAL_MS = 15 * 1000; // 15 seconds
+  const MAX_INTERVAL_MS = 30 * 1000; // 30 seconds
 
   class BehaviorScheduler {
     constructor({ animationController, activities = [] }) {

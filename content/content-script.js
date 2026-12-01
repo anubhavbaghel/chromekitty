@@ -25,17 +25,23 @@
 
     const petEl = renderer.getPetElement();
     animationController = new AnimationController(petEl, {
+      renderer,
       spriteElement: renderer.getSpriteElement(),
       onRenderModeChange: (mode) => renderer.setRenderMode(mode)
     });
+    const isSpritesReady = () => Boolean(animationController && animationController.usingSprites);
     behaviorScheduler = BehaviorScheduler
       ? new BehaviorScheduler({
           animationController,
           activities: [
-            {
-              name: 'look',
-              isAvailable: () => Boolean(animationController && animationController.usingSprites)
-            }
+            { name: 'look', isAvailable: isSpritesReady },
+            { name: 'sit', isAvailable: isSpritesReady },
+            { name: 'walk', isAvailable: isSpritesReady },
+            { name: 'run', isAvailable: isSpritesReady },
+            { name: 'sleep', isAvailable: isSpritesReady },
+            { name: 'jump', isAvailable: isSpritesReady },
+            { name: 'play', isAvailable: isSpritesReady },
+            { name: 'scratch', isAvailable: isSpritesReady }
           ]
         })
       : null;

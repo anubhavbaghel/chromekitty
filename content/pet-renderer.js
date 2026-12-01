@@ -47,6 +47,10 @@
       display: none;
     }
 
+    .kitty-wrapper.is-facing-left .kitty-sprite {
+      transform: scaleX(-1);
+    }
+
     .kitty-wrapper.mode-sprite .kitty-sprite {
       display: block;
     }
@@ -196,6 +200,13 @@
         return;
       }
       this.wrapper.classList.toggle('mode-sprite', mode === 'sprite');
+    }
+
+    setFacing(direction) {
+      if (!this.wrapper) {
+        return;
+      }
+      this.wrapper.classList.toggle('is-facing-left', direction === 'left');
     }
 
     getDefaultPosition() {

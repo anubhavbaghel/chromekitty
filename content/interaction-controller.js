@@ -23,6 +23,9 @@
       this.handlePointerUp = this.handlePointerUp.bind(this);
       this.handleSelectStart = this.handleSelectStart.bind(this);
       this.handleResize = this.handleResize.bind(this);
+      this.handleCursorProximity = this.handleCursorProximity.bind(this);
+      this.lastProximityCheck = 0;
+      this.lastCuriosityTrigger = 0;
     }
 
     attach() {
@@ -32,6 +35,7 @@
       }
       el.addEventListener('pointerdown', this.handlePointerDown);
       window.addEventListener('resize', this.handleResize);
+      window.addEventListener('mousemove', this.handleCursorProximity, { passive: true });
     }
 
     detach() {
@@ -41,6 +45,7 @@
       }
       this.cleanupDragListeners();
       window.removeEventListener('resize', this.handleResize);
+      window.removeEventListener('mousemove', this.handleCursorProximity);
     }
 
     cleanupDragListeners() {
@@ -158,6 +163,37 @@
     handleResize() {
       const current = this.renderer.getPosition();
       this.renderer.setPosition(current);
+    }
+
+    handleCursorProximity(e) {
+      if (this.isPointerDown || this.isDragging || document.hidden) {
+        return;
+      }
+      const now = performance.now();
+      if (now - this.lastProximityCheck < 350 || now - this.lastCuriosityTrigger < 12000) {
+        return;
+      }
+      this.lastProximityCheck = now;
+
+      if (!this.animationController || !this.animationController.running || this.animationController.interacting) {
+        return;
+      }
+      if (this.behaviorScheduler && this.behaviorScheduler.state === 'active') {
+        return;
+      }
+
+      const pos = this.renderer.getPosition();
+      const cx = pos.x + 60;
+      const cy = pos.y + 60;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+
+      if (dist <= 115 && dist >= 35) {
+        this.lastCuriosityTrigger = now;
+        const reaction = Math.random() < 0.65 ? 'look' : 'paw';
+        if (typeof this.animationController.playAutonomous === 'function') {
+          this.animationController.playAutonomous(reaction);
+        }
+      }
     }
   }
 

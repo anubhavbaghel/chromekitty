@@ -2,6 +2,15 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.6] - 2026-12-02
+### Added
+- Autonomous `walk` and `run` viewport locomotion with directional facing (`scaleX(-1)`) in `content/animation-controller.js` and `content/pet-renderer.js`.
+- Timed expressive stays for `sleep` (4.5s), `play` (3.4s), `scratch` (3.0s), and `sit` (2.8s).
+- Cursor proximity curiosity (`look` / `paw` reaction when mouse approaches within 115px) in `content/interaction-controller.js`.
+
+### Changed
+- `content/content-script.js` & `content/behavior-scheduler.js`: Enabled all 8 autonomous activities on a 15–30 second interval.
+
 ## [0.2.5] - 2026-12-02
 ### Added
 - Pixelated 64x64 SVG sprites for `look`, `sit`, `paw`, `sleep`, `walk`, `run`, `jump`, `play`, and `scratch`.
