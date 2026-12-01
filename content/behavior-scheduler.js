@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  const MIN_INTERVAL_MS = 15 * 1000; // 15 seconds
-  const MAX_INTERVAL_MS = 30 * 1000; // 30 seconds
+  const MIN_INTERVAL_MS = 3 * 1000; // 3 seconds (lively & playful)
+  const MAX_INTERVAL_MS = 7 * 1000; // 7 seconds (lively & playful)
 
   class BehaviorScheduler {
     constructor({ animationController, activities = [] }) {
@@ -14,6 +14,7 @@
       this.timerId = null;
       this.running = false;
       this.isDragging = false;
+      this.energy = 100;
 
       this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
     }
@@ -113,7 +114,54 @@
         return;
       }
 
-      const chosen = available[Math.floor(Math.random() * available.length)];
+      const sleepAct = available.find((a) => a.name === 'sleep');
+      const stretchAct = available.find((a) => a.name === 'sit');
+
+      // When tired, stretch first then take a nap
+      if (this.energy <= 25 && sleepAct) {
+        const runNap = () => {
+          if (!this.canRun()) {
+            this.state = 'idle';
+            this.activeActivity = null;
+            this.scheduleNext();
+            return;
+          }
+          this.state = 'active';
+          this.activeActivity = 'sleep';
+          this.animationController.playAutonomous('sleep', {
+            onComplete: () => {
+              if (this.state === 'active' && this.activeActivity === 'sleep') {
+                this.energy = 100;
+                this.activeActivity = null;
+                this.state = 'idle';
+                this.scheduleNext();
+              }
+            }
+          });
+        };
+
+        if (stretchAct && typeof this.animationController.playAutonomous === 'function') {
+          this.state = 'active';
+          this.activeActivity = 'sit';
+          this.animationController.playAutonomous('sit', {
+            onComplete: () => {
+              if (this.state === 'active' && this.activeActivity === 'sit') {
+                runNap();
+              }
+            }
+          });
+          return;
+        }
+        runNap();
+        return;
+      }
+
+      // Otherwise stay playful & active
+      const playfulPool = available.filter((a) => a.name !== 'sleep' && a.name !== 'sit');
+      const pool = playfulPool.length > 0 ? playfulPool : available;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      this.energy = Math.max(0, this.energy - (chosen.name === 'run' || chosen.name === 'jump' ? 25 : 15));
+
       this.state = 'active';
       this.activeActivity = chosen.name;
 

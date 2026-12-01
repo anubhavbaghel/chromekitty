@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.8] - 2026-12-02
+### Changed
+- `content/behavior-scheduler.js`: Made playful activities (`walk`, `run`, `play`, `jump`, `scratch`, `look`) the primary loop on a lively 3–7 second interval, with an `energy` cycle that stretches (`sit`) and naps (`sleep`) when tired before restoring energy.
+
 ## [0.2.7] - 2026-12-02
 ### Added
 - Bottom-edge floor anchoring (`getFloorY()` in `content/pet-renderer.js`) so Chrome Kitty lives, walks, plays, scratches, and sleeps along the bottom of the viewport.
