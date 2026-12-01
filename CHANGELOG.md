@@ -2,6 +2,14 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.4] - 2026-12-02
+### Added
+- `assets/sprites/look/look_01.png` through `look_07.png`: 7-frame 128x128 transparent PNG look-around animation.
+- `look` one-shot animation in `content/animation-registry.js` (7 frames, 7 fps, `AMBIENT` priority).
+
+### Changed
+- `content/content-script.js`: Registered `look` as an eligible autonomous activity in `BehaviorScheduler`.
+
 ## [0.2.3] - 2026-12-02
 ### Added
 - `content/behavior-scheduler.js`: Lightweight autonomous `BehaviorScheduler` with 2–4 minute randomized intervals, `prefers-reduced-motion` and `visibilitychange` support, and clean interruption on click, drag, hide, or disable.

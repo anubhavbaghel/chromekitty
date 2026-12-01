@@ -36,6 +36,15 @@
       priority: ANIMATION_PRIORITY.AMBIENT,
       onComplete: null
     },
+    look: {
+      name: 'look',
+      frames: buildFrameList('look', 7, 'look', 'png'),
+      frameCount: 7,
+      fps: 7,
+      loop: false,
+      priority: ANIMATION_PRIORITY.AMBIENT,
+      onComplete: null
+    },
     sit: {
       name: 'sit',
       frames: buildFrameList('sit', 4),

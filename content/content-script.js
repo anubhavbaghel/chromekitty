@@ -29,7 +29,15 @@
       onRenderModeChange: (mode) => renderer.setRenderMode(mode)
     });
     behaviorScheduler = BehaviorScheduler
-      ? new BehaviorScheduler({ animationController, activities: [] })
+      ? new BehaviorScheduler({
+          animationController,
+          activities: [
+            {
+              name: 'look',
+              isAvailable: () => Boolean(animationController && animationController.usingSprites)
+            }
+          ]
+        })
       : null;
     interactionController = new InteractionController(
       renderer,
