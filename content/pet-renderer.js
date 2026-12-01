@@ -2,7 +2,7 @@
   'use strict';
 
   const HOST_ID = 'chrome-kitty-host';
-  const PET_SIZE = 64;
+  const PET_SIZE = 120;
   const DEFAULT_MARGIN = 20;
 
   const SCOPED_CSS = `
