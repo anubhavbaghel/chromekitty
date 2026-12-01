@@ -8,11 +8,11 @@
     INTERACTION: 4
   };
 
-  function buildFrameList(folder, count) {
+  function buildFrameList(folder, count, prefix = 'frame', ext = 'png') {
     const frames = [];
     for (let i = 1; i <= count; i++) {
       const index = String(i).padStart(2, '0');
-      frames.push(`assets/sprites/${folder}/frame_${index}.png`);
+      frames.push(`assets/sprites/${folder}/${prefix}_${index}.${ext}`);
     }
     return frames;
   }
@@ -20,7 +20,7 @@
   const REGISTRY = {
     idle: {
       name: 'idle',
-      frames: buildFrameList('idle', 6),
+      frames: buildFrameList('idle', 6, 'idle', 'svg'),
       frameCount: 6,
       fps: 6,
       loop: true,
@@ -29,7 +29,7 @@
     },
     blink: {
       name: 'blink',
-      frames: buildFrameList('blink', 4),
+      frames: buildFrameList('blink', 4, 'blink', 'svg'),
       frameCount: 4,
       fps: 10,
       loop: false,

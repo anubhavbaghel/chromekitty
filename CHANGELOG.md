@@ -2,6 +2,14 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.1] - 2026-12-01
+### Added
+- `assets/sprites/idle/idle_01.svg` through `idle_06.svg`: 6-frame 64x64 transparent pixel-grid SVG breathing loop.
+- `assets/sprites/blink/blink_01.svg` through `blink_04.svg`: 4-frame 64x64 transparent pixel-grid SVG blink sequence (open, partially closed, closed, open).
+
+### Changed
+- `content/animation-registry.js`: Updated `idle` and `blink` frame sources to point to the new SVG frames.
+
 ## [0.2.0] - 2026-12-01
 ### Added
 - `content/animation-registry.js`: Animation registry supporting `idle`, `blink`, `sit`, `walk`, `run`, `sleep`, `jump`, `play`, `paw`, and `scratch` with frame counts, FPS, priority, and loop/one-shot playback.
