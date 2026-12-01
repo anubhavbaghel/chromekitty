@@ -43,7 +43,7 @@
       this.petElement.classList.add('state-idle');
 
       if (this.spriteRenderer) {
-        this.spriteRenderer.play('idle');
+        this.spriteRenderer.play('idle', { fallbackOnMissing: true });
       }
       this.scheduleNextBlink();
     }
@@ -120,19 +120,6 @@
       }
       this.interacting = true;
 
-      if (this.usingSprites && this.spriteRenderer) {
-        this.spriteRenderer.play('paw', {
-          force: true,
-          onComplete: () => {
-            this.interacting = false;
-            if (this.running) {
-              this.spriteRenderer.play('idle', { force: true });
-            }
-          }
-        });
-        return;
-      }
-
       this.petElement.classList.remove('is-blinking');
       this.petElement.classList.remove('state-interact');
       // Force reflow so rapid clicks replay the bounce animation
@@ -147,6 +134,17 @@
         this.interacting = false;
         this.interactTimeoutId = null;
       }, 700);
+
+      if (this.usingSprites && this.spriteRenderer) {
+        this.spriteRenderer.play('paw', {
+          force: true,
+          onComplete: () => {
+            if (this.running) {
+              this.spriteRenderer.play('idle', { force: true });
+            }
+          }
+        });
+      }
     }
   }
 

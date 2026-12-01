@@ -2,6 +2,12 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.2] - 2026-12-01
+### Fixed
+- `content/sprite-renderer.js`: Prevented missing optional animations (`paw`, `walk`, etc.) from triggering SVG fallback when base `idle` sprites are active.
+- `content/animation-controller.js`: Passed `fallbackOnMissing: true` only for base `idle` and enabled click bounce in sprite mode.
+- `content/pet-renderer.js`: Added procedural click bounce (`state-interact`) and drag lift/tilt (`is-dragging`) to `.kitty-sprite`.
+
 ## [0.2.1] - 2026-12-01
 ### Added
 - `assets/sprites/idle/idle_01.svg` through `idle_06.svg`: 6-frame 64x64 transparent pixel-grid SVG breathing loop.

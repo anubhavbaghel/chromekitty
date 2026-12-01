@@ -20,6 +20,7 @@
       this.accumulator = 0;
       this.isPlaying = false;
       this.isDestroyed = false;
+      this.hasReadySprite = false;
 
       this.tick = this.tick.bind(this);
       this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
@@ -61,7 +62,7 @@
 
       const animDef = Registry.getAnimation(animationName);
       if (!animDef) {
-        if (typeof this.onFallback === 'function') {
+        if (options.fallbackOnMissing && !this.hasReadySprite && typeof this.onFallback === 'function') {
           this.onFallback();
         }
         return false;
@@ -83,7 +84,7 @@
       }
 
       if (!urls) {
-        if (typeof this.onFallback === 'function') {
+        if (options.fallbackOnMissing && !this.hasReadySprite && typeof this.onFallback === 'function') {
           this.onFallback();
         }
         return false;
@@ -101,6 +102,7 @@
       this.onCompleteCallback = options.onComplete || animDef.onComplete || null;
 
       this.applyFrame(0);
+      this.hasReadySprite = true;
 
       if (typeof this.onSpriteReady === 'function') {
         this.onSpriteReady();

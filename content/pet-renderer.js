@@ -111,8 +111,15 @@
       }
     }
 
-    .kitty-wrapper.state-interact .kitty-svg {
+    .kitty-wrapper.state-interact .kitty-svg,
+    .kitty-wrapper.state-interact .kitty-sprite {
       animation: kitty-happy-bounce 0.65s ease-out;
+    }
+
+    .kitty-wrapper.is-dragging .kitty-svg,
+    .kitty-wrapper.is-dragging .kitty-sprite {
+      transform: translateY(-4px) rotate(-3deg) scale(1.03);
+      transition: transform 0.12s ease-out;
     }
   `;
 
