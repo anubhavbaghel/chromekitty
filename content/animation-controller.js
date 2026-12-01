@@ -207,13 +207,13 @@
         const goLeft = startPos.x > window.innerWidth * 0.55
           ? true
           : (startPos.x < window.innerWidth * 0.45 ? false : Math.random() < 0.5);
-        const dir = goLeft ? -1 : 1;
+        let dir = goLeft ? -1 : 1;
         this.renderer.setFacing(goLeft ? 'left' : 'right');
 
-        const speedPxPerSec = name === 'run' ? 140 : 58;
+        const speedPxPerSec = name === 'run' ? 145 : 65;
         const durationMs = name === 'run'
-          ? 1600 + Math.floor(Math.random() * 900)
-          : 2200 + Math.floor(Math.random() * 1400);
+          ? 2500 + Math.floor(Math.random() * 1500)
+          : 5000 + Math.floor(Math.random() * 4000);
 
         let x = startPos.x;
         const y = typeof this.renderer.getFloorY === 'function'
@@ -231,17 +231,18 @@
           lastTs = now;
           x += dir * speedPxPerSec * dt;
 
-          const hitEdge = (dir < 0 && x <= margin) || (dir > 0 && x >= maxX);
-          x = Math.min(Math.max(margin, x), maxX);
+          if (dir < 0 && x <= margin) {
+            x = margin;
+            dir = 1;
+            this.renderer.setFacing('right');
+          } else if (dir > 0 && x >= maxX) {
+            x = maxX;
+            dir = -1;
+            this.renderer.setFacing('left');
+          }
           this.renderer.setPosition({ x, y });
 
-          if (hitEdge || now - startTs >= durationMs) {
-            if (Math.random() < 0.4 && this.running && !this.interacting) {
-              this.clearAutonomousHandles();
-              const followUp = Math.random() < 0.5 ? 'sit' : 'look';
-              this.playAutonomous(followUp, { onComplete: options.onComplete });
-              return;
-            }
+          if (now - startTs >= durationMs) {
             finish();
             return;
           }

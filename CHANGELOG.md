@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.11] - 2026-12-02
+### Changed
+- `assets/sprites/walk/` & `assets/sprites/run/`: Rebuilt with curved feline anatomy (arched spine, tucked waist, tapered muscular thighs with backward-bending cat hocks, rounded paws, and 3/4 turned head).
+- `content/animation-controller.js` & `content/animation-registry.js`: Extended `walk` to continuous 5–9s strolls at `12 fps` / `65 px/s` with smooth edge turnaround instead of short stop-and-go installments.
+
 ## [0.2.10] - 2026-12-02
 ### Changed
 - `assets/sprites/walk/` & `assets/sprites/run/`: Rebuilt with articulated 4-beat feline leg stride, 3/4-to-side head, S-curve swaying tail, and selective outlines.

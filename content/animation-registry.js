@@ -58,7 +58,7 @@
       name: 'walk',
       frames: buildFrameList('walk', 8, 'walk', 'svg'),
       frameCount: 8,
-      fps: 10,
+      fps: 12,
       loop: true,
       priority: ANIMATION_PRIORITY.LOCOMOTION,
       onComplete: null
