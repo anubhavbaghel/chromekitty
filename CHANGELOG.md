@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.12] - 2026-12-02
+### Changed
+- `assets/sprites/` (`idle`, `blink`, `look`, `sit`, `paw`, `jump`, `play`, `scratch`, `sleep`): Replaced rectangular leg, paw, ear, collar, and tail blocks with tapered rounded curves and smooth organic contours.
+
 ## [0.2.11] - 2026-12-02
 ### Changed
 - `assets/sprites/walk/` & `assets/sprites/run/`: Rebuilt with curved feline anatomy (arched spine, tucked waist, tapered muscular thighs with backward-bending cat hocks, rounded paws, and 3/4 turned head).
