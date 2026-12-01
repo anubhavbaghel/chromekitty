@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  const MIN_INTERVAL_MS = 3 * 1000; // 3 seconds (lively & playful)
-  const MAX_INTERVAL_MS = 7 * 1000; // 7 seconds (lively & playful)
+  const MIN_INTERVAL_MS = 2500; // 2.5 seconds (very active)
+  const MAX_INTERVAL_MS = 5500; // 5.5 seconds (very active)
 
   class BehaviorScheduler {
     constructor({ animationController, activities = [] }) {
@@ -156,10 +156,13 @@
         return;
       }
 
-      // Otherwise stay playful & active
+      // Otherwise stay playful & active (weighted heavily toward walking)
       const playfulPool = available.filter((a) => a.name !== 'sleep' && a.name !== 'sit' && a.name !== 'stretch');
       const pool = playfulPool.length > 0 ? playfulPool : available;
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      const walkAct = pool.find((a) => a.name === 'walk');
+      const chosen = (walkAct && Math.random() < 0.45)
+        ? walkAct
+        : pool[Math.floor(Math.random() * pool.length)];
       this.energy = Math.max(0, this.energy - (chosen.name === 'run' || chosen.name === 'jump' ? 25 : 15));
 
       this.state = 'active';

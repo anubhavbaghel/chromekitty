@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.10] - 2026-12-02
+### Changed
+- `assets/sprites/walk/` & `assets/sprites/run/`: Rebuilt with articulated 4-beat feline leg stride, 3/4-to-side head, S-curve swaying tail, and selective outlines.
+- `content/behavior-scheduler.js`: Weighted `walk` (~45% of active choices) on a brisk 2.5–5.5 second interval.
+
 ## [0.2.9] - 2026-12-02
 ### Added
 - `assets/sprites/stretch/stretch_01.svg` through `stretch_06.svg`: 6-frame 64x64 3/4 feline bow stretch animation.
