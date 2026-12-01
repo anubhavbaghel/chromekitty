@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Chrome Kitty",
+  "version": "1.0.0",
+  "description": "A lightweight animated pixel-art desktop pet that lives on webpages.",
+  "permissions": [
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Chrome Kitty",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": [
+        "shared/storage.js",
+        "content/pet-asset.js",
+        "content/animation-registry.js",
+        "content/sprite-renderer.js",
+        "content/animation-controller.js",
+        "content/pet-renderer.js",
+        "content/interaction-controller.js",
+        "content/content-script.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/sprites/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

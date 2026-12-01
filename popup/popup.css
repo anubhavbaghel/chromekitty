@@ -1,0 +1,181 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 280px;
+  font-family: "Courier New", Courier, monospace;
+  background-color: #1e1620;
+  color: #fff5e4;
+  padding: 12px;
+}
+
+.popup-card {
+  background-color: #2b202e;
+  border: 3px solid #f59645;
+  box-shadow: 4px 4px 0 #120d14;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.brand-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed #4a384e;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  border: 2px solid #231b24;
+  background-color: #fff5e4;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f7c948;
+  letter-spacing: 0.5px;
+}
+
+.brand-subtitle {
+  font-size: 11px;
+  color: #f7a1a8;
+  margin-top: 2px;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #231b24;
+  padding: 8px 10px;
+  border: 2px solid #4a384e;
+}
+
+.control-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.control-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff5e4;
+}
+
+.control-desc {
+  font-size: 10px;
+  color: #b8a5bc;
+  margin-top: 2px;
+}
+
+.pixel-toggle {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+
+.pixel-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  background-color: #4a384e;
+  border: 2px solid #120d14;
+  transition: background-color 0.15s steps(2);
+}
+
+.toggle-track::before {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  left: 2px;
+  top: 2px;
+  background-color: #fff5e4;
+  transition: transform 0.15s steps(2);
+}
+
+.pixel-toggle input:checked + .toggle-track {
+  background-color: #f59645;
+}
+
+.pixel-toggle input:checked + .toggle-track::before {
+  transform: translateX(20px);
+}
+
+.pixel-toggle input:disabled + .toggle-track {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.status-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #231b24;
+  padding: 8px 10px;
+  border: 2px solid #4a384e;
+}
+
+.status-label {
+  font-size: 11px;
+  color: #b8a5bc;
+}
+
+.status-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f7c948;
+}
+
+.status-badge.is-paused {
+  color: #f7a1a8;
+}
+
+.popup-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pixel-btn {
+  width: 100%;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #231b24;
+  background-color: #f7c948;
+  border: 2px solid #120d14;
+  box-shadow: 2px 2px 0 #120d14;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+
+.pixel-btn:hover {
+  background-color: #f59645;
+}
+
+.pixel-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}

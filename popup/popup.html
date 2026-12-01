@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chrome Kitty</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-card">
+    <header class="brand-header">
+      <img src="../icons/icon48.png" alt="Chrome Kitty" class="brand-icon">
+      <div class="brand-text">
+        <h1 class="brand-title">Chrome Kitty</h1>
+        <p class="brand-subtitle">Pixel Pet for Your Browser</p>
+      </div>
+    </header>
+
+    <main class="controls">
+      <div class="control-row">
+        <div class="control-info">
+          <span class="control-label">Enable Pet</span>
+          <span class="control-desc">Show kitty on webpages</span>
+        </div>
+        <label class="pixel-toggle">
+          <input type="checkbox" id="toggle-enabled">
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+
+      <div class="control-row">
+        <div class="control-info">
+          <span class="control-label">Visibility</span>
+          <span class="control-desc">Hide without disabling</span>
+        </div>
+        <label class="pixel-toggle">
+          <input type="checkbox" id="toggle-visible">
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+
+      <div class="status-box">
+        <span class="status-label">Animation Status</span>
+        <span class="status-badge" id="animation-status">Idle &amp; Blinking</span>
+      </div>
+    </main>
+
+    <footer class="popup-footer">
+      <button type="button" id="btn-reset-pos" class="pixel-btn">Reset Position</button>
+    </footer>
+  </div>
+
+  <script src="../shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+(() => {
+  'use strict';
+
+  const Registry = globalThis.ChromeKittyAnimationRegistry;
+
+  class SpriteRenderer {
+    constructor({ imgElement, onSpriteReady, onFallback }) {
+      this.imgElement = imgElement;
+      this.onSpriteReady = onSpriteReady;
+      this.onFallback = onFallback;
+
+      this.cache = new Map(); // animationName -> string[] (resolved URLs) | null (missing)
+      this.currentAnim = null;
+      this.currentFrames = null;
+      this.currentFrameIndex = -1;
+      this.onCompleteCallback = null;
+
+      this.rafId = null;
+      this.lastTimestamp = 0;
+      this.accumulator = 0;
+      this.isPlaying = false;
+      this.isDestroyed = false;
+
+      this.tick = this.tick.bind(this);
+      this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
+      document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    }
+
+    resolveUrl(relativePath) {
+      if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL) {
+        return chrome.runtime.getURL(relativePath);
+      }
+      return relativePath;
+    }
+
+    preloadAnimation(animDef) {
+      if (this.cache.has(animDef.name)) {
+        return Promise.resolve(this.cache.get(animDef.name));
+      }
+
+      const urls = animDef.frames.map((p) => this.resolveUrl(p));
+      const checks = urls.map((url) => new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = url;
+      }));
+
+      return Promise.all(checks).then((results) => {
+        const allLoaded = results.length > 0 && results.every(Boolean);
+        const value = allLoaded ? urls : null;
+        this.cache.set(animDef.name, value);
+        return value;
+      });
+    }
+
+    async play(animationName, options = {}) {
+      if (this.isDestroyed) {
+        return false;
+      }
+
+      const animDef = Registry.getAnimation(animationName);
+      if (!animDef) {
+        if (typeof this.onFallback === 'function') {
+          this.onFallback();
+        }
+        return false;
+      }
+
+      // Respect priority unless force is set
+      if (
+        !options.force &&
+        this.isPlaying &&
+        this.currentAnim &&
+        this.currentAnim.priority > animDef.priority
+      ) {
+        return false;
+      }
+
+      const urls = await this.preloadAnimation(animDef);
+      if (this.isDestroyed) {
+        return false;
+      }
+
+      if (!urls) {
+        if (typeof this.onFallback === 'function') {
+          this.onFallback();
+        }
+        return false;
+      }
+
+      this.currentAnim = {
+        ...animDef,
+        fps: options.fps || animDef.fps,
+        loop: typeof options.loop === 'boolean' ? options.loop : animDef.loop
+      };
+      this.currentFrames = urls;
+      this.currentFrameIndex = -1;
+      this.accumulator = 0;
+      this.lastTimestamp = 0;
+      this.onCompleteCallback = options.onComplete || animDef.onComplete || null;
+
+      this.applyFrame(0);
+
+      if (typeof this.onSpriteReady === 'function') {
+        this.onSpriteReady();
+      }
+
+      this.isPlaying = true;
+      this.startLoop();
+      return true;
+    }
+
+    applyFrame(index) {
+      if (!this.imgElement || !this.currentFrames || index === this.currentFrameIndex) {
+        return;
+      }
+      this.currentFrameIndex = index;
+      this.imgElement.src = this.currentFrames[index];
+    }
+
+    startLoop() {
+      if (this.rafId !== null || document.hidden || !this.isPlaying || this.isDestroyed) {
+        return;
+      }
+      this.lastTimestamp = performance.now();
+      this.rafId = requestAnimationFrame(this.tick);
+    }
+
+    stopLoop() {
+      if (this.rafId !== null) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    }
+
+    tick(timestamp) {
+      this.rafId = null;
+      if (!this.isPlaying || this.isDestroyed || document.hidden || !this.currentAnim) {
+        return;
+      }
+
+      const delta = Math.min(timestamp - this.lastTimestamp, 250);
+      this.lastTimestamp = timestamp;
+      this.accumulator += delta;
+
+      const frameDuration = 1000 / this.currentAnim.fps;
+      if (this.accumulator >= frameDuration) {
+        const steps = Math.floor(this.accumulator / frameDuration);
+        this.accumulator -= steps * frameDuration;
+
+        const nextIndex = this.currentFrameIndex + steps;
+        if (nextIndex >= this.currentFrames.length) {
+          if (this.currentAnim.loop) {
+            this.applyFrame(nextIndex % this.currentFrames.length);
+          } else {
+            this.applyFrame(this.currentFrames.length - 1);
+            this.isPlaying = false;
+            const cb = this.onCompleteCallback;
+            this.onCompleteCallback = null;
+            if (typeof cb === 'function') {
+              cb(this.currentAnim.name);
+            }
+            return;
+          }
+        } else {
+          this.applyFrame(nextIndex);
+        }
+      }
+
+      this.rafId = requestAnimationFrame(this.tick);
+    }
+
+    handleVisibilityChange() {
+      if (document.hidden) {
+        this.stopLoop();
+      } else if (this.isPlaying && !this.isDestroyed) {
+        this.startLoop();
+      }
+    }
+
+    stop() {
+      this.isPlaying = false;
+      this.stopLoop();
+      this.currentAnim = null;
+      this.currentFrames = null;
+      this.currentFrameIndex = -1;
+      this.onCompleteCallback = null;
+    }
+
+    destroy() {
+      this.isDestroyed = true;
+      this.stop();
+      document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+      this.cache.clear();
+      this.imgElement = null;
+    }
+  }
+
+  globalThis.ChromeKittySpriteRenderer = SpriteRenderer;
+})();

@@ -1,0 +1,127 @@
+(() => {
+  'use strict';
+
+  const ANIMATION_PRIORITY = {
+    IDLE: 1,
+    AMBIENT: 2,
+    LOCOMOTION: 3,
+    INTERACTION: 4
+  };
+
+  function buildFrameList(folder, count) {
+    const frames = [];
+    for (let i = 1; i <= count; i++) {
+      const index = String(i).padStart(2, '0');
+      frames.push(`assets/sprites/${folder}/frame_${index}.png`);
+    }
+    return frames;
+  }
+
+  const REGISTRY = {
+    idle: {
+      name: 'idle',
+      frames: buildFrameList('idle', 6),
+      frameCount: 6,
+      fps: 6,
+      loop: true,
+      priority: ANIMATION_PRIORITY.IDLE,
+      onComplete: null
+    },
+    blink: {
+      name: 'blink',
+      frames: buildFrameList('blink', 4),
+      frameCount: 4,
+      fps: 10,
+      loop: false,
+      priority: ANIMATION_PRIORITY.AMBIENT,
+      onComplete: null
+    },
+    sit: {
+      name: 'sit',
+      frames: buildFrameList('sit', 4),
+      frameCount: 4,
+      fps: 4,
+      loop: true,
+      priority: ANIMATION_PRIORITY.IDLE,
+      onComplete: null
+    },
+    walk: {
+      name: 'walk',
+      frames: buildFrameList('walk', 8),
+      frameCount: 8,
+      fps: 10,
+      loop: true,
+      priority: ANIMATION_PRIORITY.LOCOMOTION,
+      onComplete: null
+    },
+    run: {
+      name: 'run',
+      frames: buildFrameList('run', 6),
+      frameCount: 6,
+      fps: 12,
+      loop: true,
+      priority: ANIMATION_PRIORITY.LOCOMOTION,
+      onComplete: null
+    },
+    sleep: {
+      name: 'sleep',
+      frames: buildFrameList('sleep', 6),
+      frameCount: 6,
+      fps: 4,
+      loop: true,
+      priority: ANIMATION_PRIORITY.IDLE,
+      onComplete: null
+    },
+    jump: {
+      name: 'jump',
+      frames: buildFrameList('jump', 6),
+      frameCount: 6,
+      fps: 12,
+      loop: false,
+      priority: ANIMATION_PRIORITY.INTERACTION,
+      onComplete: null
+    },
+    play: {
+      name: 'play',
+      frames: buildFrameList('play', 6),
+      frameCount: 6,
+      fps: 8,
+      loop: true,
+      priority: ANIMATION_PRIORITY.INTERACTION,
+      onComplete: null
+    },
+    paw: {
+      name: 'paw',
+      frames: buildFrameList('paw', 4),
+      frameCount: 4,
+      fps: 10,
+      loop: false,
+      priority: ANIMATION_PRIORITY.INTERACTION,
+      onComplete: null
+    },
+    scratch: {
+      name: 'scratch',
+      frames: buildFrameList('scratch', 6),
+      frameCount: 6,
+      fps: 8,
+      loop: true,
+      priority: ANIMATION_PRIORITY.INTERACTION,
+      onComplete: null
+    }
+  };
+
+  function getAnimation(name) {
+    return REGISTRY[name] || null;
+  }
+
+  function listAnimations() {
+    return Object.keys(REGISTRY);
+  }
+
+  globalThis.ChromeKittyAnimationRegistry = {
+    ANIMATION_PRIORITY,
+    REGISTRY,
+    getAnimation,
+    listAnimations
+  };
+})();

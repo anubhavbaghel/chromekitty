@@ -1,0 +1,98 @@
+(() => {
+  'use strict';
+
+  const Storage = globalThis.ChromeKittyStorage;
+  const PetRenderer = globalThis.ChromeKittyRenderer;
+  const AnimationController = globalThis.ChromeKittyAnimationController;
+  const InteractionController = globalThis.ChromeKittyInteractionController;
+
+  let renderer = null;
+  let animationController = null;
+  let interactionController = null;
+  let isMounted = false;
+
+  function mountPet(settings) {
+    if (isMounted) {
+      return;
+    }
+
+    renderer = new PetRenderer();
+    renderer.mount();
+    renderer.setPosition(settings.position);
+    renderer.setVisible(settings.visible);
+
+    const petEl = renderer.getPetElement();
+    animationController = new AnimationController(petEl, {
+      spriteElement: renderer.getSpriteElement(),
+      onRenderModeChange: (mode) => renderer.setRenderMode(mode)
+    });
+    interactionController = new InteractionController(
+      renderer,
+      animationController,
+      (pos) => {
+        Storage.saveSettings({ position: pos });
+      }
+    );
+
+    interactionController.attach();
+    if (settings.visible) {
+      animationController.start();
+    }
+    isMounted = true;
+  }
+
+  function unmountPet() {
+    if (!isMounted) {
+      return;
+    }
+    if (interactionController) {
+      interactionController.detach();
+      interactionController = null;
+    }
+    if (animationController) {
+      animationController.destroy();
+      animationController = null;
+    }
+    if (renderer) {
+      renderer.unmount();
+      renderer = null;
+    }
+    isMounted = false;
+  }
+
+  function applySettings(settings) {
+    if (!settings.enabled) {
+      unmountPet();
+      return;
+    }
+
+    if (!isMounted) {
+      mountPet(settings);
+      return;
+    }
+
+    renderer.setVisible(settings.visible);
+    if (settings.position === null) {
+      renderer.setPosition(null);
+    }
+    if (settings.visible) {
+      animationController.start();
+    } else {
+      animationController.stop();
+    }
+  }
+
+  async function init() {
+    const settings = await Storage.getSettings();
+    applySettings(settings);
+
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName !== 'local') {
+        return;
+      }
+      Storage.getSettings().then(applySettings);
+    });
+  }
+
+  init();
+})();
