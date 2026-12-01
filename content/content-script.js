@@ -20,7 +20,10 @@
 
     renderer = new PetRenderer();
     renderer.mount();
-    renderer.setPosition(settings.position);
+    const initialPos = settings.position
+      ? { x: settings.position.x, y: renderer.getFloorY() }
+      : null;
+    renderer.setPosition(initialPos);
     renderer.setVisible(settings.visible);
 
     const petEl = renderer.getPetElement();

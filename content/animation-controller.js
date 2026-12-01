@@ -216,7 +216,9 @@
           : 2200 + Math.floor(Math.random() * 1400);
 
         let x = startPos.x;
-        const y = startPos.y;
+        const y = typeof this.renderer.getFloorY === 'function'
+          ? this.renderer.getFloorY()
+          : startPos.y;
         const startTs = performance.now();
         let lastTs = startTs;
 
@@ -234,6 +236,12 @@
           this.renderer.setPosition({ x, y });
 
           if (hitEdge || now - startTs >= durationMs) {
+            if (Math.random() < 0.4 && this.running && !this.interacting) {
+              this.clearAutonomousHandles();
+              const followUp = Math.random() < 0.5 ? 'sit' : 'look';
+              this.playAutonomous(followUp, { onComplete: options.onComplete });
+              return;
+            }
             finish();
             return;
           }
@@ -271,6 +279,63 @@
         finish();
       }
       return played;
+    }
+
+    dropToFloor(onLanded) {
+      if (!this.renderer || typeof this.renderer.getFloorY !== 'function') {
+        if (typeof onLanded === 'function') {
+          onLanded(this.renderer ? this.renderer.getPosition() : null);
+        }
+        return;
+      }
+
+      this.clearAutonomousHandles();
+      const pos = this.renderer.getPosition();
+      const floorY = this.renderer.getFloorY();
+      if (Math.abs(pos.y - floorY) <= 2) {
+        this.renderer.setPosition({ x: pos.x, y: floorY });
+        if (typeof onLanded === 'function') {
+          onLanded({ x: pos.x, y: floorY });
+        }
+        return;
+      }
+
+      if (this.usingSprites && this.spriteRenderer) {
+        this.spriteRenderer.play('jump', { loop: false, force: true });
+      }
+
+      let y = pos.y;
+      let vy = 0;
+      const gravity = 1900; // px/s^2
+      let lastTs = performance.now();
+
+      const stepDrop = (now) => {
+        this.moveRafId = null;
+        if (!this.running) {
+          return;
+        }
+        const dt = Math.min(now - lastTs, 50) / 1000;
+        lastTs = now;
+        vy += gravity * dt;
+        y += vy * dt;
+
+        if (y >= floorY) {
+          y = floorY;
+          this.renderer.setPosition({ x: pos.x, y });
+          if (this.usingSprites && this.spriteRenderer) {
+            this.spriteRenderer.play('idle', { force: true });
+          }
+          if (typeof onLanded === 'function') {
+            onLanded({ x: pos.x, y });
+          }
+          return;
+        }
+
+        this.renderer.setPosition({ x: pos.x, y });
+        this.moveRafId = requestAnimationFrame(stepDrop);
+      };
+
+      this.moveRafId = requestAnimationFrame(stepDrop);
     }
 
     cancelAutonomous() {

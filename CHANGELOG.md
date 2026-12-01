@@ -2,6 +2,15 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.7] - 2026-12-02
+### Added
+- Bottom-edge floor anchoring (`getFloorY()` in `content/pet-renderer.js`) so Chrome Kitty lives, walks, plays, scratches, and sleeps along the bottom of the viewport.
+- Gravity drop-to-floor (`dropToFloor()` in `content/animation-controller.js`) when released from a drag above the bottom edge.
+- Post-walk/run chaining into `sit` or `look` for natural cat behaviour.
+
+### Changed
+- `content/interaction-controller.js` & `content/content-script.js`: Anchored initial load, drag release, and window resize to the bottom floor.
+
 ## [0.2.6] - 2026-12-02
 ### Added
 - Autonomous `walk` and `run` viewport locomotion with directional facing (`scaleX(-1)`) in `content/animation-controller.js` and `content/pet-renderer.js`.

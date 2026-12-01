@@ -4,6 +4,7 @@
   const HOST_ID = 'chrome-kitty-host';
   const PET_SIZE = 120;
   const DEFAULT_MARGIN = 20;
+  const FLOOR_MARGIN = 6;
 
   const SCOPED_CSS = `
     :host {
@@ -209,9 +210,13 @@
       this.wrapper.classList.toggle('is-facing-left', direction === 'left');
     }
 
+    getFloorY() {
+      return Math.max(0, window.innerHeight - PET_SIZE - FLOOR_MARGIN);
+    }
+
     getDefaultPosition() {
       const x = Math.max(0, window.innerWidth - PET_SIZE - DEFAULT_MARGIN);
-      const y = Math.max(0, window.innerHeight - PET_SIZE - DEFAULT_MARGIN);
+      const y = this.getFloorY();
       return { x, y };
     }
 

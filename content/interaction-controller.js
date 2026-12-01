@@ -144,9 +144,17 @@
         if (this.behaviorScheduler && typeof this.behaviorScheduler.onDragEnd === 'function') {
           this.behaviorScheduler.onDragEnd();
         }
-        const finalPos = this.renderer.getPosition();
-        if (typeof this.onPositionChange === 'function') {
-          this.onPositionChange(finalPos);
+        if (typeof this.animationController.dropToFloor === 'function') {
+          this.animationController.dropToFloor((landedPos) => {
+            if (typeof this.onPositionChange === 'function' && landedPos) {
+              this.onPositionChange(landedPos);
+            }
+          });
+        } else {
+          const finalPos = this.renderer.getPosition();
+          if (typeof this.onPositionChange === 'function') {
+            this.onPositionChange(finalPos);
+          }
         }
       } else {
         if (this.behaviorScheduler && typeof this.behaviorScheduler.onUserInteract === 'function') {
@@ -162,7 +170,10 @@
 
     handleResize() {
       const current = this.renderer.getPosition();
-      this.renderer.setPosition(current);
+      const y = typeof this.renderer.getFloorY === 'function'
+        ? this.renderer.getFloorY()
+        : current.y;
+      this.renderer.setPosition({ x: current.x, y });
     }
 
     handleCursorProximity(e) {
