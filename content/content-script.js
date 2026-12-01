@@ -4,10 +4,12 @@
   const Storage = globalThis.ChromeKittyStorage;
   const PetRenderer = globalThis.ChromeKittyRenderer;
   const AnimationController = globalThis.ChromeKittyAnimationController;
+  const BehaviorScheduler = globalThis.ChromeKittyBehaviorScheduler;
   const InteractionController = globalThis.ChromeKittyInteractionController;
 
   let renderer = null;
   let animationController = null;
+  let behaviorScheduler = null;
   let interactionController = null;
   let isMounted = false;
 
@@ -26,17 +28,24 @@
       spriteElement: renderer.getSpriteElement(),
       onRenderModeChange: (mode) => renderer.setRenderMode(mode)
     });
+    behaviorScheduler = BehaviorScheduler
+      ? new BehaviorScheduler({ animationController, activities: [] })
+      : null;
     interactionController = new InteractionController(
       renderer,
       animationController,
       (pos) => {
         Storage.saveSettings({ position: pos });
-      }
+      },
+      behaviorScheduler
     );
 
     interactionController.attach();
     if (settings.visible) {
       animationController.start();
+      if (behaviorScheduler) {
+        behaviorScheduler.start();
+      }
     }
     isMounted = true;
   }
@@ -48,6 +57,10 @@
     if (interactionController) {
       interactionController.detach();
       interactionController = null;
+    }
+    if (behaviorScheduler) {
+      behaviorScheduler.destroy();
+      behaviorScheduler = null;
     }
     if (animationController) {
       animationController.destroy();
@@ -77,7 +90,13 @@
     }
     if (settings.visible) {
       animationController.start();
+      if (behaviorScheduler) {
+        behaviorScheduler.start();
+      }
     } else {
+      if (behaviorScheduler) {
+        behaviorScheduler.stop();
+      }
       animationController.stop();
     }
   }

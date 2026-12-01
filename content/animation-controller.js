@@ -146,6 +146,37 @@
         });
       }
     }
+
+    async playAutonomous(name, options = {}) {
+      if (!this.running || this.interacting || !this.usingSprites || !this.spriteRenderer) {
+        if (typeof options.onComplete === 'function') {
+          options.onComplete();
+        }
+        return false;
+      }
+
+      const played = await this.spriteRenderer.play(name, {
+        onComplete: () => {
+          if (this.running && !this.interacting) {
+            this.spriteRenderer.play('idle', { force: true });
+          }
+          if (typeof options.onComplete === 'function') {
+            options.onComplete();
+          }
+        }
+      });
+
+      if (!played && typeof options.onComplete === 'function') {
+        options.onComplete();
+      }
+      return played;
+    }
+
+    cancelAutonomous() {
+      if (this.running && this.usingSprites && this.spriteRenderer) {
+        this.spriteRenderer.play('idle', { force: true });
+      }
+    }
   }
 
   globalThis.ChromeKittyAnimationController = AnimationController;

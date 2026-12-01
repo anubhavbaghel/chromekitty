@@ -2,6 +2,15 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.3] - 2026-12-02
+### Added
+- `content/behavior-scheduler.js`: Lightweight autonomous `BehaviorScheduler` with 2–4 minute randomized intervals, `prefers-reduced-motion` and `visibilitychange` support, and clean interruption on click, drag, hide, or disable.
+- `playAutonomous()` and `cancelAutonomous()` on `AnimationController` for decoupled autonomous playback.
+
+### Changed
+- `manifest.json`: Registered `content/behavior-scheduler.js` in `content_scripts`.
+- `content/interaction-controller.js` & `content/content-script.js`: Integrated `BehaviorScheduler` lifecycle and interruption hooks.
+
 ## [0.2.2] - 2026-12-01
 ### Fixed
 - `content/sprite-renderer.js`: Prevented missing optional animations (`paw`, `walk`, etc.) from triggering SVG fallback when base `idle` sprites are active.

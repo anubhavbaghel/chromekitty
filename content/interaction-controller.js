@@ -4,10 +4,11 @@
   const DRAG_THRESHOLD_PX = 5;
 
   class InteractionController {
-    constructor(renderer, animationController, onPositionChange) {
+    constructor(renderer, animationController, onPositionChange, behaviorScheduler = null) {
       this.renderer = renderer;
       this.animationController = animationController;
       this.onPositionChange = onPositionChange;
+      this.behaviorScheduler = behaviorScheduler;
 
       this.isPointerDown = false;
       this.isDragging = false;
@@ -101,6 +102,9 @@
         if (el) {
           el.classList.add('is-dragging');
         }
+        if (this.behaviorScheduler && typeof this.behaviorScheduler.onDragStart === 'function') {
+          this.behaviorScheduler.onDragStart();
+        }
       }
 
       if (this.isDragging) {
@@ -132,11 +136,17 @@
       this.cleanupDragListeners();
 
       if (this.isDragging) {
+        if (this.behaviorScheduler && typeof this.behaviorScheduler.onDragEnd === 'function') {
+          this.behaviorScheduler.onDragEnd();
+        }
         const finalPos = this.renderer.getPosition();
         if (typeof this.onPositionChange === 'function') {
           this.onPositionChange(finalPos);
         }
       } else {
+        if (this.behaviorScheduler && typeof this.behaviorScheduler.onUserInteract === 'function') {
+          this.behaviorScheduler.onUserInteract();
+        }
         this.animationController.triggerInteract();
       }
 
