@@ -97,10 +97,18 @@
       }
       if (!this.interacting) {
         if (this.usingSprites && this.spriteRenderer) {
+          const currentName = this.spriteRenderer.currentAnim && this.spriteRenderer.currentAnim.name;
+          if (currentName !== 'idle') {
+            this.scheduleNextBlink();
+            return;
+          }
           this.spriteRenderer.play('blink', {
             onComplete: () => {
               if (this.running && !this.interacting) {
-                this.spriteRenderer.play('idle', { force: true });
+                const afterName = this.spriteRenderer.currentAnim && this.spriteRenderer.currentAnim.name;
+                if (afterName === 'blink') {
+                  this.spriteRenderer.play('idle', { force: true });
+                }
               }
             }
           });
@@ -187,7 +195,7 @@
       };
 
       if ((name === 'walk' || name === 'run') && this.renderer) {
-        const played = await this.spriteRenderer.play(name, { loop: true });
+        const played = await this.spriteRenderer.play(name, { loop: true, force: true });
         if (!played) {
           finish();
           return false;
@@ -244,7 +252,7 @@
       };
 
       if (timedDurations[name]) {
-        const played = await this.spriteRenderer.play(name, { loop: true });
+        const played = await this.spriteRenderer.play(name, { loop: true, force: true });
         if (!played) {
           finish();
           return false;
@@ -255,6 +263,7 @@
 
       const played = await this.spriteRenderer.play(name, {
         loop: false,
+        force: true,
         onComplete: finish
       });
 
