@@ -115,7 +115,7 @@
       }
 
       const sleepAct = available.find((a) => a.name === 'sleep');
-      const stretchAct = available.find((a) => a.name === 'sit');
+      const stretchAct = available.find((a) => a.name === 'stretch') || available.find((a) => a.name === 'sit');
 
       // When tired, stretch first then take a nap
       if (this.energy <= 25 && sleepAct) {
@@ -142,10 +142,10 @@
 
         if (stretchAct && typeof this.animationController.playAutonomous === 'function') {
           this.state = 'active';
-          this.activeActivity = 'sit';
-          this.animationController.playAutonomous('sit', {
+          this.activeActivity = stretchAct.name;
+          this.animationController.playAutonomous(stretchAct.name, {
             onComplete: () => {
-              if (this.state === 'active' && this.activeActivity === 'sit') {
+              if (this.state === 'active' && this.activeActivity === stretchAct.name) {
                 runNap();
               }
             }
@@ -157,7 +157,7 @@
       }
 
       // Otherwise stay playful & active
-      const playfulPool = available.filter((a) => a.name !== 'sleep' && a.name !== 'sit');
+      const playfulPool = available.filter((a) => a.name !== 'sleep' && a.name !== 'sit' && a.name !== 'stretch');
       const pool = playfulPool.length > 0 ? playfulPool : available;
       const chosen = pool[Math.floor(Math.random() * pool.length)];
       this.energy = Math.max(0, this.energy - (chosen.name === 'run' || chosen.name === 'jump' ? 25 : 15));

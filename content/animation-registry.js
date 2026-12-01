@@ -116,6 +116,15 @@
       loop: true,
       priority: ANIMATION_PRIORITY.INTERACTION,
       onComplete: null
+    },
+    stretch: {
+      name: 'stretch',
+      frames: buildFrameList('stretch', 6, 'stretch', 'svg'),
+      frameCount: 6,
+      fps: 5,
+      loop: false,
+      priority: ANIMATION_PRIORITY.AMBIENT,
+      onComplete: null
     }
   };
 

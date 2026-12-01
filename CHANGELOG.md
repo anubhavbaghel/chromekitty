@@ -2,6 +2,14 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.9] - 2026-12-02
+### Added
+- `assets/sprites/stretch/stretch_01.svg` through `stretch_06.svg`: 6-frame 64x64 3/4 feline bow stretch animation.
+- Registered `stretch` in `content/animation-registry.js`, `content/content-script.js`, and `popup/popup.html`.
+
+### Changed
+- `content/behavior-scheduler.js`: Trigger `stretch` before `sleep` when energy is low.
+
 ## [0.2.8] - 2026-12-02
 ### Changed
 - `content/behavior-scheduler.js`: Made playful activities (`walk`, `run`, `play`, `jump`, `scratch`, `look`) the primary loop on a lively 3–7 second interval, with an `energy` cycle that stretches (`sit`) and naps (`sleep`) when tired before restoring energy.

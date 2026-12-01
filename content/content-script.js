@@ -44,7 +44,8 @@
             { name: 'sleep', isAvailable: isSpritesReady },
             { name: 'jump', isAvailable: isSpritesReady },
             { name: 'play', isAvailable: isSpritesReady },
-            { name: 'scratch', isAvailable: isSpritesReady }
+            { name: 'scratch', isAvailable: isSpritesReady },
+            { name: 'stretch', isAvailable: isSpritesReady }
           ]
         })
       : null;
