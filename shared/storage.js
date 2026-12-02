@@ -4,7 +4,9 @@
   const DEFAULT_SETTINGS = {
     enabled: true,
     visible: true,
-    position: null // null means default bottom-right corner
+    position: null, // null means default bottom-right corner
+    energy: 100,
+    facing: 'right'
   };
 
   function getSettings() {
@@ -19,7 +21,9 @@
           visible: Boolean(result.visible),
           position: result.position && typeof result.position.x === 'number' && typeof result.position.y === 'number'
             ? { x: result.position.x, y: result.position.y }
-            : null
+            : null,
+          energy: typeof result.energy === 'number' ? Math.max(0, Math.min(100, result.energy)) : 100,
+          facing: result.facing === 'left' ? 'left' : 'right'
         });
       });
     });

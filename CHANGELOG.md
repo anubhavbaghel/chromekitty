@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.14] - 2026-12-02
+### Added
+- Chrome-wide continuity across tabs: shared `position`, `facing`, and `energy` persisted in `chrome.storage.local` (`shared/storage.js`), synced on autonomous walk/run completion (`content/animation-controller.js`), energy changes (`content/behavior-scheduler.js`), storage updates, and tab focus (`content/content-script.js`).
+
 ## [0.2.13] - 2026-12-02
 ### Changed
 - `assets/sprites/stretch/` & `assets/sprites/sleep/`: Upgraded to 3/4 organic curved feline anatomy with tapered hocks/limbs, bowed spine (stretch), curled crescent body (sleep), and selective outlines.

@@ -5,18 +5,32 @@
   const MAX_INTERVAL_MS = 5500; // 5.5 seconds (very active)
 
   class BehaviorScheduler {
-    constructor({ animationController, activities = [] }) {
+    constructor({ animationController, activities = [], initialEnergy = 100, onEnergyChange = null }) {
       this.animationController = animationController;
       this.activities = Array.isArray(activities) ? activities : [];
+      this.onEnergyChange = typeof onEnergyChange === 'function' ? onEnergyChange : null;
 
       this.state = 'idle'; // 'idle' | 'active' | 'paused' | 'destroyed'
       this.activeActivity = null;
       this.timerId = null;
       this.running = false;
       this.isDragging = false;
-      this.energy = 100;
+      this.energy = typeof initialEnergy === 'number' ? Math.max(0, Math.min(100, initialEnergy)) : 100;
 
       this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
+    }
+
+    setEnergy(val) {
+      if (typeof val === 'number') {
+        this.energy = Math.max(0, Math.min(100, val));
+      }
+    }
+
+    updateEnergy(nextVal) {
+      this.energy = Math.max(0, Math.min(100, nextVal));
+      if (this.onEnergyChange) {
+        this.onEnergyChange(this.energy);
+      }
     }
 
     prefersReducedMotion() {
@@ -131,7 +145,7 @@
           this.animationController.playAutonomous('sleep', {
             onComplete: () => {
               if (this.state === 'active' && this.activeActivity === 'sleep') {
-                this.energy = 100;
+                this.updateEnergy(100);
                 this.activeActivity = null;
                 this.state = 'idle';
                 this.scheduleNext();
@@ -163,7 +177,7 @@
       const chosen = (walkAct && Math.random() < 0.45)
         ? walkAct
         : pool[Math.floor(Math.random() * pool.length)];
-      this.energy = Math.max(0, this.energy - (chosen.name === 'run' || chosen.name === 'jump' ? 25 : 15));
+      this.updateEnergy(this.energy - (chosen.name === 'run' || chosen.name === 'jump' ? 25 : 15));
 
       this.state = 'active';
       this.activeActivity = chosen.name;

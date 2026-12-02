@@ -30,12 +30,19 @@
     animationController = new AnimationController(petEl, {
       renderer,
       spriteElement: renderer.getSpriteElement(),
-      onRenderModeChange: (mode) => renderer.setRenderMode(mode)
+      onRenderModeChange: (mode) => renderer.setRenderMode(mode),
+      onPositionSync: (pos) => {
+        if (pos) {
+          Storage.saveSettings({ position: pos });
+        }
+      }
     });
     const isSpritesReady = () => Boolean(animationController && animationController.usingSprites);
     behaviorScheduler = BehaviorScheduler
       ? new BehaviorScheduler({
           animationController,
+          initialEnergy: settings.energy,
+          onEnergyChange: (energy) => Storage.saveSettings({ energy }),
           activities: [
             { name: 'look', isAvailable: isSpritesReady },
             { name: 'sit', isAvailable: isSpritesReady },
@@ -105,6 +112,14 @@
     renderer.setVisible(settings.visible);
     if (settings.position === null) {
       renderer.setPosition(null);
+    } else if (
+      (!interactionController || !interactionController.isDragging) &&
+      (!animationController || animationController.moveRafId === null)
+    ) {
+      renderer.setPosition({ x: settings.position.x, y: renderer.getFloorY() });
+    }
+    if (behaviorScheduler) {
+      behaviorScheduler.setEnergy(settings.energy);
     }
     if (settings.visible) {
       animationController.start();
@@ -128,6 +143,12 @@
         return;
       }
       Storage.getSettings().then(applySettings);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        Storage.getSettings().then(applySettings);
+      }
     });
 
     chrome.runtime.onMessage.addListener((msg) => {

@@ -8,6 +8,7 @@
       this.petElement = petElement;
       this.renderer = options.renderer || null;
       this.onRenderModeChange = options.onRenderModeChange || null;
+      this.onPositionSync = typeof options.onPositionSync === 'function' ? options.onPositionSync : null;
       this.blinkTimeoutId = null;
       this.blinkEndTimeoutId = null;
       this.interactTimeoutId = null;
@@ -161,6 +162,7 @@
     }
 
     clearAutonomousHandles() {
+      const wasMoving = this.moveRafId !== null;
       if (this.moveRafId !== null) {
         cancelAnimationFrame(this.moveRafId);
         this.moveRafId = null;
@@ -171,6 +173,9 @@
       }
       if (this.renderer && typeof this.renderer.setFacing === 'function') {
         this.renderer.setFacing('right');
+      }
+      if (wasMoving && this.onPositionSync && this.renderer) {
+        this.onPositionSync(this.renderer.getPosition());
       }
     }
 
