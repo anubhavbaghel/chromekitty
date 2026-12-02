@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.20] - 2026-12-02
+### Added
+- Sleep disturbance rage reaction (`triggerAngryAtCursor()` in `content/animation-controller.js`, `state-angry` shake/glow and `.is-angry` bubble in `content/pet-renderer.js`): moving the cursor close (`<=110px`) while sleeping has a 45% chance to wake the kitty up angry (`💢`), charging at `195 px/s` and furiously scratching (`HISSS!`) before calming down.
+
 ## [0.2.19] - 2026-12-02
 ### Added
 - Playful cursor chasing (`chaseToX()` in `content/animation-controller.js`, wired in `content/interaction-controller.js`): when the cursor moves in the lower viewport band (`70–450px` away, while not sleeping), the kitty pops `!`, runs toward the cursor, and plays a `paw` + `♥` reaction on catch.

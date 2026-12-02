@@ -128,6 +128,27 @@
       transition: transform 0.12s ease-out;
     }
 
+    @keyframes kitty-angry-shake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-2px, -1px) rotate(-3deg); }
+      40% { transform: translate(2px, 1px) rotate(3deg); }
+      60% { transform: translate(-2px, 1px) rotate(-2deg); }
+      80% { transform: translate(2px, -1px) rotate(2deg); }
+    }
+
+    .kitty-wrapper.state-angry {
+      filter: drop-shadow(0 0 6px rgba(214, 52, 71, 0.85));
+    }
+
+    .kitty-wrapper.state-angry .kitty-sprite,
+    .kitty-wrapper.state-angry .kitty-svg {
+      animation: kitty-angry-shake 0.18s linear infinite;
+    }
+
+    .kitty-wrapper.is-facing-left.state-angry .kitty-sprite {
+      transform: scaleX(-1);
+    }
+
     @keyframes kitty-bubble-pop {
       0% {
         opacity: 0;
@@ -177,6 +198,12 @@
 
     .kitty-bubble.is-heart {
       color: #d63447;
+    }
+
+    .kitty-bubble.is-angry {
+      color: #ffffff;
+      background-color: #d63447;
+      border-color: #231b24;
     }
   `;
 
@@ -262,6 +289,7 @@
       }
       this.bubble.textContent = symbol;
       this.bubble.classList.toggle('is-heart', symbol === '♥');
+      this.bubble.classList.toggle('is-angry', symbol === '💢' || symbol === '>:(' || symbol === 'HISSS!');
       this.bubble.classList.remove('is-visible');
       void this.bubble.offsetWidth;
       this.bubble.classList.add('is-visible');
@@ -293,6 +321,13 @@
         return;
       }
       this.wrapper.classList.toggle('is-facing-left', direction === 'left');
+    }
+
+    setAngry(angry) {
+      if (!this.wrapper) {
+        return;
+      }
+      this.wrapper.classList.toggle('state-angry', Boolean(angry));
     }
 
     getFloorY() {

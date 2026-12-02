@@ -198,6 +198,9 @@
       if (this.renderer && typeof this.renderer.setFacing === 'function') {
         this.renderer.setFacing('right');
       }
+      if (this.renderer && typeof this.renderer.setAngry === 'function') {
+        this.renderer.setAngry(false);
+      }
       if (clearActivity && this.onActivityChange) {
         this.onActivityChange(null);
       }
@@ -419,6 +422,80 @@
       };
 
       this.moveRafId = requestAnimationFrame(stepChase);
+      return true;
+    }
+
+    async triggerAngryAtCursor(targetX, onDone) {
+      if (!this.running || this.interacting || !this.usingSprites || !this.spriteRenderer || !this.renderer) {
+        return false;
+      }
+
+      this.clearAutonomousHandles(true);
+      this.isChasing = true;
+
+      const margin = 24;
+      const maxX = Math.max(margin, window.innerWidth - 120 - margin);
+      this.chaseTargetX = Math.min(Math.max(margin, targetX), maxX);
+
+      if (typeof this.renderer.setAngry === 'function') {
+        this.renderer.setAngry(true);
+      }
+      if (typeof this.renderer.showBubble === 'function') {
+        this.renderer.showBubble('💢', 1200);
+      }
+
+      const played = await this.spriteRenderer.play('run', { loop: true, force: true });
+      if (!played || !this.isChasing) {
+        this.clearAutonomousHandles(true);
+        return false;
+      }
+
+      const startPos = this.renderer.getPosition();
+      let x = startPos.x;
+      const y = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : startPos.y;
+      const speedPxPerSec = 195;
+      const startTs = performance.now();
+      let lastTs = startTs;
+
+      const finishRage = () => {
+        this.clearAutonomousHandles(true);
+        if (this.running && !this.interacting) {
+          this.spriteRenderer.play('idle', { force: true });
+        }
+        if (typeof onDone === 'function') {
+          onDone();
+        }
+      };
+
+      const stepRage = (now) => {
+        this.moveRafId = null;
+        if (!this.running || this.interacting || !this.isChasing) {
+          return;
+        }
+        const dt = Math.min(now - lastTs, 100) / 1000;
+        lastTs = now;
+
+        const diff = this.chaseTargetX - x;
+        if (Math.abs(diff) <= 30 || now - startTs >= 1800) {
+          this.isChasing = false;
+          if (typeof this.renderer.showBubble === 'function') {
+            this.renderer.showBubble('HISSS!', 1200);
+          }
+          this.spriteRenderer.play('scratch', { loop: true, force: true });
+          this.autonomousTimerId = setTimeout(finishRage, 1200);
+          return;
+        }
+
+        const dir = diff > 0 ? 1 : -1;
+        this.currentFacing = dir < 0 ? 'left' : 'right';
+        this.renderer.setFacing(this.currentFacing);
+
+        x = Math.min(Math.max(margin, x + dir * speedPxPerSec * dt), maxX);
+        this.renderer.setPosition({ x, y });
+        this.moveRafId = requestAnimationFrame(stepRage);
+      };
+
+      this.moveRafId = requestAnimationFrame(stepRage);
       return true;
     }
 
