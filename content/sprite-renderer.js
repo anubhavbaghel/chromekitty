@@ -28,8 +28,12 @@
     }
 
     resolveUrl(relativePath) {
-      if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL) {
-        return chrome.runtime.getURL(relativePath);
+      try {
+        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id && chrome.runtime.getURL) {
+          return chrome.runtime.getURL(relativePath);
+        }
+      } catch (_) {
+        // Extension context invalidated after reload
       }
       return relativePath;
     }

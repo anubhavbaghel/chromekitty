@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.17] - 2026-12-02
+### Fixed
+- `shared/storage.js` & `content/sprite-renderer.js`: Guarded `chrome.storage.local` and `chrome.runtime.getURL` calls against `Extension context invalidated` errors when tabs remain open across extension reloads.
+
 ## [0.2.16] - 2026-12-02
 ### Fixed
 - `content/animation-controller.js`: Preload `walk` and `run` frames on start, capture `savedFacing` before resetting `currentFacing` on tab hide, and tighten walk sync throttle to 200ms.
