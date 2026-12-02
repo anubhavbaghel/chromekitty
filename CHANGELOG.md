@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.18] - 2026-12-02
+### Added
+- Expressive pixel-art mood bubbles (`♥`, `✨`, `♪`, `?`, `!`, `zZ`) in `content/pet-renderer.js` (`showBubble()`).
+- Rapid double-click joyful `jump` + `✨` reaction and activity mood cues in `content/animation-controller.js`.
+
 ## [0.2.17] - 2026-12-02
 ### Fixed
 - `shared/storage.js` & `content/sprite-renderer.js`: Guarded `chrome.storage.local` and `chrome.runtime.getURL` calls against `Extension context invalidated` errors when tabs remain open across extension reloads.

@@ -127,6 +127,57 @@
       transform: translateY(-4px) rotate(-3deg) scale(1.03);
       transition: transform 0.12s ease-out;
     }
+
+    @keyframes kitty-bubble-pop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 6px) scale(0.6);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -2px) scale(1.08);
+      }
+      35% {
+        transform: translate(-50%, 0px) scale(1);
+      }
+      80% {
+        opacity: 1;
+        transform: translate(-50%, -3px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -8px) scale(0.9);
+      }
+    }
+
+    .kitty-bubble {
+      position: absolute;
+      left: 50%;
+      top: -18px;
+      transform: translateX(-50%);
+      padding: 2px 6px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #231b24;
+      background-color: #fff6e8;
+      border: 2px solid #231b24;
+      box-shadow: 2px 2px 0 rgba(35, 27, 36, 0.35);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      display: none;
+    }
+
+    .kitty-bubble.is-visible {
+      display: block;
+      animation: kitty-bubble-pop 1.3s ease-out forwards;
+    }
+
+    .kitty-bubble.is-heart {
+      color: #d63447;
+    }
   `;
 
   class PetRenderer {
@@ -135,6 +186,8 @@
       this.shadow = null;
       this.wrapper = null;
       this.spriteImg = null;
+      this.bubble = null;
+      this.bubbleTimeoutId = null;
       this.position = null;
     }
 
@@ -169,7 +222,12 @@
       this.spriteImg.height = PET_SIZE;
       this.spriteImg.draggable = false;
 
+      this.bubble = document.createElement('div');
+      this.bubble.className = 'kitty-bubble';
+      this.bubble.setAttribute('aria-hidden', 'true');
+
       const svg = globalThis.ChromeKittyAsset.createPetSvg();
+      this.wrapper.appendChild(this.bubble);
       this.wrapper.appendChild(this.spriteImg);
       this.wrapper.appendChild(svg);
 
@@ -180,6 +238,10 @@
     }
 
     unmount() {
+      if (this.bubbleTimeoutId !== null) {
+        clearTimeout(this.bubbleTimeoutId);
+        this.bubbleTimeoutId = null;
+      }
       if (this.host && this.host.parentNode) {
         this.host.parentNode.removeChild(this.host);
       }
@@ -187,6 +249,28 @@
       this.shadow = null;
       this.wrapper = null;
       this.spriteImg = null;
+      this.bubble = null;
+    }
+
+    showBubble(symbol, durationMs = 1300) {
+      if (!this.bubble) {
+        return;
+      }
+      if (this.bubbleTimeoutId !== null) {
+        clearTimeout(this.bubbleTimeoutId);
+        this.bubbleTimeoutId = null;
+      }
+      this.bubble.textContent = symbol;
+      this.bubble.classList.toggle('is-heart', symbol === '♥');
+      this.bubble.classList.remove('is-visible');
+      void this.bubble.offsetWidth;
+      this.bubble.classList.add('is-visible');
+      this.bubbleTimeoutId = setTimeout(() => {
+        if (this.bubble) {
+          this.bubble.classList.remove('is-visible');
+        }
+        this.bubbleTimeoutId = null;
+      }, durationMs);
     }
 
     getPetElement() {

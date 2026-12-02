@@ -139,8 +139,16 @@
       if (!this.running) {
         return;
       }
+      const now = performance.now();
+      const isRapid = this.lastClickTime && (now - this.lastClickTime < 450);
+      this.lastClickTime = now;
+
       this.clearAutonomousHandles();
       this.interacting = true;
+
+      if (this.renderer && typeof this.renderer.showBubble === 'function') {
+        this.renderer.showBubble(isRapid ? '✨' : '♥', 1300);
+      }
 
       this.petElement.classList.remove('is-blinking');
       this.petElement.classList.remove('state-interact');
@@ -158,7 +166,7 @@
       }, 700);
 
       if (this.usingSprites && this.spriteRenderer) {
-        this.spriteRenderer.play('paw', {
+        this.spriteRenderer.play(isRapid ? 'jump' : 'paw', {
           force: true,
           onComplete: () => {
             if (this.running) {
@@ -201,6 +209,17 @@
       }
 
       this.clearAutonomousHandles(false);
+
+      const moodBubbles = {
+        play: '♪',
+        scratch: '✨',
+        look: '?',
+        jump: '!',
+        sleep: 'zZ'
+      };
+      if (!options.isResume && moodBubbles[name] && this.renderer && typeof this.renderer.showBubble === 'function') {
+        this.renderer.showBubble(moodBubbles[name], 1300);
+      }
 
       const finish = () => {
         this.clearAutonomousHandles(true);
