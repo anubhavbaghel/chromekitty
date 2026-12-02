@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.19] - 2026-12-02
+### Added
+- Playful cursor chasing (`chaseToX()` in `content/animation-controller.js`, wired in `content/interaction-controller.js`): when the cursor moves in the lower viewport band (`70–450px` away, while not sleeping), the kitty pops `!`, runs toward the cursor, and plays a `paw` + `♥` reaction on catch.
+
 ## [0.2.18] - 2026-12-02
 ### Added
 - Expressive pixel-art mood bubbles (`♥`, `✨`, `♪`, `?`, `!`, `zZ`) in `content/pet-renderer.js` (`showBubble()`).

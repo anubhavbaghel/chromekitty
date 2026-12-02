@@ -180,25 +180,46 @@
       if (this.isPointerDown || this.isDragging || document.hidden) {
         return;
       }
+      if (!this.animationController || !this.animationController.running || this.animationController.interacting) {
+        return;
+      }
+
       const now = performance.now();
-      if (now - this.lastProximityCheck < 350 || now - this.lastCuriosityTrigger < 12000) {
+      if (this.animationController.isChasing) {
+        if (now - this.lastProximityCheck >= 120 && e.clientY >= window.innerHeight - 300) {
+          this.lastProximityCheck = now;
+          this.animationController.chaseToX(e.clientX - 60);
+        }
+        return;
+      }
+
+      if (now - this.lastProximityCheck < 250 || now - this.lastCuriosityTrigger < 4000) {
         return;
       }
       this.lastProximityCheck = now;
 
-      if (!this.animationController || !this.animationController.running || this.animationController.interacting) {
-        return;
-      }
-      if (this.behaviorScheduler && this.behaviorScheduler.state === 'active') {
+      if (this.behaviorScheduler && this.behaviorScheduler.activeActivity === 'sleep') {
         return;
       }
 
       const pos = this.renderer.getPosition();
       const cx = pos.x + 60;
       const cy = pos.y + 60;
+      const dx = Math.abs(e.clientX - cx);
       const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
 
-      if (dist <= 115 && dist >= 35) {
+      if (e.clientY >= window.innerHeight - 280 && dx >= 70 && dx <= 450 && typeof this.animationController.chaseToX === 'function') {
+        this.lastCuriosityTrigger = now;
+        if (this.behaviorScheduler) {
+          this.behaviorScheduler.interrupt(true);
+        }
+        this.animationController.chaseToX(e.clientX - 60, () => {
+          this.lastCuriosityTrigger = performance.now();
+          if (this.behaviorScheduler) {
+            this.behaviorScheduler.scheduleNext();
+          }
+        });
+      } else if (dist <= 95 && dist >= 30 && (!this.behaviorScheduler || this.behaviorScheduler.state !== 'active')) {
         this.lastCuriosityTrigger = now;
         const reaction = Math.random() < 0.65 ? 'look' : 'paw';
         if (typeof this.animationController.playAutonomous === 'function') {

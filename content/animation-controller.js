@@ -19,6 +19,8 @@
       this.running = false;
       this.interacting = false;
       this.usingSprites = false;
+      this.isChasing = false;
+      this.chaseTargetX = 0;
 
       if (SpriteRenderer && options.spriteElement) {
         this.spriteRenderer = new SpriteRenderer({
@@ -180,6 +182,7 @@
     clearAutonomousHandles(clearActivity = true) {
       const wasMoving = this.moveRafId !== null;
       const savedFacing = this.currentFacing;
+      this.isChasing = false;
       if (this.moveRafId !== null) {
         cancelAnimationFrame(this.moveRafId);
         this.moveRafId = null;
@@ -340,6 +343,83 @@
         finish();
       }
       return played;
+    }
+
+    async chaseToX(targetX, onCaught) {
+      if (!this.running || this.interacting || !this.usingSprites || !this.spriteRenderer || !this.renderer) {
+        return false;
+      }
+
+      const margin = 24;
+      const maxX = Math.max(margin, window.innerWidth - 120 - margin);
+      const clampedTarget = Math.min(Math.max(margin, targetX), maxX);
+
+      if (this.isChasing) {
+        this.chaseTargetX = clampedTarget;
+        return true;
+      }
+
+      this.clearAutonomousHandles(true);
+      this.isChasing = true;
+      this.chaseTargetX = clampedTarget;
+
+      if (typeof this.renderer.showBubble === 'function') {
+        this.renderer.showBubble('!', 900);
+      }
+
+      const played = await this.spriteRenderer.play('run', { loop: true, force: true });
+      if (!played || !this.isChasing) {
+        this.isChasing = false;
+        return false;
+      }
+
+      const startPos = this.renderer.getPosition();
+      let x = startPos.x;
+      const y = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : startPos.y;
+      const speedPxPerSec = 155;
+      const startTs = performance.now();
+      let lastTs = startTs;
+
+      const stepChase = (now) => {
+        this.moveRafId = null;
+        if (!this.running || this.interacting || !this.isChasing) {
+          return;
+        }
+        const dt = Math.min(now - lastTs, 100) / 1000;
+        lastTs = now;
+
+        const diff = this.chaseTargetX - x;
+        if (Math.abs(diff) <= 28 || now - startTs >= 2600) {
+          this.clearAutonomousHandles(true);
+          if (typeof this.renderer.showBubble === 'function') {
+            this.renderer.showBubble('♥', 1100);
+          }
+          this.spriteRenderer.play('paw', {
+            loop: false,
+            force: true,
+            onComplete: () => {
+              if (this.running && !this.interacting) {
+                this.spriteRenderer.play('idle', { force: true });
+              }
+              if (typeof onCaught === 'function') {
+                onCaught();
+              }
+            }
+          });
+          return;
+        }
+
+        const dir = diff > 0 ? 1 : -1;
+        this.currentFacing = dir < 0 ? 'left' : 'right';
+        this.renderer.setFacing(this.currentFacing);
+
+        x = Math.min(Math.max(margin, x + dir * speedPxPerSec * dt), maxX);
+        this.renderer.setPosition({ x, y });
+        this.moveRafId = requestAnimationFrame(stepChase);
+      };
+
+      this.moveRafId = requestAnimationFrame(stepChase);
+      return true;
     }
 
     dropToFloor(onLanded) {
