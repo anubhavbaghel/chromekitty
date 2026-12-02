@@ -31,10 +31,13 @@
       renderer,
       spriteElement: renderer.getSpriteElement(),
       onRenderModeChange: (mode) => renderer.setRenderMode(mode),
-      onPositionSync: (pos) => {
+      onPositionSync: (pos, facing) => {
         if (pos) {
-          Storage.saveSettings({ position: pos });
+          Storage.saveSettings({ position: pos, facing: facing || 'right' });
         }
+      },
+      onActivityChange: (activity) => {
+        Storage.saveSettings({ activity });
       }
     });
     const isSpritesReady = () => Boolean(animationController && animationController.usingSprites);
@@ -147,7 +150,12 @@
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
-        Storage.getSettings().then(applySettings);
+        Storage.getSettings().then((latest) => {
+          applySettings(latest);
+          if (latest.enabled && latest.visible && behaviorScheduler) {
+            behaviorScheduler.resumeActivity(latest.activity);
+          }
+        });
       }
     });
 

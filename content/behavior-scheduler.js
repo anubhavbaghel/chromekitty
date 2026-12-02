@@ -199,25 +199,75 @@
       }
     }
 
-    interrupt() {
+    interrupt(clearActivity = true) {
       this.clearTimer();
       if (this.state === 'active') {
         this.activeActivity = null;
         this.state = 'idle';
         if (this.animationController && typeof this.animationController.cancelAutonomous === 'function') {
-          this.animationController.cancelAutonomous();
+          this.animationController.cancelAutonomous(clearActivity);
         }
       }
     }
 
+    triggerNow() {
+      this.clearTimer();
+      if (!this.running || this.state === 'destroyed' || document.hidden || this.isDragging) {
+        return;
+      }
+      this.timerId = setTimeout(() => {
+        this.timerId = null;
+        this.tick();
+      }, 200);
+    }
+
+    resumeActivity(activity) {
+      if (!this.canRun() || this.state === 'active') {
+        return;
+      }
+      if (!activity || !activity.name) {
+        this.triggerNow();
+        return;
+      }
+      const elapsed = Date.now() - (activity.startedAt || 0);
+      const remainingMs = (activity.durationMs || 0) - elapsed;
+      if (remainingMs < 450) {
+        this.triggerNow();
+        return;
+      }
+      const match = this.activities.find((a) => a.name === activity.name && (typeof a.isAvailable !== 'function' || a.isAvailable()));
+      if (!match) {
+        this.triggerNow();
+        return;
+      }
+      this.clearTimer();
+      this.state = 'active';
+      this.activeActivity = activity.name;
+      this.animationController.playAutonomous(activity.name, {
+        isResume: true,
+        durationMs: remainingMs,
+        dir: activity.dir,
+        onComplete: () => {
+          if (this.state === 'active' && this.activeActivity === activity.name) {
+            if (activity.name === 'sleep') {
+              this.updateEnergy(100);
+            }
+            this.activeActivity = null;
+            this.state = 'idle';
+            this.scheduleNext();
+          }
+        }
+      });
+    }
+
     onUserInteract() {
-      this.interrupt();
+      this.interrupt(true);
       this.scheduleNext();
     }
 
     onDragStart() {
       this.isDragging = true;
-      this.interrupt();
+      this.interrupt(true);
     }
 
     onDragEnd() {
@@ -227,7 +277,7 @@
 
     handleVisibilityChange() {
       if (document.hidden) {
-        this.interrupt();
+        this.interrupt(false);
       } else if (this.running) {
         this.scheduleNext();
       }

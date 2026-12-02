@@ -9,6 +9,8 @@
       this.renderer = options.renderer || null;
       this.onRenderModeChange = options.onRenderModeChange || null;
       this.onPositionSync = typeof options.onPositionSync === 'function' ? options.onPositionSync : null;
+      this.onActivityChange = typeof options.onActivityChange === 'function' ? options.onActivityChange : null;
+      this.currentFacing = 'right';
       this.blinkTimeoutId = null;
       this.blinkEndTimeoutId = null;
       this.interactTimeoutId = null;
@@ -161,7 +163,7 @@
       }
     }
 
-    clearAutonomousHandles() {
+    clearAutonomousHandles(clearActivity = true) {
       const wasMoving = this.moveRafId !== null;
       if (this.moveRafId !== null) {
         cancelAnimationFrame(this.moveRafId);
@@ -171,11 +173,15 @@
         clearTimeout(this.autonomousTimerId);
         this.autonomousTimerId = null;
       }
+      this.currentFacing = 'right';
       if (this.renderer && typeof this.renderer.setFacing === 'function') {
         this.renderer.setFacing('right');
       }
       if (wasMoving && this.onPositionSync && this.renderer) {
-        this.onPositionSync(this.renderer.getPosition());
+        this.onPositionSync(this.renderer.getPosition(), 'right');
+      }
+      if (clearActivity && this.onActivityChange) {
+        this.onActivityChange(null);
       }
     }
 
@@ -187,10 +193,10 @@
         return false;
       }
 
-      this.clearAutonomousHandles();
+      this.clearAutonomousHandles(false);
 
       const finish = () => {
-        this.clearAutonomousHandles();
+        this.clearAutonomousHandles(true);
         if (this.running && !this.interacting) {
           this.spriteRenderer.play('idle', { force: true });
         }
@@ -209,16 +215,24 @@
         const startPos = this.renderer.getPosition();
         const margin = 24;
         const maxX = Math.max(margin, window.innerWidth - 120 - margin);
-        const goLeft = startPos.x > window.innerWidth * 0.55
-          ? true
-          : (startPos.x < window.innerWidth * 0.45 ? false : Math.random() < 0.5);
-        let dir = goLeft ? -1 : 1;
-        this.renderer.setFacing(goLeft ? 'left' : 'right');
+        let dir = typeof options.dir === 'number'
+          ? (options.dir < 0 ? -1 : 1)
+          : (startPos.x > window.innerWidth * 0.55
+            ? -1
+            : (startPos.x < window.innerWidth * 0.45 ? 1 : (Math.random() < 0.5 ? -1 : 1)));
+        this.currentFacing = dir < 0 ? 'left' : 'right';
+        this.renderer.setFacing(this.currentFacing);
 
         const speedPxPerSec = name === 'run' ? 145 : 65;
-        const durationMs = name === 'run'
-          ? 2500 + Math.floor(Math.random() * 1500)
-          : 5000 + Math.floor(Math.random() * 4000);
+        const durationMs = typeof options.durationMs === 'number'
+          ? options.durationMs
+          : (name === 'run'
+            ? 2500 + Math.floor(Math.random() * 1500)
+            : 5000 + Math.floor(Math.random() * 4000));
+
+        if (!options.isResume && this.onActivityChange) {
+          this.onActivityChange({ name, startedAt: Date.now(), durationMs, dir });
+        }
 
         let x = startPos.x;
         const y = typeof this.renderer.getFloorY === 'function'
@@ -226,6 +240,7 @@
           : startPos.y;
         const startTs = performance.now();
         let lastTs = startTs;
+        let lastSyncTs = startTs;
 
         const stepMove = (now) => {
           this.moveRafId = null;
@@ -239,13 +254,20 @@
           if (dir < 0 && x <= margin) {
             x = margin;
             dir = 1;
+            this.currentFacing = 'right';
             this.renderer.setFacing('right');
           } else if (dir > 0 && x >= maxX) {
             x = maxX;
             dir = -1;
+            this.currentFacing = 'left';
             this.renderer.setFacing('left');
           }
           this.renderer.setPosition({ x, y });
+
+          if (now - lastSyncTs >= 600 && this.onPositionSync) {
+            lastSyncTs = now;
+            this.onPositionSync({ x, y }, this.currentFacing);
+          }
 
           if (now - startTs >= durationMs) {
             finish();
@@ -271,10 +293,17 @@
           finish();
           return false;
         }
-        this.autonomousTimerId = setTimeout(finish, timedDurations[name]);
+        const durationMs = typeof options.durationMs === 'number' ? options.durationMs : timedDurations[name];
+        if (!options.isResume && this.onActivityChange) {
+          this.onActivityChange({ name, startedAt: Date.now(), durationMs, dir: 1 });
+        }
+        this.autonomousTimerId = setTimeout(finish, durationMs);
         return true;
       }
 
+      if (!options.isResume && this.onActivityChange) {
+        this.onActivityChange({ name, startedAt: Date.now(), durationMs: 1200, dir: 1 });
+      }
       const played = await this.spriteRenderer.play(name, {
         loop: false,
         force: true,
@@ -344,8 +373,8 @@
       this.moveRafId = requestAnimationFrame(stepDrop);
     }
 
-    cancelAutonomous() {
-      this.clearAutonomousHandles();
+    cancelAutonomous(clearActivity = true) {
+      this.clearAutonomousHandles(clearActivity);
       if (this.running && this.usingSprites && this.spriteRenderer) {
         this.spriteRenderer.play('idle', { force: true });
       }

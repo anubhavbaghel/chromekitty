@@ -2,6 +2,14 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.15] - 2026-12-02
+### Added
+- Seamless activity continuity across Chrome tabs: `activity` (`name`, `startedAt`, `durationMs`, `dir`) and periodic 600ms walk `position`/`facing` are synced via `chrome.storage.local` (`shared/storage.js`, `content/animation-controller.js`).
+- Instant tab-switch resume (`resumeActivity()` and `triggerNow()` in `content/behavior-scheduler.js`, wired in `content/content-script.js`) so switching tabs immediately continues the active behaviour or starts a new one without sitting idle.
+
+### Fixed
+- `content/pet-renderer.js`: Added explicit `zoom: 1` on `#chrome-kitty-host` and `:host` to prevent host-page zoom differences across tabs.
+
 ## [0.2.14] - 2026-12-02
 ### Added
 - Chrome-wide continuity across tabs: shared `position`, `facing`, and `energy` persisted in `chrome.storage.local` (`shared/storage.js`), synced on autonomous walk/run completion (`content/animation-controller.js`), energy changes (`content/behavior-scheduler.js`), storage updates, and tab focus (`content/content-script.js`).

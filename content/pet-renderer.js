@@ -9,6 +9,7 @@
   const SCOPED_CSS = `
     :host {
       all: initial;
+      zoom: 1;
     }
 
     .kitty-wrapper {
@@ -149,7 +150,7 @@
 
       this.host = document.createElement('div');
       this.host.id = HOST_ID;
-      this.host.style.cssText = 'all: initial; position: fixed; inset: 0; pointer-events: none; z-index: 2147483647;';
+      this.host.style.cssText = 'all: initial; zoom: 1; position: fixed; inset: 0; pointer-events: none; z-index: 2147483647;';
 
       this.shadow = this.host.attachShadow({ mode: 'open' });
 
