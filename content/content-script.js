@@ -145,6 +145,10 @@
       if (areaName !== 'local') {
         return;
       }
+      const hasLifecycleChange = Boolean(changes.enabled || changes.visible || (changes.position && changes.position.newValue === null));
+      if (!hasLifecycleChange && !document.hidden) {
+        return;
+      }
       Storage.getSettings().then(applySettings);
     });
 
@@ -152,6 +156,9 @@
       if (!document.hidden) {
         Storage.getSettings().then((latest) => {
           applySettings(latest);
+          if (latest.enabled && latest.visible && renderer) {
+            renderer.setFacing(latest.facing || 'right');
+          }
           if (latest.enabled && latest.visible && behaviorScheduler) {
             behaviorScheduler.resumeActivity(latest.activity);
           }

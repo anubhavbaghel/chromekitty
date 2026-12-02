@@ -50,6 +50,12 @@
 
       if (this.spriteRenderer) {
         this.spriteRenderer.play('idle', { fallbackOnMissing: true });
+        if (globalThis.ChromeKittyAnimationRegistry) {
+          const walkDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('walk');
+          const runDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('run');
+          if (walkDef) this.spriteRenderer.preloadAnimation(walkDef);
+          if (runDef) this.spriteRenderer.preloadAnimation(runDef);
+        }
       }
       this.scheduleNextBlink();
     }
@@ -165,6 +171,7 @@
 
     clearAutonomousHandles(clearActivity = true) {
       const wasMoving = this.moveRafId !== null;
+      const savedFacing = this.currentFacing;
       if (this.moveRafId !== null) {
         cancelAnimationFrame(this.moveRafId);
         this.moveRafId = null;
@@ -173,12 +180,12 @@
         clearTimeout(this.autonomousTimerId);
         this.autonomousTimerId = null;
       }
+      if (wasMoving && this.onPositionSync && this.renderer) {
+        this.onPositionSync(this.renderer.getPosition(), savedFacing);
+      }
       this.currentFacing = 'right';
       if (this.renderer && typeof this.renderer.setFacing === 'function') {
         this.renderer.setFacing('right');
-      }
-      if (wasMoving && this.onPositionSync && this.renderer) {
-        this.onPositionSync(this.renderer.getPosition(), 'right');
       }
       if (clearActivity && this.onActivityChange) {
         this.onActivityChange(null);
@@ -264,7 +271,7 @@
           }
           this.renderer.setPosition({ x, y });
 
-          if (now - lastSyncTs >= 600 && this.onPositionSync) {
+          if (now - lastSyncTs >= 200 && this.onPositionSync) {
             lastSyncTs = now;
             this.onPositionSync({ x, y }, this.currentFacing);
           }

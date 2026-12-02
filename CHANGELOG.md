@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.16] - 2026-12-02
+### Fixed
+- `content/animation-controller.js`: Preload `walk` and `run` frames on start, capture `savedFacing` before resetting `currentFacing` on tab hide, and tighten walk sync throttle to 200ms.
+- `content/content-script.js`: Skip redundant `storage.onChanged` lifecycle re-runs in the active tab and apply `facing` immediately on `visibilitychange`.
+
 ## [0.2.15] - 2026-12-02
 ### Added
 - Seamless activity continuity across Chrome tabs: `activity` (`name`, `startedAt`, `durationMs`, `dir`) and periodic 600ms walk `position`/`facing` are synced via `chrome.storage.local` (`shared/storage.js`, `content/animation-controller.js`).
