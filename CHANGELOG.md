@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.40] - 2026-12-03
+### Changed
+- `assets/sprites/white/` (`walk`, `run`, `sleep`): Upgraded to 12-frame `24fps` keyframed PNG animations sliced from ChatGPT sprite sheets.
+- `content/animation-registry.js`: Added `WHITE_OVERRIDES` for per-character `frameCount` and `fps` (`walk`, `run`, `sleep` at `12` frames / `24` fps).
+
 ## [0.2.39] - 2026-12-03
 ### Changed
 - `assets/sprites/white/lay/lay_01.png` through `lay_06.png`: Replaced with the `master.png`-matched sploot PNG sprite featuring pink toe beans, coral-pink collar with golden bell, emerald eyes, and a 6-frame wagging tail + breathing animation.

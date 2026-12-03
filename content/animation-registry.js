@@ -164,18 +164,36 @@
     }
   };
 
+  function buildWhiteFrameList(folder, count, prefix = folder) {
+    const frames = [];
+    for (let i = 1; i <= count; i++) {
+      const index = String(i).padStart(2, '0');
+      frames.push(`assets/sprites/white/${folder}/${prefix}_${index}.png`);
+    }
+    return frames;
+  }
+
+  const WHITE_OVERRIDES = {
+    walk: { frameCount: 12, fps: 24 },
+    run: { frameCount: 12, fps: 24 },
+    sleep: { frameCount: 12, fps: 24 }
+  };
+
   function getAnimation(name, character = 'orange') {
     const anim = REGISTRY[name];
     if (!anim) {
       return null;
     }
     if (character === 'white') {
+      const override = WHITE_OVERRIDES[name];
+      const frameCount = override ? override.frameCount : anim.frameCount;
+      const fps = override ? override.fps : anim.fps;
       return {
         ...anim,
         character: 'white',
-        frames: anim.frames.map((p) =>
-          p.replace('assets/sprites/', 'assets/sprites/white/').replace(/\.svg$/, '.png')
-        )
+        frameCount,
+        fps,
+        frames: buildWhiteFrameList(name, frameCount, name)
       };
     }
     return {
