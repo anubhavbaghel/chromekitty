@@ -6,19 +6,41 @@
   const ROUTINE_STEP_GAP_MS = 1200;
   const USER_IDLE_THRESHOLD_MS = 18000;
 
+  function clampStat(val, fallback) {
+    return typeof val === 'number' && !Number.isNaN(val)
+      ? Math.max(0, Math.min(100, val))
+      : fallback;
+  }
+
   class BehaviorScheduler {
-    constructor({ animationController, activities = [], initialEnergy = 100, onEnergyChange = null }) {
+    constructor({
+      animationController,
+      activities = [],
+      initialEnergy = 100,
+      initialFullness = 80,
+      initialHygiene = 90,
+      initialHappiness = 80,
+      initialBondXp = 0,
+      onEnergyChange = null,
+      onStatsChange = null
+    }) {
       this.animationController = animationController;
       this.activities = Array.isArray(activities) ? activities : [];
       this.onEnergyChange = typeof onEnergyChange === 'function' ? onEnergyChange : null;
+      this.onStatsChange = typeof onStatsChange === 'function' ? onStatsChange : null;
 
       this.state = 'idle'; // 'idle' | 'active' | 'paused' | 'destroyed'
       this.activeActivity = null;
       this.timerId = null;
       this.running = false;
       this.isDragging = false;
-      this.energy = typeof initialEnergy === 'number' ? Math.max(0, Math.min(100, initialEnergy)) : 100;
-      this.fullness = 80;
+      this.energy = clampStat(initialEnergy, 100);
+      this.fullness = clampStat(initialFullness, 80);
+      this.hygiene = clampStat(initialHygiene, 90);
+      this.happiness = clampStat(initialHappiness, 80);
+      this.bondXp = typeof initialBondXp === 'number' && !Number.isNaN(initialBondXp)
+        ? Math.max(0, initialBondXp)
+        : 0;
       this.playfulness = 55;
       this.routineQueue = [];
       this.currentPosture = 'sit'; // 'sit' | 'stand' | 'loaf' | 'lay' | 'sleep'
@@ -36,16 +58,56 @@
       return Date.now() - this.lastUserActivityTs >= USER_IDLE_THRESHOLD_MS;
     }
 
+    syncStats() {
+      if (this.onStatsChange) {
+        this.onStatsChange({
+          energy: this.energy,
+          fullness: this.fullness,
+          hygiene: this.hygiene,
+          happiness: this.happiness,
+          bondXp: this.bondXp
+        });
+      }
+    }
+
     onFeed() {
       this.fullness = 100;
+      this.happiness = Math.min(100, this.happiness + 8);
+      this.bondXp += 5;
       this.updateEnergy(this.energy + 35);
       this.playfulness = Math.max(20, this.playfulness - 15);
+      this.syncStats();
     }
 
     onPet() {
       this.noteUserActivity();
       this.playfulness = Math.min(100, this.playfulness + 30);
+      this.happiness = Math.min(100, this.happiness + 10);
+      this.bondXp += 4;
       this.updateEnergy(this.energy + 8);
+      this.syncStats();
+    }
+
+    onCare(action) {
+      this.noteUserActivity();
+      if (action === 'eat' || action === 'drink') {
+        this.fullness = 100;
+        this.happiness = Math.min(100, this.happiness + 8);
+        this.bondXp += 5;
+        if (action === 'eat') {
+          this.updateEnergy(this.energy + 20);
+        }
+      } else if (action === 'groom') {
+        this.hygiene = 100;
+        this.happiness = Math.min(100, this.happiness + 6);
+        this.bondXp += 4;
+      } else if (action === 'play') {
+        this.happiness = Math.min(100, this.happiness + 15);
+        this.bondXp += 8;
+        this.playfulness = Math.min(100, this.playfulness + 20);
+        this.updateEnergy(this.energy - 10);
+      }
+      this.syncStats();
     }
 
     setEnergy(val) {
@@ -170,6 +232,8 @@
 
       // Natural slow decay between routines (lazy cat builds boredom slowly)
       this.fullness = Math.max(0, this.fullness - 4);
+      this.hygiene = Math.max(0, this.hygiene - 2);
+      this.happiness = Math.max(0, this.happiness - 1);
       this.playfulness = Math.min(100, this.playfulness + 2);
 
       // Build a coherent cat routine based on needs & browser context
@@ -357,6 +421,12 @@
         // No extra drain during transitions; sleep restores on completion
       } else if (name === 'lay' || name === 'sit' || name === 'loaf' || name === 'knead' || name === 'groom') {
         this.updateEnergy(this.energy + (name === 'lay' || name === 'loaf' ? 14 : 8));
+        if (name === 'groom') {
+          this.hygiene = 100;
+        }
+        if (name === 'knead') {
+          this.happiness = Math.min(100, this.happiness + 10);
+        }
       } else if (name === 'eat' || name === 'drink') {
         this.fullness = 100;
         this.updateEnergy(this.energy + 12);
@@ -364,12 +434,16 @@
         this.updateEnergy(this.energy - 18);
         this.fullness = Math.max(0, this.fullness - 6);
         this.playfulness = Math.max(0, this.playfulness - 20);
-      } else if (name === 'play' || name === 'stalk' || name === 'scratch' || name === 'hop') {
+      } else if (name === 'play' || name === 'stalk' || name === 'scratch' || name === 'hop' || name === 'paw') {
         this.updateEnergy(this.energy - 10);
         this.playfulness = Math.max(0, this.playfulness - 15);
+        if (name === 'play' || name === 'paw') {
+          this.happiness = Math.min(100, this.happiness + 10);
+        }
       } else if (name === 'walk') {
         this.updateEnergy(this.energy - 8);
       }
+      this.syncStats();
 
       this.state = 'active';
       this.activeActivity = name;
@@ -381,6 +455,7 @@
             if (this.state === 'active' && this.activeActivity === name) {
               if (name === 'sleep') {
                 this.updateEnergy(100);
+                this.syncStats();
               }
               this.currentPosture = step.endPosture || this.getPostureForActivity(name);
               this.activeActivity = null;
@@ -462,6 +537,7 @@
           if (this.state === 'active' && this.activeActivity === activity.name) {
             if (activity.name === 'sleep') {
               this.updateEnergy(100);
+              this.syncStats();
             }
             this.activeActivity = null;
             this.state = 'idle';

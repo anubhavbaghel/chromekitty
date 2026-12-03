@@ -8,9 +8,39 @@
   const statusBadge = document.getElementById('animation-status');
   const resetPosBtn = document.getElementById('btn-reset-pos');
   const feedBtn = document.getElementById('btn-feed');
+  const drinkBtn = document.getElementById('btn-drink');
+  const groomBtn = document.getElementById('btn-groom');
+  const playBtn = document.getElementById('btn-play');
   const testSelect = document.getElementById('test-animation-select');
   const testBtn = document.getElementById('btn-test-anim');
   const catButtons = document.querySelectorAll('.cat-btn');
+  const bondStatus = document.getElementById('bond-status');
+  const barEnergy = document.getElementById('bar-energy');
+  const barFullness = document.getElementById('bar-fullness');
+  const barHappiness = document.getElementById('bar-happiness');
+  const barHygiene = document.getElementById('bar-hygiene');
+  const valEnergy = document.getElementById('val-energy');
+  const valFullness = document.getElementById('val-fullness');
+  const valHappiness = document.getElementById('val-happiness');
+  const valHygiene = document.getElementById('val-hygiene');
+
+  function clampNeed(val, fallback = 100) {
+    return typeof val === 'number' && !Number.isNaN(val)
+      ? Math.max(0, Math.min(100, Math.round(val)))
+      : fallback;
+  }
+
+  function getBondLevel(xp) {
+    if (xp < 25) return 'Stray';
+    if (xp < 75) return 'Curious';
+    if (xp < 150) return 'Cozy Friend';
+    return 'Bestie';
+  }
+
+  function setNeedBar(barEl, valEl, value) {
+    if (barEl) barEl.style.width = `${value}%`;
+    if (valEl) valEl.textContent = String(value);
+  }
 
   function updateUI(settings) {
     enabledToggle.checked = settings.enabled;
@@ -33,6 +63,19 @@
     } else {
       statusBadge.textContent = 'Idle & Blinking';
       statusBadge.classList.remove('is-paused');
+    }
+
+    const needs = settings.needs && typeof settings.needs === 'object' ? settings.needs : settings;
+    setNeedBar(barEnergy, valEnergy, clampNeed(needs.energy ?? settings.energy, 100));
+    setNeedBar(barFullness, valFullness, clampNeed(needs.fullness, 100));
+    setNeedBar(barHappiness, valHappiness, clampNeed(needs.happiness, 100));
+    setNeedBar(barHygiene, valHygiene, clampNeed(needs.hygiene, 100));
+
+    const bondXp = typeof settings.bondXp === 'number' && !Number.isNaN(settings.bondXp)
+      ? Math.max(0, Math.floor(settings.bondXp))
+      : 0;
+    if (bondStatus) {
+      bondStatus.textContent = `Bond: ${getBondLevel(bondXp)} (${bondXp} XP)`;
     }
   }
 
@@ -78,13 +121,31 @@
       });
     }
 
-    feedBtn.addEventListener('click', () => {
-      sendAnimationToActiveTab('eat');
+    const careActions = [
+      [feedBtn, 'eat'],
+      [drinkBtn, 'drink'],
+      [groomBtn, 'groom'],
+      [playBtn, 'play']
+    ];
+    careActions.forEach(([btn, anim]) => {
+      if (btn) {
+        btn.addEventListener('click', () => {
+          sendAnimationToActiveTab(anim);
+        });
+      }
     });
 
     testBtn.addEventListener('click', () => {
       sendAnimationToActiveTab(testSelect.value);
     });
+
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
+      chrome.storage.onChanged.addListener(async (_changes, areaName) => {
+        if (areaName !== 'local') return;
+        const updated = await Storage.getSettings();
+        updateUI(updated);
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);

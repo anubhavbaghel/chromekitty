@@ -5,7 +5,7 @@
 }
 
 body {
-  width: 280px;
+  width: 296px;
   font-family: "Courier New", Courier, monospace;
   background-color: #1e1620;
   color: #fff5e4;
@@ -153,9 +153,96 @@ body {
   color: #f7a1a8;
 }
 
+.needs-box {
+  background-color: #231b24;
+  padding: 8px 10px;
+  border: 2px solid #4a384e;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.needs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.needs-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff5e4;
+}
+
+.bond-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: #f7c948;
+}
+
+.need-row {
+  display: grid;
+  grid-template-columns: 62px 1fr 24px;
+  align-items: center;
+  gap: 6px;
+}
+
+.need-label {
+  font-size: 10px;
+  color: #b8a5bc;
+}
+
+.need-track {
+  height: 10px;
+  background-color: #1e1620;
+  border: 2px solid #120d14;
+  overflow: hidden;
+}
+
+.need-fill {
+  height: 100%;
+  transition: width 0.2s steps(5);
+}
+
+.need-energy {
+  background-color: #f7c948;
+}
+
+.need-fullness {
+  background-color: #f78ca2;
+}
+
+.need-happiness {
+  background-color: #4cd98c;
+}
+
+.need-hygiene {
+  background-color: #63c5ff;
+}
+
+.need-val {
+  font-size: 10px;
+  color: #fff5e4;
+  text-align: right;
+}
+
 .popup-footer {
   display: flex;
+  flex-direction: column;
   gap: 8px;
+}
+
+.care-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.pixel-btn-care {
+  padding: 6px 4px;
+  font-size: 11px;
+  text-align: center;
 }
 
 .pixel-btn-alt {

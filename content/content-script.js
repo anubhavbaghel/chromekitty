@@ -47,7 +47,11 @@
       ? new BehaviorScheduler({
           animationController,
           initialEnergy: settings.energy,
-          onEnergyChange: (energy) => Storage.saveSettings({ energy }),
+          initialFullness: settings.fullness,
+          initialHygiene: settings.hygiene,
+          initialHappiness: settings.happiness,
+          initialBondXp: settings.bondXp,
+          onStatsChange: (stats) => Storage.saveSettings(stats),
           activities: [
             { name: 'look', isAvailable: isSpritesReady },
             { name: 'sit', isAvailable: isSpritesReady },
@@ -193,10 +197,10 @@
       if (msg.animation === 'paw') {
         animationController.triggerInteract();
       } else {
-        if (msg.animation === 'eat' && behaviorScheduler) {
-          if (typeof behaviorScheduler.onFeed === 'function') {
-            behaviorScheduler.onFeed();
-          } else {
+        if (behaviorScheduler && ['eat', 'drink', 'groom', 'play'].includes(msg.animation)) {
+          if (typeof behaviorScheduler.onCare === 'function') {
+            behaviorScheduler.onCare(msg.animation);
+          } else if (msg.animation === 'eat') {
             behaviorScheduler.updateEnergy(behaviorScheduler.energy + 35);
           }
         }

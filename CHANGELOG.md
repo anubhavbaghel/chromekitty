@@ -2,6 +2,13 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.52] - 2026-12-03
+### Added
+- **Cat Sim Milestone 1** (`shared/storage.js`, `content/behavior-scheduler.js`, `content/content-script.js`, `popup/popup.html`, `popup/popup.css`, `popup/popup.js`):
+  - Persisted `fullness`, `hygiene`, `happiness`, `bondXp`, `lastUpdatedAt` (with gentle offline decay), and `sfxEnabled`.
+  - Synced cat behaviors and care actions (`eat`, `drink`, `groom`, `play`, `knead`, `paw`, `sleep`) with live stat updates.
+  - Added pixel **Need Bars** (`Energy`, `Fullness`, `Happiness`, `Clean`), **Bond Level** (`Stray` → `Curious` → `Cozy Friend` → `Bestie`), and 4 Care buttons (`Feed`, `Milk`, `Brush`, `Play`) in the popup.
+
 ## [0.2.51] - 2026-12-03
 ### Changed
 - `content/behavior-scheduler.js` & `content/interaction-controller.js`: Tuned autonomous behavior to be **lazy & chill** (`14–28s` calm idle pauses, weighted heavily toward `loaf`, `lay`, `sleep`, `groom`, and `sit`, with zero spontaneous zoomies), while reserving playful bursts (`play`, `stalk`, `paw`) for when you pet or interact with her.
