@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.39] - 2026-12-03
+### Changed
+- `assets/sprites/white/lay/lay_01.png` through `lay_06.png`: Replaced with the `master.png`-matched sploot PNG sprite featuring pink toe beans, coral-pink collar with golden bell, emerald eyes, and a 6-frame wagging tail + breathing animation.
+
 ## [0.2.38] - 2026-12-03
 ### Changed
 - `assets/sprites/white/`: Replaced the SVG white-cat sprites with a **PNG sprite pipeline** anchored to the approved [master.png](assets/sprites/white/character/master.png) (93 `128×128` RGBA PNG frames across all 16 animations, plus `sleep` built from the sleeping white-cat reference with breathing & bobbing pixel heart).
