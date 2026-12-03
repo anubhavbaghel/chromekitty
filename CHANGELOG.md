@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.61] - 2026-12-03
+### Added
+- `assets/sprites/white/welcome/welcome_01.png` through `welcome_12.png`: 12-frame `128×128` RGBA PNG **welcome** animation (joyful hop, pink toe beans, paw wave with sparkles & heart).
+- Wired `welcome` in `content/animation-registry.js` (`12` frames @ `12` fps), `content/content-script.js` (plays on initial White Kitty mount), and `popup/popup.html`.
+
 ## [0.2.60] - 2026-12-03
 ### Added
 - **M4.2 Bond Milestones & Care Streaks** (`shared/storage.js`, `content/behavior-scheduler.js`, `popup/popup.js`):

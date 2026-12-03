@@ -94,6 +94,13 @@
       if (behaviorScheduler) {
         behaviorScheduler.start();
       }
+      if (settings.character === 'white' && !settings.activity) {
+        setTimeout(() => {
+          if (isMounted && animationController && animationController.character === 'white') {
+            animationController.playAutonomous('welcome');
+          }
+        }, 350);
+      }
     }
     isMounted = true;
   }

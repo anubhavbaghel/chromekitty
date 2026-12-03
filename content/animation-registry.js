@@ -251,6 +251,15 @@
       loop: false,
       priority: ANIMATION_PRIORITY.AMBIENT,
       onComplete: null
+    },
+    welcome: {
+      name: 'welcome',
+      frames: buildFrameList('welcome', 6, 'welcome', 'svg'),
+      frameCount: 6,
+      fps: 10,
+      loop: false,
+      priority: ANIMATION_PRIORITY.INTERACTION,
+      onComplete: null
     }
   };
 
@@ -289,7 +298,8 @@
     sit_to_stand: { frameCount: 12, fps: 14 },
     stand_to_sit: { frameCount: 12, fps: 14 },
     sit_to_loaf: { frameCount: 12, fps: 14 },
-    lay_to_sit: { frameCount: 12, fps: 14 }
+    lay_to_sit: { frameCount: 12, fps: 14 },
+    welcome: { frameCount: 12, fps: 12 }
   };
 
   function getAnimation(name, character = 'orange') {
