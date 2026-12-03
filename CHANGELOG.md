@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.32] - 2026-12-03
+### Changed
+- `assets/sprites/walk/*.svg`, `run/*.svg`, `stalk/*.svg`: Rebalanced head-to-body proportions (`rx=11.5, ry=10.0`), shortened the snout into a cute rounded kitten muzzle, scaled ears to match, and centered the head naturally above the collar.
+
 ## [0.2.31] - 2026-12-03
 ### Changed
 - `assets/sprites/walk/*.svg`, `run/*.svg`, `stalk/*.svg`: Added sloped brow-to-snout nose bridge, lower eyelid rim, upper-lip notch, ear-tip shading, and 3 curved whiskers.
