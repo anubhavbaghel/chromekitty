@@ -181,7 +181,10 @@
     walk: { frameCount: 12, fps: 24 },
     run: { frameCount: 12, fps: 24 },
     sleep: { frameCount: 12, fps: 24 },
+    play: { frameCount: 12, fps: 24 },
     paw: { frameCount: 12, fps: 24 },
+    scratch: { frameCount: 12, fps: 24 },
+    stretch: { frameCount: 12, fps: 24 },
     yawn: { frameCount: 12, fps: 24 },
     eat: { frameCount: 12, fps: 24 },
     lay: { frameCount: 12, fps: 24 }

@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.43] - 2026-12-03
+### Changed
+- `assets/sprites/white/` (`play`, `stretch`, `scratch`): Upgraded to 12-frame `24fps` keyframed PNG animations sliced from ChatGPT sprite sheets and registered in `WHITE_OVERRIDES` in `content/animation-registry.js` (14/16 White Kitty animations now run at `24fps`).
+
 ## [0.2.42] - 2026-12-03
 ### Changed
 - `assets/sprites/white/` (`idle`, `sit`, `blink`, `look`, `yawn`, `paw`, `eat`, `lay`): Upgraded all 8 animations to 12-frame `24fps` PNGs (`128×128` RGBA) and registered them in `WHITE_OVERRIDES` in `content/animation-registry.js` (11/16 White Kitty animations now run at `24fps`).
