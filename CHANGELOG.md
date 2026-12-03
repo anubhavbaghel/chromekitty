@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.22] - 2026-12-03
+### Changed
+- `assets/sprites/` (all 12 animation sets, 69 SVG frames): Upgraded pixel resolution from `64×64` to `96×96` (`2.25×` more pixels) with 4×4 detailed emerald eyes, 4-tone tabby fur shading, paw toe dividers, shaded golden bell, and selective outlines.
+
 ## [0.2.21] - 2026-12-03
 ### Added
 - Four natural walk variations in `content/animation-controller.js`: `stroll` (pauses mid-walk to look/sniff), `prance` (bouncy trot with mid-walk `jump` + `♪`), `prowl` (slow sneak with `?` then burst into `run`), and `patrol` (steady walk).
