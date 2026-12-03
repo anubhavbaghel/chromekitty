@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.42] - 2026-12-03
+### Changed
+- `assets/sprites/white/` (`idle`, `sit`, `blink`, `look`, `yawn`, `paw`, `eat`, `lay`): Upgraded all 8 animations to 12-frame `24fps` PNGs (`128×128` RGBA) and registered them in `WHITE_OVERRIDES` in `content/animation-registry.js` (11/16 White Kitty animations now run at `24fps`).
+
 ## [0.2.41] - 2026-12-03
 ### Changed
 - `assets/sprites/white/walk/walk_01.png` through `walk_12.png`: Re-sliced from the updated 12-frame walk sprite sheet to fix the stride glitch.

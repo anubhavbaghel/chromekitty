@@ -174,9 +174,17 @@
   }
 
   const WHITE_OVERRIDES = {
+    idle: { frameCount: 12, fps: 24 },
+    blink: { frameCount: 12, fps: 24 },
+    look: { frameCount: 12, fps: 24 },
+    sit: { frameCount: 12, fps: 24 },
     walk: { frameCount: 12, fps: 24 },
     run: { frameCount: 12, fps: 24 },
-    sleep: { frameCount: 12, fps: 24 }
+    sleep: { frameCount: 12, fps: 24 },
+    paw: { frameCount: 12, fps: 24 },
+    yawn: { frameCount: 12, fps: 24 },
+    eat: { frameCount: 12, fps: 24 },
+    lay: { frameCount: 12, fps: 24 }
   };
 
   function getAnimation(name, character = 'orange') {
