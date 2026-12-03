@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.23] - 2026-12-03
+### Fixed
+- `assets/sprites/walk/*.svg` & `assets/sprites/run/*.svg`: Removed the extra sideways second eye on the side-profile head.
+- All 69 `96×96` sprites: Added internal `1px` separation outlines (`U`/`T`) between head/chin, legs, tail, and body so overlapping parts read with clear 3D depth instead of merging together.
+
 ## [0.2.22] - 2026-12-03
 ### Changed
 - `assets/sprites/` (all 12 animation sets, 69 SVG frames): Upgraded pixel resolution from `64×64` to `96×96` (`2.25×` more pixels) with 4×4 detailed emerald eyes, 4-tone tabby fur shading, paw toe dividers, shaded golden bell, and selective outlines.
