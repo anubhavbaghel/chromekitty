@@ -133,10 +133,10 @@
       if (!this.running) {
         return;
       }
-      if (!this.interacting) {
+      if (!this.interacting && !this.isTestLoop) {
         if (this.usingSprites && this.spriteRenderer) {
           const currentName = this.spriteRenderer.currentAnim && this.spriteRenderer.currentAnim.name;
-          if (currentName !== 'idle') {
+          if (currentName !== 'idle' || this.character === 'white') {
             this.scheduleNextBlink();
             return;
           }

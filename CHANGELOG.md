@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.68] - 2026-12-03
+### Fixed
+- `content/animation-controller.js`: Skip `blink` overlay while White Kitty is in front-facing `idle` so it never flashes the three-quarter `sit` pose.
+
 ## [0.2.67] - 2026-12-03
 ### Fixed
 - `content/animation-controller.js`, `content/interaction-controller.js`, `content/content-script.js`: Added `isTestLoop` guard so popup **Test** animations are not interrupted by background blinks, cursor reactions, scroll reactions, or `BehaviorScheduler` ticks.
