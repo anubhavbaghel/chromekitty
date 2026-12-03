@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.70] - 2026-12-03
+### Changed
+- `assets/sprites/white/idle/idle_01.png` through `idle_16.png`: Re-sliced from the updated 16-frame front-facing `idle` sheet with clean transparent background.
+
 ## [0.2.69] - 2026-12-03
 ### Changed
 - `assets/sprites/white/idle/idle_01.png` through `idle_16.png` & `content/animation-registry.js`: Upgraded White Kitty `idle` to the 16-frame (`4×4`) front-facing **blink + breath** loop (`16` frames @ `8` fps).
