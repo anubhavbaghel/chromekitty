@@ -173,7 +173,9 @@
       return {
         ...anim,
         character: 'white',
-        frames: anim.frames.map((p) => p.replace('assets/sprites/', 'assets/sprites/white/'))
+        frames: anim.frames.map((p) =>
+          p.replace('assets/sprites/', 'assets/sprites/white/').replace(/\.svg$/, '.png')
+        )
       };
     }
     return {

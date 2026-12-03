@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.38] - 2026-12-03
+### Changed
+- `assets/sprites/white/`: Replaced the SVG white-cat sprites with a **PNG sprite pipeline** anchored to the approved [master.png](assets/sprites/white/character/master.png) (93 `128×128` RGBA PNG frames across all 16 animations, plus `sleep` built from the sleeping white-cat reference with breathing & bobbing pixel heart).
+- `content/animation-registry.js`: Updated `getAnimation(name, 'white')` to resolve `.png` frames under `assets/sprites/white/`.
+
 ## [0.2.37] - 2026-12-03
 ### Added
 - `assets/sprites/white/<anim>/*.svg`: Added a full 93-sprite **White Kitty** character set across all 16 animations (pure white fur, cool-lavender pixel shading, dark plum-charcoal outlines, rosy pink inner ears/blush/nose, luminous sky-blue anime eyes, and periwinkle collar).
