@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.56] - 2026-12-03
+### Added
+- **M2.4 Petting Combos** (`content/interaction-controller.js`, `content/animation-controller.js`):
+  - Rapid pet streak tracking (`2–3` pets within `4s`): `1st pet` → `paw` + `♥`; `2nd–3rd pet` → `knead` ("making biscuits") with `+happiness` / `+bondXp` via the petting stats flow.
+
 ## [0.2.55] - 2026-12-03
 ### Added
 - **M2.3 Laser Pointer / Feather Toy Mode** (`shared/storage.js`, `content/behavior-scheduler.js`, `content/pet-renderer.js`, `content/animation-controller.js`, `content/interaction-controller.js`, `popup/popup.html`, `popup/popup.js`):

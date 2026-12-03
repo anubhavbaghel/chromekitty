@@ -2,6 +2,8 @@
   'use strict';
 
   const DRAG_THRESHOLD_PX = 5;
+  const PET_STREAK_WINDOW_MS = 4000;
+  const PET_STREAK_MAX = 3;
 
   class InteractionController {
     constructor(renderer, animationController, onPositionChange, behaviorScheduler = null) {
@@ -30,6 +32,8 @@
       this.lastCuriosityTrigger = 0;
       this.lastScrollReaction = 0;
       this.lastScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+      this.petStreak = 0;
+      this.lastPetTs = 0;
     }
 
     attach() {
@@ -65,6 +69,17 @@
 
     handleSelectStart(e) {
       e.preventDefault();
+    }
+
+    notePet() {
+      const now = Date.now();
+      if (now - this.lastPetTs > PET_STREAK_WINDOW_MS) {
+        this.petStreak = 0;
+      }
+      const petIndex = this.petStreak;
+      this.petStreak = petIndex >= PET_STREAK_MAX - 1 ? 0 : petIndex + 1;
+      this.lastPetTs = now;
+      return petIndex;
     }
 
     handlePointerDown(e) {
@@ -173,7 +188,7 @@
             this.behaviorScheduler.onUserInteract();
           }
         }
-        this.animationController.triggerInteract();
+        this.animationController.triggerInteract(this.notePet());
       }
 
       this.isPointerDown = false;

@@ -160,7 +160,7 @@
       }
     }
 
-    triggerInteract() {
+  triggerInteract(petIndex = 0) {
       if (!this.running) {
         return;
       }
@@ -191,14 +191,27 @@
       }, 700);
 
       if (this.usingSprites && this.spriteRenderer) {
-        this.spriteRenderer.play(isRapid ? 'jump' : 'paw', {
-          force: true,
-          onComplete: () => {
-            if (this.running) {
-              this.spriteRenderer.play('idle', { force: true });
+        if (petIndex >= 1) {
+          // Petting combo: 2nd+ consecutive pet within the window → knead ("making biscuits")
+          this.spriteRenderer.play('knead', {
+            loop: false,
+            force: true,
+            onComplete: () => {
+              if (this.running) {
+                this.spriteRenderer.play('idle', { force: true });
+              }
             }
-          }
-        });
+          });
+        } else {
+          this.spriteRenderer.play(isRapid ? 'jump' : 'paw', {
+            force: true,
+            onComplete: () => {
+              if (this.running) {
+                this.spriteRenderer.play('idle', { force: true });
+              }
+            }
+          });
+        }
       }
     }
 
