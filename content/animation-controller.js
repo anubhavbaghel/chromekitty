@@ -401,7 +401,8 @@
         play: 3400,
         scratch: 3000,
         sit: 2800,
-        eat: 3600
+        eat: 3600,
+        lay: 3800
       };
 
       if (timedDurations[name]) {

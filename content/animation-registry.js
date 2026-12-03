@@ -152,6 +152,15 @@
       loop: true,
       priority: ANIMATION_PRIORITY.INTERACTION,
       onComplete: null
+    },
+    lay: {
+      name: 'lay',
+      frames: buildFrameList('lay', 6, 'lay', 'svg'),
+      frameCount: 6,
+      fps: 5,
+      loop: true,
+      priority: ANIMATION_PRIORITY.IDLE,
+      onComplete: null
     }
   };
 

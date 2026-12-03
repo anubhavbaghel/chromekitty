@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.36] - 2026-12-03
+### Added
+- `assets/sprites/lay/lay_01.svg` through `lay_06.svg`: 6-frame `96×96` cat sploot / laying animation with splayed paws, wagging upright striped tail, anime emerald eyes, and `:3` smile.
+- Registered `lay` in `content/animation-registry.js`, `content/animation-controller.js` (`3.8s`), `content/content-script.js`, and `popup/popup.html`.
+
 ## [0.2.35] - 2026-12-03
 ### Changed
 - `assets/sprites/` (`idle`, `blink`, `look`, `sit`, `paw`, `jump`, `play`, `scratch`, `yawn`, `walk`, `run`, `stalk`): Redesigned with anime-likish cat face anatomy (cheekbone-flared head silhouette tapering at the chin, lower-set luminous gradient emerald eyes with winged upper lashes and dual catchlights, cream inner-ear fluff, tiny high-placed pink nose, `:3` smile, and pastel cheek blushes).
