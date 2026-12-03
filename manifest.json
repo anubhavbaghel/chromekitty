@@ -33,6 +33,7 @@
         "content/sprite-renderer.js",
         "content/animation-controller.js",
         "content/behavior-scheduler.js",
+        "content/surface-scanner.js",
         "content/pet-renderer.js",
         "content/interaction-controller.js",
         "content/content-script.js"

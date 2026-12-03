@@ -2,6 +2,12 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.57] - 2026-12-03
+### Added
+- **M3.1 Surface Scanner** (`content/surface-scanner.js`, `content/behavior-scheduler.js`, `manifest.json`):
+  - Added `ChromeKittySurfaceScanner` content module scanning visible horizontal ledges (`header`, `video`, `img`, `article`, `section`, `nav`, `aside`, `main`, `.card`, etc.) with width ≥ 140px and top edge below 85% of the viewport height.
+  - Consumed via `BehaviorScheduler.scanSurfaces()`.
+
 ## [0.2.56] - 2026-12-03
 ### Added
 - **M2.4 Petting Combos** (`content/interaction-controller.js`, `content/animation-controller.js`):

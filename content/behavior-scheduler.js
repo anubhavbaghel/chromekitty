@@ -23,7 +23,8 @@
       initialHappiness = 80,
       initialBondXp = 0,
       onEnergyChange = null,
-      onStatsChange = null
+      onStatsChange = null,
+      surfaceScanner = null
     }) {
       this.animationController = animationController;
       this.activities = Array.isArray(activities) ? activities : [];
@@ -45,10 +46,12 @@
       this.playfulness = 55;
       this.routineQueue = [];
       this.currentPosture = 'sit'; // 'sit' | 'stand' | 'loaf' | 'lay' | 'sleep'
+      this.surfaces = [];
       this.lastUserActivityTs = Date.now();
       this.lastRoutineType = null;
       this.lastThoughtTs = 0;
       this.laserEnabled = false;
+      this.surfaceScanner = surfaceScanner && typeof surfaceScanner.scan === 'function' ? surfaceScanner : null;
 
       this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
     }
@@ -108,6 +111,15 @@
         return { symbol: '♪', durationMs: 1500 };
       }
       return null;
+    }
+
+    scanSurfaces() {
+      if (this.surfaceScanner) {
+        this.surfaces = this.surfaceScanner.scan();
+      } else {
+        this.surfaces = [];
+      }
+      return this.surfaces;
     }
 
     syncStats() {
