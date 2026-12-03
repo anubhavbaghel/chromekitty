@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.31] - 2026-12-03
+### Changed
+- `assets/sprites/walk/*.svg`, `run/*.svg`, `stalk/*.svg`: Added sloped brow-to-snout nose bridge, lower eyelid rim, upper-lip notch, ear-tip shading, and 3 curved whiskers.
+
 ## [0.2.30] - 2026-12-03
 ### Changed
 - `assets/sprites/walk/*.svg`, `run/*.svg`, `stalk/*.svg`: Added protruding feline snout/muzzle silhouette, rounded cheek puff, chin shadow, nose-bridge blaze, tabby cheek stripes, clear pink triangle nose, and curved dark smile.
