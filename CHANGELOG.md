@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.51] - 2026-12-03
+### Changed
+- `content/behavior-scheduler.js` & `content/interaction-controller.js`: Tuned autonomous behavior to be **lazy & chill** (`14–28s` calm idle pauses, weighted heavily toward `loaf`, `lay`, `sleep`, `groom`, and `sit`, with zero spontaneous zoomies), while reserving playful bursts (`play`, `stalk`, `paw`) for when you pet or interact with her.
+
 ## [0.2.50] - 2026-12-03
 ### Added
 - `assets/sprites/white/` (`sit_to_stand`, `stand_to_sit`, `sit_to_loaf`, `lay_to_sit`): Added 4 12-frame PNG transition animations (`312` `128×128` RGBA PNGs total across 26 White Kitty animations).

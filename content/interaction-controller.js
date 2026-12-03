@@ -206,7 +206,7 @@
       const now = performance.now();
       const dy = Math.abs((window.scrollY || 0) - this.lastScrollY);
       this.lastScrollY = window.scrollY || 0;
-      if (dy < 160 || now - this.lastScrollReaction < 7000) {
+      if (dy < 420 || now - this.lastScrollReaction < 12000) {
         return;
       }
       if (this.behaviorScheduler && this.behaviorScheduler.state === 'active') {
@@ -242,7 +242,7 @@
       }
       this.lastProximityCheck = now;
 
-      if (this.behaviorScheduler && (this.behaviorScheduler.activeActivity === 'sleep' || this.behaviorScheduler.activeActivity === 'lay')) {
+      if (this.behaviorScheduler && ['sleep', 'lay', 'loaf'].includes(this.behaviorScheduler.activeActivity)) {
         const pos = this.renderer.getPosition();
         const dist = Math.hypot(e.clientX - (pos.x + 60), e.clientY - (pos.y + 60));
         if (this.behaviorScheduler.activeActivity === 'sleep' && dist <= 110) {
