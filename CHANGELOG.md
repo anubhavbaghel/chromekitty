@@ -2,6 +2,12 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.58] - 2026-12-03
+### Added
+- **M3.2 Jump-to-Perch & Drop-Down** (`content/animation-controller.js`, `content/behavior-scheduler.js`):
+  - `jump` now lands on a detected viewport surface via `AnimationController.jumpToLedge()` (scheduler routes jumps through scanned ledges).
+  - Scrolled-away perches trigger a clean `dropToFloor()` back to the viewport floor.
+
 ## [0.2.57] - 2026-12-03
 ### Added
 - **M3.1 Surface Scanner** (`content/surface-scanner.js`, `content/behavior-scheduler.js`, `manifest.json`):

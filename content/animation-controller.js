@@ -751,6 +751,43 @@
       return true;
     }
 
+    async jumpToLedge(ledge, onLanded) {
+      if (!this.running || this.interacting || !this.usingSprites || !this.spriteRenderer || !this.renderer) {
+        if (typeof onLanded === 'function') {
+          onLanded(null);
+        }
+        return false;
+      }
+
+      const pos = this.renderer.getPosition();
+      const floorY = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : pos.y;
+      this.renderer.setPosition({ x: pos.x, y: floorY - 80 });
+
+      const played = await this.spriteRenderer.play('jump', {
+        loop: false,
+        force: true,
+        onComplete: () => {
+          const landedPos = ledge
+            ? { x: ledge.x + ledge.width / 2 - 60, y: ledge.y - 120 }
+            : { x: pos.x, y: floorY };
+          this.renderer.setPosition(landedPos);
+          if (typeof onLanded === 'function') {
+            onLanded(landedPos);
+          }
+        }
+      });
+
+      if (!played) {
+        this.renderer.setPosition({ x: pos.x, y: floorY });
+        if (typeof onLanded === 'function') {
+          onLanded(null);
+        }
+        return false;
+      }
+
+      return true;
+    }
+
     dropToFloor(onLanded) {
       if (!this.renderer || typeof this.renderer.getFloorY !== 'function') {
         if (typeof onLanded === 'function') {

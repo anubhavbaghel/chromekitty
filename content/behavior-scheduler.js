@@ -54,6 +54,7 @@
       this.surfaceScanner = surfaceScanner && typeof surfaceScanner.scan === 'function' ? surfaceScanner : null;
 
       this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
+      this.handleScroll = this.handleScroll.bind(this);
     }
 
     noteUserActivity() {
@@ -220,6 +221,7 @@
       this.running = true;
       this.state = 'idle';
       document.addEventListener('visibilitychange', this.handleVisibilityChange);
+      window.addEventListener('scroll', this.handleScroll, { passive: true });
       this.scheduleNext();
     }
 
@@ -231,6 +233,7 @@
         this.state = 'paused';
       }
       document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+      window.removeEventListener('scroll', this.handleScroll);
     }
 
     destroy() {
@@ -468,7 +471,7 @@
       return [];
     }
 
-    runStep(step, available) {
+    async runStep(step, available) {
       const targetPosture = step.endPosture || this.getPostureForActivity(step.name);
       if (
         !step.isTransition &&
@@ -520,6 +523,21 @@
       this.activeActivity = name;
 
       if (typeof this.animationController.playAutonomous === 'function') {
+        if (name === 'jump') {
+          const ledges = this.scanSurfaces();
+          if (ledges.length > 0) {
+            const ledge = ledges[0];
+            const landedOk = await this.animationController.jumpToLedge(ledge, (landedPos) => {
+              this.currentPosture = landedPos ? 'loaf' : 'sit';
+              this.state = 'idle';
+              this.activeActivity = null;
+              this.scheduleNext();
+            });
+            if (landedOk) {
+              return;
+            }
+          }
+        }
         this.animationController.playAutonomous(name, {
           durationMs: step.durationMs,
           onComplete: () => {
@@ -638,6 +656,16 @@
         this.interrupt(false);
       } else if (this.running) {
         this.scheduleNext();
+      }
+    }
+
+    handleScroll() {
+      const surfaces = this.scanSurfaces();
+      const perched = ['loaf', 'lay', 'sleep'].includes(this.currentPosture);
+      if (perched && surfaces.length === 0) {
+        if (this.animationController && typeof this.animationController.dropToFloor === 'function') {
+          this.animationController.dropToFloor();
+        }
       }
     }
   }
