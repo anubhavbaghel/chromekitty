@@ -15,7 +15,8 @@
     sfxEnabled: false,
     facing: 'right',
     activity: null,
-    laserEnabled: false
+    laserEnabled: false,
+    careStreak: 0
   };
 
   function clampStat(value, fallback) {
@@ -87,7 +88,10 @@
             activity: result.activity && typeof result.activity.name === 'string'
               ? result.activity
               : null,
-            laserEnabled: Boolean(result.laserEnabled)
+            laserEnabled: Boolean(result.laserEnabled),
+            careStreak: typeof result.careStreak === 'number' && !Number.isNaN(result.careStreak)
+              ? Math.max(0, Math.floor(result.careStreak))
+              : 0
           });
         });
       } catch (_) {

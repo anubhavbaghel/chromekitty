@@ -82,8 +82,11 @@
     const bondXp = typeof settings.bondXp === 'number' && !Number.isNaN(settings.bondXp)
       ? Math.max(0, Math.floor(settings.bondXp))
       : 0;
+    const careStreak = typeof settings.careStreak === 'number' && !Number.isNaN(settings.careStreak)
+      ? Math.max(0, Math.floor(settings.careStreak))
+      : 0;
     if (bondStatus) {
-      bondStatus.textContent = `Bond: ${getBondLevel(bondXp)} (${bondXp} XP)`;
+      bondStatus.textContent = `Bond: ${getBondLevel(bondXp)} (${bondXp} XP) · Streak: ${careStreak}`;
     }
   }
 

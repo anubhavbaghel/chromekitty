@@ -52,6 +52,8 @@
       this.lastThoughtTs = 0;
       this.laserEnabled = false;
       this.surfaceScanner = surfaceScanner && typeof surfaceScanner.scan === 'function' ? surfaceScanner : null;
+      this.careStreak = 0;
+      this.lastCareAt = 0;
 
       this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
       this.handleScroll = this.handleScroll.bind(this);
@@ -130,7 +132,8 @@
           fullness: this.fullness,
           hygiene: this.hygiene,
           happiness: this.happiness,
-          bondXp: this.bondXp
+          bondXp: this.bondXp,
+          careStreak: this.careStreak
         });
       }
     }
@@ -155,6 +158,11 @@
 
     onCare(action) {
       this.noteUserActivity();
+      if (Date.now() - this.lastCareAt > 24 * 60 * 60 * 1000) {
+        this.careStreak = 0;
+      }
+      this.lastCareAt = Date.now();
+      this.careStreak = this.careStreak + 1;
       if (action === 'eat' || action === 'drink') {
         this.fullness = 100;
         this.happiness = Math.min(100, this.happiness + 8);

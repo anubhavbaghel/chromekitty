@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.60] - 2026-12-03
+### Added
+- **M4.2 Bond Milestones & Care Streaks** (`shared/storage.js`, `content/behavior-scheduler.js`, `popup/popup.js`):
+  - Added persisted `careStreak` (resets after 24h without care) incremented via `BehaviorScheduler.onCare()` and surfaced in the popup bond badge.
+
 ## [0.2.59] - 2026-12-03
 ### Added
 - **M4.1 Procedural Web Audio SFX** (`content/audio-synth.js`, `content/animation-controller.js`, `content/content-script.js`, `popup/popup.html`, `popup/popup.js`, `manifest.json`):
