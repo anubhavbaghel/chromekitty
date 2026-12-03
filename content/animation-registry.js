@@ -282,7 +282,7 @@
   }
 
   const WHITE_OVERRIDES = {
-    idle: { frameCount: 12, fps: 8 },
+    idle: { frameCount: 16, fps: 8 },
     blink: { frameCount: 12, fps: 12 },
     look: { frameCount: 12, fps: 10 },
     sit: { frameCount: 12, fps: 8 },
