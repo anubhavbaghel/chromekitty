@@ -14,7 +14,8 @@
     lastUpdatedAt: 0,
     sfxEnabled: false,
     facing: 'right',
-    activity: null
+    activity: null,
+    laserEnabled: false
   };
 
   function clampStat(value, fallback) {
@@ -85,7 +86,8 @@
             facing: result.facing === 'left' ? 'left' : 'right',
             activity: result.activity && typeof result.activity.name === 'string'
               ? result.activity
-              : null
+              : null,
+            laserEnabled: Boolean(result.laserEnabled)
           });
         });
       } catch (_) {

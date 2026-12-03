@@ -511,6 +511,82 @@
       return true;
     }
 
+    async chaseToLaser(targetX, onLanded) {
+      if (!this.running || this.interacting || !this.usingSprites || !this.spriteRenderer || !this.renderer) {
+        if (typeof onLanded === 'function') {
+          onLanded();
+        }
+        return false;
+      }
+
+      const margin = 24;
+      const maxX = Math.max(margin, window.innerWidth - 120 - margin);
+      const clampedTarget = Math.min(Math.max(margin, targetX), maxX);
+
+      if (this.isChasing) {
+        this.chaseTargetX = clampedTarget;
+        return true;
+      }
+
+      this.clearAutonomousHandles(true);
+      this.isChasing = true;
+      this.chaseTargetX = clampedTarget;
+
+      if (typeof this.renderer.showBubble === 'function') {
+        this.renderer.showBubble('!', 900);
+      }
+
+      const played = await this.spriteRenderer.play('stalk', { loop: true, force: true });
+      if (!played || !this.isChasing) {
+        this.isChasing = false;
+        if (typeof onLanded === 'function') {
+          onLanded();
+        }
+        return false;
+      }
+
+      const startPos = this.renderer.getPosition();
+      let x = startPos.x;
+      const floorY = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : startPos.y;
+      const stalkSpeedPxPerSec = 34;
+      const startTs = performance.now();
+      let lastTs = startTs;
+
+      const stepLaser = (now) => {
+        this.moveRafId = null;
+        if (!this.running || this.interacting || !this.isChasing) {
+          return;
+        }
+        const dt = Math.min(now - lastTs, 100) / 1000;
+        lastTs = now;
+        const diff = this.chaseTargetX - x;
+        const elapsed = now - startTs;
+
+        if (Math.abs(diff) <= 28 || elapsed >= 4000) {
+          this.isChasing = false;
+          this.clearAutonomousHandles(true);
+          if (typeof this.renderer.showBubble === 'function') {
+            this.renderer.showBubble('!', 900);
+          }
+          void this.playAutonomous('jump');
+          if (typeof onLanded === 'function') {
+            onLanded();
+          }
+          return;
+        }
+
+        const dir = diff > 0 ? 1 : -1;
+        this.currentFacing = dir < 0 ? 'left' : 'right';
+        this.renderer.setFacing(this.currentFacing);
+        x = Math.min(Math.max(margin, x + dir * stalkSpeedPxPerSec * dt), maxX);
+        this.renderer.setPosition({ x, y: floorY });
+        this.moveRafId = requestAnimationFrame(stepLaser);
+      };
+
+      this.moveRafId = requestAnimationFrame(stepLaser);
+      return true;
+    }
+
     async chaseToX(targetX, onCaught, options = {}) {
       if (!this.running || this.interacting || !this.usingSprites || !this.spriteRenderer || !this.renderer) {
         return false;

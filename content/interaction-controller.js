@@ -242,6 +242,34 @@
       }
       this.lastProximityCheck = now;
 
+      if (this.behaviorScheduler && this.behaviorScheduler.laserEnabled) {
+        // Laser toy mode: the cursor is the glowing dot; hunt it when near the bottom half
+        if (e.clientY >= window.innerHeight - 280) {
+          if (typeof this.renderer.showLaserDot === 'function') {
+            this.renderer.showLaserDot(e.clientX, e.clientY);
+          }
+          this.behaviorScheduler.interrupt(true);
+          this.lastCuriosityTrigger = now;
+          if (typeof this.animationController.chaseToLaser === 'function') {
+            void this.animationController.chaseToLaser(e.clientX - 60, () => {
+              if (typeof this.renderer.hideLaserDot === 'function') {
+                this.renderer.hideLaserDot();
+              }
+              if (this.behaviorScheduler) {
+                this.behaviorScheduler.scheduleNext();
+              }
+            });
+          }
+        } else if (typeof this.renderer.hideLaserDot === 'function') {
+          this.renderer.hideLaserDot();
+        }
+        return;
+      }
+
+      if (typeof this.renderer.hideLaserDot === 'function') {
+        this.renderer.hideLaserDot();
+      }
+
       if (this.behaviorScheduler && ['sleep', 'lay', 'loaf'].includes(this.behaviorScheduler.activeActivity)) {
         const pos = this.renderer.getPosition();
         const dist = Math.hypot(e.clientX - (pos.x + 60), e.clientY - (pos.y + 60));

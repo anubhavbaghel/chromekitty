@@ -2,6 +2,12 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.55] - 2026-12-03
+### Added
+- **M2.3 Laser Pointer / Feather Toy Mode** (`shared/storage.js`, `content/behavior-scheduler.js`, `content/pet-renderer.js`, `content/animation-controller.js`, `content/interaction-controller.js`, `popup/popup.html`, `popup/popup.js`):
+  - Added persisted `laserEnabled` setting and a **Laser Toy** toggle in the popup.
+  - Laser mode renders a glowing red dot at the cursor (`PetRenderer.showLaserDot/hideLaserDot`) and drives hunter mode via `AnimationController.chaseToLaser()` (`stalk` → `jump` pounce); the cat returns to lazy pacing when the pounce lands.
+
 ## [0.2.54] - 2026-12-03
 ### Added
 - **M2.2 On-Page Bowl & Treat Drop** (`content/pet-renderer.js`, `content/animation-controller.js`, `content/content-script.js`):

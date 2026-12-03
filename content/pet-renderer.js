@@ -189,6 +189,18 @@
       height: 24px;
     }
 
+    .kitty-laser {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff5a68 0%, #ff1f3f 45%, rgba(255, 31, 63, 0) 70%);
+      box-shadow: 0 0 10px 2px rgba(255, 31, 63, 0.8);
+      pointer-events: none;
+      z-index: 0;
+      display: none;
+    }
+
     .kitty-bubble {
       position: absolute;
       left: 50%;
@@ -233,6 +245,7 @@
       this.spriteImg = null;
       this.bowl = null;
       this.bowlFood = null;
+      this.laserDot = null;
       this.bubble = null;
       this.bubbleTimeoutId = null;
       this.position = null;
@@ -280,8 +293,13 @@
 
       this.bowl = this.createBowl();
 
+      this.laserDot = document.createElement('div');
+      this.laserDot.className = 'kitty-laser';
+      this.laserDot.style.display = 'none';
+
       this.shadow.appendChild(style);
       this.shadow.appendChild(this.bowl);
+      this.shadow.appendChild(this.laserDot);
       this.shadow.appendChild(this.wrapper);
 
       document.documentElement.appendChild(this.host);
@@ -301,6 +319,7 @@
       this.spriteImg = null;
       this.bowl = null;
       this.bowlFood = null;
+      this.laserDot = null;
       this.bubble = null;
     }
 
@@ -364,6 +383,21 @@
     hideBowl() {
       if (this.bowl) {
         this.bowl.style.display = 'none';
+      }
+    }
+
+    showLaserDot(x, y) {
+      if (!this.laserDot) {
+        return;
+      }
+      this.laserDot.style.display = 'block';
+      this.laserDot.style.left = `${Math.round(x - 6)}px`;
+      this.laserDot.style.top = `${Math.round(y - 6)}px`;
+    }
+
+    hideLaserDot() {
+      if (this.laserDot) {
+        this.laserDot.style.display = 'none';
       }
     }
 

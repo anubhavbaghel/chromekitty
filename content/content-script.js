@@ -75,6 +75,9 @@
           ]
         })
       : null;
+    if (behaviorScheduler) {
+      behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
+    }
     interactionController = new InteractionController(
       renderer,
       animationController,
@@ -139,6 +142,7 @@
     }
     if (behaviorScheduler) {
       behaviorScheduler.setEnergy(settings.energy);
+      behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
     }
     if (animationController && animationController.setCharacter) {
       animationController.setCharacter(settings.character);

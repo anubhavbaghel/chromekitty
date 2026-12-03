@@ -11,6 +11,7 @@
   const drinkBtn = document.getElementById('btn-drink');
   const groomBtn = document.getElementById('btn-groom');
   const playBtn = document.getElementById('btn-play');
+  const laserToggle = document.getElementById('toggle-laser');
   const testSelect = document.getElementById('test-animation-select');
   const testBtn = document.getElementById('btn-test-anim');
   const catButtons = document.querySelectorAll('.cat-btn');
@@ -46,6 +47,9 @@
     enabledToggle.checked = settings.enabled;
     visibleToggle.checked = settings.visible;
     visibleToggle.disabled = !settings.enabled;
+    if (laserToggle) {
+      laserToggle.checked = Boolean(settings.laserEnabled);
+    }
 
     const activeChar = settings.character === 'white' ? 'white' : 'orange';
     catButtons.forEach((btn) => {
@@ -103,6 +107,14 @@
         updateUI(updated);
       });
     });
+
+    if (laserToggle) {
+      laserToggle.addEventListener('change', async () => {
+        await Storage.saveSettings({ laserEnabled: laserToggle.checked });
+        const updated = await Storage.getSettings();
+        updateUI(updated);
+      });
+    }
 
     resetPosBtn.addEventListener('click', async () => {
       await Storage.resetPosition();

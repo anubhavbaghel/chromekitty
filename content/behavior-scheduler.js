@@ -48,6 +48,7 @@
       this.lastUserActivityTs = Date.now();
       this.lastRoutineType = null;
       this.lastThoughtTs = 0;
+      this.laserEnabled = false;
 
       this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
     }
@@ -167,6 +168,10 @@
       }
     }
 
+    setLaserEnabled(enabled) {
+      this.laserEnabled = enabled === true;
+    }
+
     updateEnergy(nextVal) {
       this.energy = Math.max(0, Math.min(100, nextVal));
       if (this.onEnergyChange) {
@@ -191,7 +196,8 @@
         this.animationController &&
         this.animationController.running &&
         !this.animationController.interacting &&
-        !this.isDragging
+        !this.isDragging &&
+        !this.animationController.isChasing
       );
     }
 
