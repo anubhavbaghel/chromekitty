@@ -2,6 +2,12 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.28] - 2026-12-03
+### Added
+- `assets/sprites/eat/eat_01.svg` through `eat_06.svg`: 6-frame `96×96` eating animation with a pink food bowl, nibbling bob, happy `^ ^` eyes, tongue lick, and tail wag.
+- Registered `eat` in `content/animation-registry.js`, `content/animation-controller.js` (`♥` bubble, `3.6s`), and `content/content-script.js` (`+35` energy boost when fed).
+- **Feed Treat** button in `popup/popup.html`, `popup/popup.css`, and `popup/popup.js`.
+
 ## [0.2.27] - 2026-12-03
 ### Added
 - `assets/sprites/stalk/stalk_01.svg` through `stalk_06.svg`: 6-frame `96×96` low-crouch predator walk sprites.

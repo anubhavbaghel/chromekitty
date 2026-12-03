@@ -143,6 +143,15 @@
       loop: true,
       priority: ANIMATION_PRIORITY.LOCOMOTION,
       onComplete: null
+    },
+    eat: {
+      name: 'eat',
+      frames: buildFrameList('eat', 6, 'eat', 'svg'),
+      frameCount: 6,
+      fps: 7,
+      loop: true,
+      priority: ANIMATION_PRIORITY.INTERACTION,
+      onComplete: null
     }
   };
 

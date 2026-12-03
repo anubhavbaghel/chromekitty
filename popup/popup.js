@@ -7,6 +7,7 @@
   const visibleToggle = document.getElementById('toggle-visible');
   const statusBadge = document.getElementById('animation-status');
   const resetPosBtn = document.getElementById('btn-reset-pos');
+  const feedBtn = document.getElementById('btn-feed');
   const testSelect = document.getElementById('test-animation-select');
   const testBtn = document.getElementById('btn-test-anim');
 
@@ -47,8 +48,7 @@
       await Storage.resetPosition();
     });
 
-    testBtn.addEventListener('click', () => {
-      const animation = testSelect.value;
+    function sendAnimationToActiveTab(animation) {
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         if (tabs && tabs[0] && tabs[0].id !== undefined) {
           chrome.tabs.sendMessage(tabs[0].id, {
@@ -59,6 +59,14 @@
           });
         }
       });
+    }
+
+    feedBtn.addEventListener('click', () => {
+      sendAnimationToActiveTab('eat');
+    });
+
+    testBtn.addEventListener('click', () => {
+      sendAnimationToActiveTab(testSelect.value);
     });
   }
 

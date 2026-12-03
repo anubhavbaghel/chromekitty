@@ -58,7 +58,8 @@
             { name: 'play', isAvailable: isSpritesReady },
             { name: 'scratch', isAvailable: isSpritesReady },
             { name: 'stretch', isAvailable: isSpritesReady },
-            { name: 'yawn', isAvailable: isSpritesReady }
+            { name: 'yawn', isAvailable: isSpritesReady },
+            { name: 'eat', isAvailable: isSpritesReady }
           ]
         })
       : null;
@@ -176,6 +177,9 @@
       if (msg.animation === 'paw') {
         animationController.triggerInteract();
       } else {
+        if (msg.animation === 'eat' && behaviorScheduler) {
+          behaviorScheduler.updateEnergy(behaviorScheduler.energy + 35);
+        }
         animationController.playAutonomous(msg.animation);
       }
     });

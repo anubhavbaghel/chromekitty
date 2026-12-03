@@ -155,7 +155,11 @@ body {
 
 .popup-footer {
   display: flex;
-  justify-content: flex-end;
+  gap: 8px;
+}
+
+.pixel-btn-alt {
+  background-color: #f7a1a8;
 }
 
 .pixel-btn {

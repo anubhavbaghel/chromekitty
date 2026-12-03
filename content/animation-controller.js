@@ -229,7 +229,8 @@
         scratch: '✨',
         look: '?',
         jump: '!',
-        sleep: 'zZ'
+        sleep: 'zZ',
+        eat: '♥'
       };
       if (!options.isResume && moodBubbles[name] && this.renderer && typeof this.renderer.showBubble === 'function') {
         this.renderer.showBubble(moodBubbles[name], 1300);
@@ -399,7 +400,8 @@
         sleep: 4500,
         play: 3400,
         scratch: 3000,
-        sit: 2800
+        sit: 2800,
+        eat: 3600
       };
 
       if (timedDurations[name]) {
