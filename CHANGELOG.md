@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.50] - 2026-12-03
+### Added
+- `assets/sprites/white/` (`sit_to_stand`, `stand_to_sit`, `sit_to_loaf`, `lay_to_sit`): Added 4 12-frame PNG transition animations (`312` `128×128` RGBA PNGs total across 26 White Kitty animations).
+- **Pose State Graph** (`content/behavior-scheduler.js`, `content/animation-registry.js`): Automatically bridges posture changes (`sit` ↔ `stand` ↔ `loaf`/`sleep` ↔ `lay`) with dedicated transition animations so the cat never snaps between poses.
+
 ## [0.2.49] - 2026-12-03
 ### Added
 - `assets/sprites/white/` (`groom`, `knead`, `loaf`, `drink`, `startle`, `hop`): Added 6 new 12-frame PNG animations (264 `128×128` RGBA PNGs total across 22 White Kitty animations).
