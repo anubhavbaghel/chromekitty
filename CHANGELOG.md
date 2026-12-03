@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.48] - 2026-12-03
+### Changed
+- `content/animation-registry.js`: Softened White Kitty `WHITE_OVERRIDES` FPS for a more soothing feel (`sleep: 6`, `idle/sit/lay: 8`, `look/eat/yawn/stretch: 10`, `blink/stalk/scratch: 12`, `walk/play/paw: 14`, `jump: 16`, `run: 20`).
+- `content/behavior-scheduler.js` & `content/interaction-controller.js`: Increased rest pauses (`8–16s`), routine gaps (`950ms`), and lounge/sit weighting; protected `lay`/`sleep` from unnecessary cursor-chasing interruptions.
+
 ## [0.2.47] - 2026-12-03
 ### Changed
 - `content/animation-registry.js`: Calibrated per-animation `fps` in `WHITE_OVERRIDES` so resting/calm animations (`sleep: 8`, `idle/sit/lay: 10`, `eat/yawn/look/stretch: 12`, `stalk/blink: 14`) move naturally while keeping high-energy animations (`walk: 18`, `run: 24`, `jump: 20`) crisp and fluid.

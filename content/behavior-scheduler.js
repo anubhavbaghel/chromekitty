@@ -1,10 +1,10 @@
 (() => {
   'use strict';
 
-  const MIN_INTERVAL_MS = 6000;
-  const MAX_INTERVAL_MS = 12000;
-  const ROUTINE_STEP_GAP_MS = 650;
-  const USER_IDLE_THRESHOLD_MS = 25000;
+  const MIN_INTERVAL_MS = 8000;
+  const MAX_INTERVAL_MS = 16000;
+  const ROUTINE_STEP_GAP_MS = 950;
+  const USER_IDLE_THRESHOLD_MS = 22000;
 
   class BehaviorScheduler {
     constructor({ animationController, activities = [], initialEnergy = 100, onEnergyChange = null }) {
@@ -239,45 +239,50 @@
         return steps;
       }
 
-      // 5. Balanced everyday cat routines (roam, lounge/sploot, scratch/play, rare zoomies)
+      // 5. Soothing everyday cat routines (lounge/sploot, gentle roam, calm sit, rare play/zoomies)
       const roll = Math.random();
-      if (roll < 0.35 && has('walk')) {
-        this.lastRoutineType = 'roam';
-        const steps = [{ name: 'walk', durationMs: rand(2200, 3600) }];
-        if (has('look')) steps.push({ name: 'look' });
-        if (has('sit') && Math.random() < 0.6) steps.push({ name: 'sit', durationMs: rand(2200, 3400) });
-        return steps;
-      }
-      if (roll < 0.55 && has('lay')) {
+      if (roll < 0.34 && has('lay')) {
         this.lastRoutineType = 'lounge';
         const steps = [];
-        if (has('stretch')) steps.push({ name: 'stretch' });
-        steps.push({ name: 'lay', durationMs: rand(4800, 7200) });
+        if (has('stretch') && Math.random() < 0.5) steps.push({ name: 'stretch' });
+        steps.push({ name: 'lay', durationMs: rand(6500, 10000) });
         return steps;
       }
-      if (roll < 0.72 && (has('scratch') || has('play'))) {
+      if (roll < 0.60 && has('walk')) {
+        this.lastRoutineType = 'roam';
+        const steps = [{ name: 'walk', durationMs: rand(2200, 3400) }];
+        if (has('look')) steps.push({ name: 'look' });
+        if (has('sit')) steps.push({ name: 'sit', durationMs: rand(3500, 5500) });
+        return steps;
+      }
+      if (roll < 0.78 && has('sit')) {
+        this.lastRoutineType = 'sit';
+        const steps = [{ name: 'sit', durationMs: rand(4000, 6500) }];
+        if (has('yawn') && Math.random() < 0.35) steps.push({ name: 'yawn' });
+        return steps;
+      }
+      if (roll < 0.90 && (has('scratch') || has('play'))) {
         this.lastRoutineType = 'playtime';
         const steps = [];
         if (has('scratch')) steps.push({ name: 'scratch', durationMs: rand(2400, 3200) });
-        if (has('play')) steps.push({ name: 'play', durationMs: rand(2600, 3400) });
+        if (has('play')) steps.push({ name: 'play', durationMs: rand(2400, 3200) });
         return steps;
       }
-      if (roll < 0.86 && has('hop')) {
+      if (roll < 0.96 && has('hop')) {
         this.lastRoutineType = 'hop';
-        const steps = [{ name: 'hop', durationMs: rand(1400, 2200) }];
+        const steps = [{ name: 'hop', durationMs: rand(1400, 2000) }];
         if (has('look')) steps.push({ name: 'look' });
         return steps;
       }
-      if (this.energy >= 70 && has('run')) {
+      if (this.energy >= 80 && has('run')) {
         this.lastRoutineType = 'zoomies';
-        const steps = [{ name: 'run', durationMs: rand(2000, 2800) }];
-        if (has('jump')) steps.push({ name: 'jump' });
-        if (has('lay')) steps.push({ name: 'lay', durationMs: 4200 });
+        const steps = [{ name: 'run', durationMs: rand(1800, 2400) }];
+        if (has('lay')) steps.push({ name: 'lay', durationMs: 5500 });
         return steps;
       }
 
       this.lastRoutineType = 'sit';
-      return has('sit') ? [{ name: 'sit', durationMs: rand(2600, 4000) }] : [];
+      return has('sit') ? [{ name: 'sit', durationMs: rand(3500, 5500) }] : [];
     }
 
     runStep(step, available) {

@@ -241,12 +241,12 @@
       }
       this.lastProximityCheck = now;
 
-      if (this.behaviorScheduler && this.behaviorScheduler.activeActivity === 'sleep') {
+      if (this.behaviorScheduler && (this.behaviorScheduler.activeActivity === 'sleep' || this.behaviorScheduler.activeActivity === 'lay')) {
         const pos = this.renderer.getPosition();
         const dist = Math.hypot(e.clientX - (pos.x + 60), e.clientY - (pos.y + 60));
-        if (dist <= 110) {
+        if (this.behaviorScheduler.activeActivity === 'sleep' && dist <= 110) {
           this.lastCuriosityTrigger = now;
-          if (Math.random() < 0.45 && typeof this.animationController.triggerAngryAtCursor === 'function') {
+          if (Math.random() < 0.25 && typeof this.animationController.triggerAngryAtCursor === 'function') {
             this.behaviorScheduler.interrupt(true);
             this.animationController.triggerAngryAtCursor(e.clientX - 60, () => {
               this.lastCuriosityTrigger = performance.now();
