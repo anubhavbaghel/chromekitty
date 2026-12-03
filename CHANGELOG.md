@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.74] - 2026-12-04
+### Changed
+- `assets/sprites/white/idle/idle_01.png` through `idle_64.png` & `content/animation-registry.js`: Combined `idle` (16) + `headtilt_left` (16) + `idle` (16) + `headtilt_right` (16) into a smooth, slow, relaxing 64-frame `idle` sequence at `6` fps (~10.6s per cycle).
+
 ## [0.2.73] - 2026-12-04
 ### Added
 - `assets/sprites/white/headtilt_right/headtilt_right_01.png` through `headtilt_right_16.png`: 16-frame `128×128` RGBA PNG **headtilt_right** animation (black background keyed to transparent).
