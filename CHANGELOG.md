@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.75] - 2026-12-04
+### Changed
+- `assets/sprites/white/groom/groom_01.png` through `groom_40.png` & `content/animation-registry.js`: Upgraded White Kitty `groom` to the 40-frame (`5×8`) front-facing hand-grooming sequence (`40` frames @ `12` fps).
+
 ## [0.2.74] - 2026-12-04
 ### Changed
 - `assets/sprites/white/idle/idle_01.png` through `idle_64.png` & `content/animation-registry.js`: Combined `idle` (16) + `headtilt_left` (16) + `idle` (16) + `headtilt_right` (16) into a smooth, slow, relaxing 64-frame `idle` sequence at `6` fps (~10.6s per cycle).

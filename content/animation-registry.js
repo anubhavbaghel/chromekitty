@@ -325,7 +325,7 @@
     stalk: { frameCount: 12, fps: 12 },
     eat: { frameCount: 12, fps: 10 },
     lay: { frameCount: 12, fps: 8 },
-    groom: { frameCount: 12, fps: 10 },
+    groom: { frameCount: 40, fps: 12 },
     knead: { frameCount: 12, fps: 10 },
     loaf: { frameCount: 12, fps: 8 },
     drink: { frameCount: 12, fps: 10 },
