@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.62] - 2026-12-03
+### Added
+- `assets/sprites/white/notice/notice_01.png` through `notice_04.png`: 4-frame `128×128` RGBA PNG **notice** animation (ears perking up into a happy `:D` greeting when the user's cursor approaches).
+- Wired `notice` in `content/animation-registry.js` (`4` frames @ `8` fps), `content/interaction-controller.js`, and `popup/popup.html`.
+
 ## [0.2.61] - 2026-12-03
 ### Added
 - `assets/sprites/white/welcome/welcome_01.png` through `welcome_12.png`: 12-frame `128×128` RGBA PNG **welcome** animation (joyful hop, pink toe beans, paw wave with sparkles & heart).
