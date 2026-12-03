@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.35] - 2026-12-03
+### Changed
+- `assets/sprites/` (`idle`, `blink`, `look`, `sit`, `paw`, `jump`, `play`, `scratch`, `yawn`, `walk`, `run`, `stalk`): Redesigned with anime-likish cat face anatomy (cheekbone-flared head silhouette tapering at the chin, lower-set luminous gradient emerald eyes with winged upper lashes and dual catchlights, cream inner-ear fluff, tiny high-placed pink nose, `:3` smile, and pastel cheek blushes).
+
 ## [0.2.34] - 2026-12-03
 ### Changed
 - `assets/sprites/walk/*.svg` & `run/*.svg`: Balanced real-kitten anatomy with a 15–16px deep softly rounded torso, short plush neck (`hy=37`), and proportional `12.5×10.8` kitten head.
