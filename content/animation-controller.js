@@ -238,7 +238,24 @@
       };
 
       if ((name === 'walk' || name === 'run') && this.renderer) {
-        const played = await this.spriteRenderer.play(name, { loop: true, force: true });
+        const walkVariations = ['stroll', 'prance', 'prowl', 'patrol'];
+        const variation = name === 'walk'
+          ? walkVariations[Math.floor(Math.random() * walkVariations.length)]
+          : 'run';
+
+        const varConfig = {
+          stroll: { fps: 10, speed: 54, bubble: null },
+          prance: { fps: 14, speed: 82, bubble: '♪' },
+          prowl: { fps: 8, speed: 36, bubble: '?' },
+          patrol: { fps: 12, speed: 68, bubble: null },
+          run: { fps: 12, speed: 145, bubble: null }
+        }[variation];
+
+        if (!options.isResume && varConfig.bubble && typeof this.renderer.showBubble === 'function') {
+          this.renderer.showBubble(varConfig.bubble, 1100);
+        }
+
+        const played = await this.spriteRenderer.play(name, { loop: true, force: true, fps: varConfig.fps });
         if (!played) {
           finish();
           return false;
@@ -255,12 +272,12 @@
         this.currentFacing = dir < 0 ? 'left' : 'right';
         this.renderer.setFacing(this.currentFacing);
 
-        const speedPxPerSec = name === 'run' ? 145 : 65;
+        let speedPxPerSec = varConfig.speed;
         const durationMs = typeof options.durationMs === 'number'
           ? options.durationMs
           : (name === 'run'
             ? 2500 + Math.floor(Math.random() * 1500)
-            : 5000 + Math.floor(Math.random() * 4000));
+            : 5200 + Math.floor(Math.random() * 3800));
 
         if (!options.isResume && this.onActivityChange) {
           this.onActivityChange({ name, startedAt: Date.now(), durationMs, dir });
@@ -273,35 +290,72 @@
         const startTs = performance.now();
         let lastTs = startTs;
         let lastSyncTs = startTs;
+        let midBeatDone = false;
+        let isPausedForSniff = false;
 
         const stepMove = (now) => {
           this.moveRafId = null;
           if (!this.running || this.interacting) {
             return;
           }
+          const elapsed = now - startTs;
           const dt = Math.min(now - lastTs, 100) / 1000;
           lastTs = now;
-          x += dir * speedPxPerSec * dt;
 
-          if (dir < 0 && x <= margin) {
-            x = margin;
-            dir = 1;
-            this.currentFacing = 'right';
-            this.renderer.setFacing('right');
-          } else if (dir > 0 && x >= maxX) {
-            x = maxX;
-            dir = -1;
-            this.currentFacing = 'left';
-            this.renderer.setFacing('left');
+          // Mid-walk variation beat (~45% through)
+          if (!midBeatDone && !options.isResume && elapsed >= durationMs * 0.45) {
+            midBeatDone = true;
+            if (variation === 'stroll') {
+              isPausedForSniff = true;
+              this.spriteRenderer.play('look', { loop: false, force: true });
+              this.autonomousTimerId = setTimeout(() => {
+                isPausedForSniff = false;
+                if (this.running && !this.interacting) {
+                  this.spriteRenderer.play('walk', { loop: true, force: true, fps: varConfig.fps });
+                  lastTs = performance.now();
+                  this.moveRafId = requestAnimationFrame(stepMove);
+                }
+              }, 650);
+              return;
+            } else if (variation === 'prance') {
+              this.spriteRenderer.play('jump', {
+                loop: false,
+                force: true,
+                onComplete: () => {
+                  if (this.running && !this.interacting && this.moveRafId !== null) {
+                    this.spriteRenderer.play('walk', { loop: true, force: true, fps: varConfig.fps });
+                  }
+                }
+              });
+            } else if (variation === 'prowl') {
+              speedPxPerSec = 145;
+              this.spriteRenderer.play('run', { loop: true, force: true });
+            }
           }
-          this.renderer.setPosition({ x, y });
 
-          if (now - lastSyncTs >= 200 && this.onPositionSync) {
-            lastSyncTs = now;
-            this.onPositionSync({ x, y }, this.currentFacing);
+          if (!isPausedForSniff) {
+            x += dir * speedPxPerSec * dt;
+
+            if (dir < 0 && x <= margin) {
+              x = margin;
+              dir = 1;
+              this.currentFacing = 'right';
+              this.renderer.setFacing('right');
+            } else if (dir > 0 && x >= maxX) {
+              x = maxX;
+              dir = -1;
+              this.currentFacing = 'left';
+              this.renderer.setFacing('left');
+            }
+            this.renderer.setPosition({ x, y });
+
+            if (now - lastSyncTs >= 200 && this.onPositionSync) {
+              lastSyncTs = now;
+              this.onPositionSync({ x, y }, this.currentFacing);
+            }
           }
 
-          if (now - startTs >= durationMs) {
+          if (elapsed >= durationMs) {
             finish();
             return;
           }

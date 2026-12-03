@@ -2,6 +2,13 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.21] - 2026-12-03
+### Added
+- Four natural walk variations in `content/animation-controller.js`: `stroll` (pauses mid-walk to look/sniff), `prance` (bouncy trot with mid-walk `jump` + `♪`), `prowl` (slow sneak with `?` then burst into `run`), and `patrol` (steady walk).
+
+### Changed
+- `assets/sprites/walk/*.svg` & `assets/sprites/run/*.svg`: Rebuilt with chubbish, roundish real-cat proportions (plump belly, fuller haunches, rounder cheeks, and stubbier soft paws).
+
 ## [0.2.20] - 2026-12-02
 ### Added
 - Sleep disturbance rage reaction (`triggerAngryAtCursor()` in `content/animation-controller.js`, `state-angry` shake/glow and `.is-angry` bubble in `content/pet-renderer.js`): moving the cursor close (`<=110px`) while sleeping has a 45% chance to wake the kitty up angry (`💢`), charging at `195 px/s` and furiously scratching (`HISSS!`) before calming down.
