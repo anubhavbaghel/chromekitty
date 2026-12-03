@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.25] - 2026-12-03
+### Changed
+- `assets/sprites/` (all 75 `96×96` SVGs across 13 animations on `svg-enhancement`): Harmonized color palette and details with `master-final.png` (white forehead blaze, tabby leg bands, V-shaped white chest ruff, pink collar with gold ring & bell, emerald eyes with curved upper lashes, and striped tail with cream tip).
+
 ## [0.2.24] - 2026-12-03
 ### Added
 - `assets/sprites/yawn/yawn_01.svg` through `yawn_06.svg`: 6-frame `96×96` real-cartoon yawn animation, registered in `content/animation-registry.js`, `content/content-script.js`, and `popup/popup.html`.
