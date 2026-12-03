@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.33] - 2026-12-03
+### Changed
+- `assets/sprites/walk/*.svg` & `run/*.svg`: Added a visible sloped feline neck connecting shoulders to head (with collar centered on the neck) and replaced the heavy sagging tummy with a lithe feline ribcage and waist tuck-up.
+
 ## [0.2.32] - 2026-12-03
 ### Changed
 - `assets/sprites/walk/*.svg`, `run/*.svg`, `stalk/*.svg`: Rebalanced head-to-body proportions (`rx=11.5, ry=10.0`), shortened the snout into a cute rounded kitten muzzle, scaled ears to match, and centered the head naturally above the collar.
