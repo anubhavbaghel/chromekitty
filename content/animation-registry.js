@@ -304,10 +304,10 @@
     drink: { frameCount: 12, fps: 10 },
     startle: { frameCount: 12, fps: 14 },
     hop: { frameCount: 12, fps: 16 },
-    sit_to_stand: { frameCount: 12, fps: 14 },
-    stand_to_sit: { frameCount: 12, fps: 14 },
-    sit_to_loaf: { frameCount: 12, fps: 14 },
-    lay_to_sit: { frameCount: 12, fps: 14 },
+    sit_to_stand: { frameCount: 12, fps: 18 },
+    stand_to_sit: { frameCount: 12, fps: 18 },
+    sit_to_loaf: { frameCount: 12, fps: 18 },
+    lay_to_sit: { frameCount: 12, fps: 18 },
     welcome: { frameCount: 12, fps: 12 },
     notice: { frameCount: 4, fps: 8 }
   };

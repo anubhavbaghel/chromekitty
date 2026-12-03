@@ -348,8 +348,12 @@
       // 2. Hungry / Thirsty: walk over, eat or drink, then groom & sit
       if (this.fullness <= 30 && (has('eat') || has('drink'))) {
         this.lastRoutineType = 'meal';
+        if (this.animationController && this.animationController.renderer && typeof this.animationController.renderer.showBubble === 'function') {
+          this.animationController.renderer.showBubble('🐟', 1400);
+        }
         const steps = [];
-        if (has('walk')) steps.push({ name: 'walk', durationMs: rand(1500, 2200) });
+        if (has('notice')) steps.push({ name: 'notice' });
+        if (has('walk')) steps.push({ name: 'walk', durationMs: rand(2200, 3200) });
         if (has('drink') && Math.random() < 0.4) {
           steps.push({ name: 'drink', durationMs: rand(3800, 4800) });
         } else if (has('eat')) {
@@ -401,6 +405,14 @@
         this.lastRoutineType = 'nap';
         return [{ name: 'sleep', durationMs: rand(10000, 15000) }];
       }
+      if (this.hygiene <= 45 && has('groom')) {
+        this.lastRoutineType = 'groom';
+        return [
+          { name: 'groom', durationMs: rand(4200, 5600) },
+          ...(has('sit') ? [{ name: 'sit', durationMs: rand(3500, 5500) }] : [])
+        ];
+      }
+
       if (roll < 0.72 && has('groom')) {
         this.lastRoutineType = 'groom';
         return [
@@ -411,13 +423,14 @@
       if (roll < 0.86 && has('sit')) {
         this.lastRoutineType = 'sit';
         const steps = [{ name: 'sit', durationMs: rand(5500, 8500) }];
-        if (has('yawn') && Math.random() < 0.4) steps.push({ name: 'yawn' });
+        if (has('notice') && Math.random() < 0.35) steps.push({ name: 'notice' });
+        else if (has('yawn') && Math.random() < 0.4) steps.push({ name: 'yawn' });
         return steps;
       }
       if (has('walk')) {
         this.lastRoutineType = 'roam';
         return [
-          { name: 'walk', durationMs: rand(1800, 2800) },
+          { name: 'walk', durationMs: rand(3500, 5800) },
           ...(has('sit') ? [{ name: 'sit', durationMs: rand(4000, 6000) }] : [])
         ];
       }
@@ -559,7 +572,7 @@
               this.state = 'idle';
               if (this.routineQueue.length > 0 && this.canRun()) {
                 this.clearTimer();
-                const gapMs = step.isTransition ? 40 : ROUTINE_STEP_GAP_MS;
+                const gapMs = step.isTransition ? 0 : ROUTINE_STEP_GAP_MS;
                 this.timerId = setTimeout(() => {
                   this.timerId = null;
                   this.tick();

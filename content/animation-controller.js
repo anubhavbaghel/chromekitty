@@ -415,8 +415,10 @@
           }
 
           if (!isPausedForSniff) {
+            const easeIn = Math.min(1, elapsed / 350);
+            const easeOut = Math.min(1, Math.max(0.18, (durationMs - elapsed) / 350));
             const strideMod = name === 'walk' ? (1.0 + 0.18 * Math.sin(elapsed * 0.012)) : 1.0;
-            x += dir * speedPxPerSec * strideMod * dt;
+            x += dir * speedPxPerSec * strideMod * Math.min(easeIn, easeOut) * dt;
 
             if (dir < 0 && x <= margin) {
               x = margin;

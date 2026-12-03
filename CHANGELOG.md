@@ -2,6 +2,13 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.63] - 2026-12-03
+### Changed
+- **Genuinity & Lifelike Behavior** (`content/animation-registry.js`, `content/animation-controller.js`, `content/behavior-scheduler.js`):
+  - Bumped posture transition FPS (`sit_to_stand`, `stand_to_sit`, `sit_to_loaf`, `lay_to_sit`) to `18` fps with `0ms` handoff gap.
+  - Added `350ms` ease-in / ease-out horizontal acceleration on locomotion (`walk`, `run`, `stalk`, `hop`).
+  - Extended `walk` durations (`3.5–5.8s`) so mid-walk `stroll`/`prance`/`patrol` variations play out naturally, and added need-expressive cues (`🐟` + `notice` when hungry, `groom` when hygiene is low, `notice` while sitting).
+
 ## [0.2.62] - 2026-12-03
 ### Added
 - `assets/sprites/white/notice/notice_01.png` through `notice_04.png`: 4-frame `128×128` RGBA PNG **notice** animation (ears perking up into a happy `:D` greeting when the user's cursor approaches).
