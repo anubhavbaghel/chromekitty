@@ -1,9 +1,9 @@
 (() => {
   'use strict';
 
-  const MIN_INTERVAL_MS = 3200;
-  const MAX_INTERVAL_MS = 7000;
-  const ROUTINE_STEP_GAP_MS = 300;
+  const MIN_INTERVAL_MS = 6000;
+  const MAX_INTERVAL_MS = 12000;
+  const ROUTINE_STEP_GAP_MS = 650;
   const USER_IDLE_THRESHOLD_MS = 25000;
 
   class BehaviorScheduler {

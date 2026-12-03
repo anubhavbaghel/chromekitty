@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.47] - 2026-12-03
+### Changed
+- `content/animation-registry.js`: Calibrated per-animation `fps` in `WHITE_OVERRIDES` so resting/calm animations (`sleep: 8`, `idle/sit/lay: 10`, `eat/yawn/look/stretch: 12`, `stalk/blink: 14`) move naturally while keeping high-energy animations (`walk: 18`, `run: 24`, `jump: 20`) crisp and fluid.
+- `content/behavior-scheduler.js` & `content/interaction-controller.js`: Increased rest intervals between routines (`6–12s`), routine step gaps (`650ms`), and cursor curiosity cooldown (`8s`) for calmer, lifelike cat pacing.
+
 ## [0.2.46] - 2026-12-03
 ### Added
 - **Living Cat Behavior Engine** (`content/behavior-scheduler.js`, `content/interaction-controller.js`, `content/content-script.js`):

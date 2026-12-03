@@ -236,7 +236,7 @@
         return;
       }
 
-      if (now - this.lastProximityCheck < 250 || now - this.lastCuriosityTrigger < 4000) {
+      if (now - this.lastProximityCheck < 250 || now - this.lastCuriosityTrigger < 8000) {
         return;
       }
       this.lastProximityCheck = now;

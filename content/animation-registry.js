@@ -174,22 +174,22 @@
   }
 
   const WHITE_OVERRIDES = {
-    idle: { frameCount: 12, fps: 24 },
-    blink: { frameCount: 12, fps: 24 },
-    look: { frameCount: 12, fps: 24 },
-    sit: { frameCount: 12, fps: 24 },
-    walk: { frameCount: 12, fps: 24 },
+    idle: { frameCount: 12, fps: 10 },
+    blink: { frameCount: 12, fps: 14 },
+    look: { frameCount: 12, fps: 12 },
+    sit: { frameCount: 12, fps: 10 },
+    walk: { frameCount: 12, fps: 18 },
     run: { frameCount: 12, fps: 24 },
-    sleep: { frameCount: 12, fps: 24 },
-    jump: { frameCount: 12, fps: 24 },
-    play: { frameCount: 12, fps: 24 },
-    paw: { frameCount: 12, fps: 24 },
-    scratch: { frameCount: 12, fps: 24 },
-    stretch: { frameCount: 12, fps: 24 },
-    yawn: { frameCount: 12, fps: 24 },
-    stalk: { frameCount: 12, fps: 24 },
-    eat: { frameCount: 12, fps: 24 },
-    lay: { frameCount: 12, fps: 24 }
+    sleep: { frameCount: 12, fps: 8 },
+    jump: { frameCount: 12, fps: 20 },
+    play: { frameCount: 12, fps: 18 },
+    paw: { frameCount: 12, fps: 18 },
+    scratch: { frameCount: 12, fps: 16 },
+    stretch: { frameCount: 12, fps: 12 },
+    yawn: { frameCount: 12, fps: 12 },
+    stalk: { frameCount: 12, fps: 14 },
+    eat: { frameCount: 12, fps: 12 },
+    lay: { frameCount: 12, fps: 10 }
   };
 
   function getAnimation(name, character = 'orange') {
