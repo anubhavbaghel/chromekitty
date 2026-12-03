@@ -135,12 +135,13 @@
       await Storage.resetPosition();
     });
 
-    function sendAnimationToActiveTab(animation) {
+    function sendAnimationToActiveTab(animation, extra = {}) {
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         if (tabs && tabs[0] && tabs[0].id !== undefined) {
           chrome.tabs.sendMessage(tabs[0].id, {
             type: 'CHROME_KITTY_TEST_ANIMATION',
-            animation
+            animation,
+            ...extra
           }, () => {
             void chrome.runtime.lastError;
           });
@@ -163,7 +164,7 @@
     });
 
     testBtn.addEventListener('click', () => {
-      sendAnimationToActiveTab(testSelect.value);
+      sendAnimationToActiveTab(testSelect.value, { loop: true });
     });
 
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {

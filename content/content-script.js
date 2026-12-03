@@ -209,6 +209,16 @@
       if (!msg || msg.type !== 'CHROME_KITTY_TEST_ANIMATION' || !isMounted || !animationController) {
         return;
       }
+      if (msg.loop) {
+        if (behaviorScheduler) {
+          behaviorScheduler.interrupt(true);
+        }
+        animationController.cancelAutonomous(true);
+        if (animationController.spriteRenderer) {
+          void animationController.spriteRenderer.play(msg.animation, { loop: true, force: true });
+        }
+        return;
+      }
       if (msg.animation === 'paw') {
         animationController.triggerInteract();
       } else {

@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.66] - 2026-12-03
+### Changed
+- `popup/popup.js` & `content/content-script.js`: Popup **Test** button now loops the selected animation indefinitely (`loop: true`) until the user interacts or triggers another action.
+
 ## [0.2.65] - 2026-12-03
 ### Changed
 - `assets/sprites/white/idle/idle_01.png` through `idle_12.png`: Updated with the clean front-facing, straight-posture 12-frame breathing sprite sheet.
