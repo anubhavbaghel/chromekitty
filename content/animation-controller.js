@@ -2,6 +2,7 @@
   'use strict';
 
   const SpriteRenderer = globalThis.ChromeKittySpriteRenderer;
+  const KittyAudio = globalThis.ChromeKittyAudio;
 
   class AnimationController {
     constructor(petElement, options = {}) {
@@ -10,6 +11,7 @@
       this.onRenderModeChange = options.onRenderModeChange || null;
       this.onPositionSync = typeof options.onPositionSync === 'function' ? options.onPositionSync : null;
       this.onActivityChange = typeof options.onActivityChange === 'function' ? options.onActivityChange : null;
+      this.audio = options.audio || KittyAudio || null;
       this.currentFacing = 'right';
       this.blinkTimeoutId = null;
       this.blinkEndTimeoutId = null;
@@ -193,6 +195,7 @@
       if (this.usingSprites && this.spriteRenderer) {
         if (petIndex >= 1) {
           // Petting combo: 2nd+ consecutive pet within the window → knead ("making biscuits")
+          this.playSound('purr');
           this.spriteRenderer.play('knead', {
             loop: false,
             force: true,
@@ -203,6 +206,11 @@
             }
           });
         } else {
+          if (isRapid) {
+            this.playSound('chime');
+          } else {
+            this.playSound('meow');
+          }
           this.spriteRenderer.play(isRapid ? 'jump' : 'paw', {
             force: true,
             onComplete: () => {
@@ -220,6 +228,19 @@
         return;
       }
       this.renderer.showBubble(symbol, durationMs);
+    }
+
+    playSound(event) {
+      const audio = this.audio;
+      if (!audio || !audio.enabled) {
+        return;
+      }
+      if (typeof audio.playPurr === 'function') {
+        if (event === 'purr') { audio.playPurr(); return; }
+        if (event === 'chime') { audio.playChime(); return; }
+        if (event === 'crunch') { audio.playCrunch(); return; }
+        if (event === 'meow') { audio.playMeow(); return; }
+      }
     }
 
     clearAutonomousHandles(clearActivity = true) {
@@ -512,6 +533,7 @@
         if (typeof this.renderer.hideBowl === 'function') {
           this.renderer.hideBowl();
         }
+        this.playSound(action === 'eat' ? 'crunch' : 'chime');
         this.playAutonomous(action, {
           onComplete: () => {
             if (this.running && !this.interacting) {

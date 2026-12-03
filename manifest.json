@@ -29,6 +29,7 @@
       "js": [
         "shared/storage.js",
         "content/pet-asset.js",
+        "content/audio-synth.js",
         "content/animation-registry.js",
         "content/sprite-renderer.js",
         "content/animation-controller.js",

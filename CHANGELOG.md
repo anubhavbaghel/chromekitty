@@ -2,6 +2,12 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.59] - 2026-12-03
+### Added
+- **M4.1 Procedural Web Audio SFX** (`content/audio-synth.js`, `content/animation-controller.js`, `content/content-script.js`, `popup/popup.html`, `popup/popup.js`, `manifest.json`):
+  - Added `ChromeKittyAudio` (lazy `AudioContext`, master gain) with gentle low-pass purr (`knead`), soft chime (`jump`/`hop`), tiny crunch (`eat`), and soft meow (`paw`).
+  - Wired via `AnimationController.playSound()` on petting/meals; popup **Sound** toggle persists `sfxEnabled` (default `OFF`).
+
 ## [0.2.58] - 2026-12-03
 ### Added
 - **M3.2 Jump-to-Perch & Drop-Down** (`content/animation-controller.js`, `content/behavior-scheduler.js`):

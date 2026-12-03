@@ -12,6 +12,7 @@
   const groomBtn = document.getElementById('btn-groom');
   const playBtn = document.getElementById('btn-play');
   const laserToggle = document.getElementById('toggle-laser');
+  const soundToggle = document.getElementById('toggle-sound');
   const testSelect = document.getElementById('test-animation-select');
   const testBtn = document.getElementById('btn-test-anim');
   const catButtons = document.querySelectorAll('.cat-btn');
@@ -49,6 +50,9 @@
     visibleToggle.disabled = !settings.enabled;
     if (laserToggle) {
       laserToggle.checked = Boolean(settings.laserEnabled);
+    }
+    if (soundToggle) {
+      soundToggle.checked = Boolean(settings.sfxEnabled);
     }
 
     const activeChar = settings.character === 'white' ? 'white' : 'orange';
@@ -111,6 +115,14 @@
     if (laserToggle) {
       laserToggle.addEventListener('change', async () => {
         await Storage.saveSettings({ laserEnabled: laserToggle.checked });
+        const updated = await Storage.getSettings();
+        updateUI(updated);
+      });
+    }
+
+    if (soundToggle) {
+      soundToggle.addEventListener('change', async () => {
+        await Storage.saveSettings({ sfxEnabled: soundToggle.checked });
         const updated = await Storage.getSettings();
         updateUI(updated);
       });

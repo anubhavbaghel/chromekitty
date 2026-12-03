@@ -31,6 +31,7 @@
       renderer,
       spriteElement: renderer.getSpriteElement(),
       character: settings.character,
+      audio: globalThis.ChromeKittyAudio,
       onRenderModeChange: (mode) => renderer.setRenderMode(mode),
       onPositionSync: (pos, facing) => {
         if (pos) {
@@ -143,6 +144,9 @@
     if (behaviorScheduler) {
       behaviorScheduler.setEnergy(settings.energy);
       behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
+    }
+    if (globalThis.ChromeKittyAudio) {
+      globalThis.ChromeKittyAudio.setEnabled(Boolean(settings.sfxEnabled));
     }
     if (animationController && animationController.setCharacter) {
       animationController.setCharacter(settings.character);
