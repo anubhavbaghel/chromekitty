@@ -10,11 +10,19 @@
   const feedBtn = document.getElementById('btn-feed');
   const testSelect = document.getElementById('test-animation-select');
   const testBtn = document.getElementById('btn-test-anim');
+  const catButtons = document.querySelectorAll('.cat-btn');
 
   function updateUI(settings) {
     enabledToggle.checked = settings.enabled;
     visibleToggle.checked = settings.visible;
     visibleToggle.disabled = !settings.enabled;
+
+    const activeChar = settings.character === 'white' ? 'white' : 'orange';
+    catButtons.forEach((btn) => {
+      const isSelected = btn.dataset.character === activeChar;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-pressed', String(isSelected));
+    });
 
     if (!settings.enabled) {
       statusBadge.textContent = 'Disabled';
@@ -42,6 +50,15 @@
       await Storage.saveSettings({ visible: visibleToggle.checked });
       const updated = await Storage.getSettings();
       updateUI(updated);
+    });
+
+    catButtons.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const character = btn.dataset.character === 'white' ? 'white' : 'orange';
+        await Storage.saveSettings({ character });
+        const updated = await Storage.getSettings();
+        updateUI(updated);
+      });
     });
 
     resetPosBtn.addEventListener('click', async () => {

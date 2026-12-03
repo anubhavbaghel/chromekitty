@@ -4,6 +4,7 @@
   const DEFAULT_SETTINGS = {
     enabled: true,
     visible: true,
+    character: 'orange', // 'orange' | 'white'
     position: null, // null means default bottom-right corner
     energy: 100,
     facing: 'right',
@@ -39,6 +40,7 @@
           resolve({
             enabled: Boolean(result.enabled),
             visible: Boolean(result.visible),
+            character: result.character === 'white' ? 'white' : 'orange',
             position: result.position && typeof result.position.x === 'number' && typeof result.position.y === 'number'
               ? { x: result.position.x, y: result.position.y }
               : null,

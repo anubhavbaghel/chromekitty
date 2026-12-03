@@ -164,8 +164,22 @@
     }
   };
 
-  function getAnimation(name) {
-    return REGISTRY[name] || null;
+  function getAnimation(name, character = 'orange') {
+    const anim = REGISTRY[name];
+    if (!anim) {
+      return null;
+    }
+    if (character === 'white') {
+      return {
+        ...anim,
+        character: 'white',
+        frames: anim.frames.map((p) => p.replace('assets/sprites/', 'assets/sprites/white/'))
+      };
+    }
+    return {
+      ...anim,
+      character: 'orange'
+    };
   }
 
   function listAnimations() {

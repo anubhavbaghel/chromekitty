@@ -4,12 +4,13 @@
   const Registry = globalThis.ChromeKittyAnimationRegistry;
 
   class SpriteRenderer {
-    constructor({ imgElement, onSpriteReady, onFallback }) {
+    constructor({ imgElement, character = 'orange', onSpriteReady, onFallback }) {
       this.imgElement = imgElement;
+      this.character = character === 'white' ? 'white' : 'orange';
       this.onSpriteReady = onSpriteReady;
       this.onFallback = onFallback;
 
-      this.cache = new Map(); // animationName -> string[] (resolved URLs) | null (missing)
+      this.cache = new Map(); // `${character}:${animationName}` -> string[] (resolved URLs) | null (missing)
       this.currentAnim = null;
       this.currentFrames = null;
       this.currentFrameIndex = -1;
@@ -39,8 +40,9 @@
     }
 
     preloadAnimation(animDef) {
-      if (this.cache.has(animDef.name)) {
-        return Promise.resolve(this.cache.get(animDef.name));
+      const cacheKey = `${animDef.character || this.character}:${animDef.name}`;
+      if (this.cache.has(cacheKey)) {
+        return Promise.resolve(this.cache.get(cacheKey));
       }
 
       const urls = animDef.frames.map((p) => this.resolveUrl(p));
@@ -54,9 +56,25 @@
       return Promise.all(checks).then((results) => {
         const allLoaded = results.length > 0 && results.every(Boolean);
         const value = allLoaded ? urls : null;
-        this.cache.set(animDef.name, value);
+        this.cache.set(cacheKey, value);
         return value;
       });
+    }
+
+    async setCharacter(character) {
+      const next = character === 'white' ? 'white' : 'orange';
+      if (this.character === next) {
+        return;
+      }
+      this.character = next;
+      if (this.currentAnim && this.isPlaying) {
+        await this.play(this.currentAnim.name, {
+          force: true,
+          loop: this.currentAnim.loop,
+          fps: this.currentAnim.fps,
+          onComplete: this.onCompleteCallback
+        });
+      }
     }
 
     async play(animationName, options = {}) {
@@ -64,7 +82,7 @@
         return false;
       }
 
-      const animDef = Registry.getAnimation(animationName);
+      const animDef = Registry.getAnimation(animationName, this.character);
       if (!animDef) {
         if (options.fallbackOnMissing && !this.hasReadySprite && typeof this.onFallback === 'function') {
           this.onFallback();

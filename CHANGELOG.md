@@ -2,6 +2,14 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.37] - 2026-12-03
+### Added
+- `assets/sprites/white/<anim>/*.svg`: Added a full 93-sprite **White Kitty** character set across all 16 animations (pure white fur, cool-lavender pixel shading, dark plum-charcoal outlines, rosy pink inner ears/blush/nose, luminous sky-blue anime eyes, and periwinkle collar).
+- Added a **Kitty Coat** selector (`Orange` / `White`) in `popup/popup.html`, `popup/popup.css`, and `popup/popup.js`, persisted via `shared/storage.js` and live-swapped across tabs via `content/animation-registry.js`, `content/sprite-renderer.js`, `content/animation-controller.js`, and `content/content-script.js`.
+
+### Changed
+- `assets/sprites/sleep/sleep_01.svg` through `sleep_06.svg`: Redesigned the `sleep` animation after the curled-up sleeping cat reference with head resting on tucked front paws, peaceful closed eyes, pink nose, cheek blushes, breathing body, curled tail, and a bobbing pixel heart above.
+
 ## [0.2.36] - 2026-12-03
 ### Added
 - `assets/sprites/lay/lay_01.svg` through `lay_06.svg`: 6-frame `96×96` cat sploot / laying animation with splayed paws, wagging upright striped tail, anime emerald eyes, and `:3` smile.

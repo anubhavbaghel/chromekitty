@@ -204,3 +204,49 @@ body {
   width: auto;
   padding: 5px 12px;
 }
+
+.cat-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.cat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: #b8a5bc;
+  background-color: #1e1620;
+  border: 2px solid #4a384e;
+  padding: 4px 7px;
+  cursor: pointer;
+}
+
+.cat-btn:hover {
+  border-color: #f7c948;
+  color: #fff5e4;
+}
+
+.cat-btn.is-active {
+  color: #231b24;
+  background-color: #f7c948;
+  border-color: #120d14;
+  box-shadow: 2px 2px 0 #120d14;
+}
+
+.cat-swatch {
+  width: 9px;
+  height: 9px;
+  border: 1px solid #120d14;
+  display: inline-block;
+}
+
+.cat-swatch-orange {
+  background-color: #ee8833;
+}
+
+.cat-swatch-white {
+  background-color: #ffffff;
+}

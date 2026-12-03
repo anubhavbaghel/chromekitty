@@ -21,10 +21,12 @@
       this.usingSprites = false;
       this.isChasing = false;
       this.chaseTargetX = 0;
+      this.character = options.character === 'white' ? 'white' : 'orange';
 
       if (SpriteRenderer && options.spriteElement) {
         this.spriteRenderer = new SpriteRenderer({
           imgElement: options.spriteElement,
+          character: this.character,
           onSpriteReady: () => {
             this.usingSprites = true;
             if (typeof this.onRenderModeChange === 'function') {
@@ -53,15 +55,34 @@
       if (this.spriteRenderer) {
         this.spriteRenderer.play('idle', { fallbackOnMissing: true });
         if (globalThis.ChromeKittyAnimationRegistry) {
-          const walkDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('walk');
-          const runDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('run');
-          const stalkDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('stalk');
+          const walkDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('walk', this.character);
+          const runDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('run', this.character);
+          const stalkDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('stalk', this.character);
           if (walkDef) this.spriteRenderer.preloadAnimation(walkDef);
           if (runDef) this.spriteRenderer.preloadAnimation(runDef);
           if (stalkDef) this.spriteRenderer.preloadAnimation(stalkDef);
         }
       }
       this.scheduleNextBlink();
+    }
+
+    async setCharacter(character) {
+      const next = character === 'white' ? 'white' : 'orange';
+      if (this.character === next) {
+        return;
+      }
+      this.character = next;
+      if (this.spriteRenderer) {
+        await this.spriteRenderer.setCharacter(next);
+        if (globalThis.ChromeKittyAnimationRegistry) {
+          const walkDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('walk', next);
+          const runDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('run', next);
+          const stalkDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('stalk', next);
+          if (walkDef) this.spriteRenderer.preloadAnimation(walkDef);
+          if (runDef) this.spriteRenderer.preloadAnimation(runDef);
+          if (stalkDef) this.spriteRenderer.preloadAnimation(stalkDef);
+        }
+      }
     }
 
     stop() {

@@ -30,6 +30,7 @@
     animationController = new AnimationController(petEl, {
       renderer,
       spriteElement: renderer.getSpriteElement(),
+      character: settings.character,
       onRenderModeChange: (mode) => renderer.setRenderMode(mode),
       onPositionSync: (pos, facing) => {
         if (pos) {
@@ -129,6 +130,9 @@
     if (behaviorScheduler) {
       behaviorScheduler.setEnergy(settings.energy);
     }
+    if (animationController && animationController.setCharacter) {
+      animationController.setCharacter(settings.character);
+    }
     if (settings.visible) {
       animationController.start();
       if (behaviorScheduler) {
@@ -150,7 +154,12 @@
       if (areaName !== 'local') {
         return;
       }
-      const hasLifecycleChange = Boolean(changes.enabled || changes.visible || (changes.position && changes.position.newValue === null));
+      const hasLifecycleChange = Boolean(
+        changes.enabled ||
+        changes.visible ||
+        changes.character ||
+        (changes.position && changes.position.newValue === null)
+      );
       if (!hasLifecycleChange && !document.hidden) {
         return;
       }
