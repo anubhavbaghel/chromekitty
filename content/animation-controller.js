@@ -20,6 +20,7 @@
       this.moveRafId = null;
       this.running = false;
       this.interacting = false;
+      this.isTestLoop = false;
       this.usingSprites = false;
       this.isChasing = false;
       this.chaseTargetX = 0;
@@ -90,6 +91,7 @@
     stop() {
       this.running = false;
       this.interacting = false;
+      this.isTestLoop = false;
       this.clearAutonomousHandles();
       this.petElement.classList.remove('state-idle', 'is-blinking', 'state-interact');
       if (this.spriteRenderer) {

@@ -215,7 +215,7 @@
       if (this.isPointerDown || this.isDragging || document.hidden) {
         return;
       }
-      if (!this.animationController || !this.animationController.running || this.animationController.interacting) {
+      if (!this.animationController || !this.animationController.running || this.animationController.interacting || this.animationController.isTestLoop) {
         return;
       }
       const now = performance.now();
@@ -239,7 +239,7 @@
       if (this.isPointerDown || this.isDragging || document.hidden) {
         return;
       }
-      if (!this.animationController || !this.animationController.running || this.animationController.interacting) {
+      if (!this.animationController || !this.animationController.running || this.animationController.interacting || this.animationController.isTestLoop) {
         return;
       }
 

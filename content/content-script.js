@@ -212,12 +212,18 @@
       if (msg.loop) {
         if (behaviorScheduler) {
           behaviorScheduler.interrupt(true);
+          behaviorScheduler.stop();
         }
         animationController.cancelAutonomous(true);
+        animationController.isTestLoop = true;
         if (animationController.spriteRenderer) {
           void animationController.spriteRenderer.play(msg.animation, { loop: true, force: true });
         }
         return;
+      }
+      animationController.isTestLoop = false;
+      if (behaviorScheduler && !behaviorScheduler.running) {
+        behaviorScheduler.start();
       }
       if (msg.animation === 'paw') {
         animationController.triggerInteract();
