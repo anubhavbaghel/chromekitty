@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.71] - 2026-12-04
+### Added
+- `assets/sprites/white/headtilt/headtilt_01.png` through `headtilt_16.png`: 16-frame `128×128` RGBA PNG **headtilt** animation.
+- Wired `headtilt` in `content/animation-registry.js` (`16` frames @ `10` fps), `content/content-script.js`, and `popup/popup.html`.
+
 ## [0.2.70] - 2026-12-03
 ### Changed
 - `assets/sprites/white/idle/idle_01.png` through `idle_16.png`: Re-sliced from the updated 16-frame front-facing `idle` sheet with clean transparent background.
