@@ -214,7 +214,8 @@
       }
       this.lastScrollReaction = now;
       if (typeof this.animationController.playAutonomous === 'function') {
-        this.animationController.playAutonomous('look');
+        const useStartle = this.animationController.character === 'white' && dy >= 320 && Math.random() < 0.3;
+        this.animationController.playAutonomous(useStartle ? 'startle' : 'look');
       }
     }
 

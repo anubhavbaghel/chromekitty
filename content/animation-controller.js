@@ -278,9 +278,9 @@
           prance: { fps: 14, speed: 82, bubble: '♪', anim: 'walk' },
           prowl: { fps: 8, speed: 36, bubble: '?', anim: 'walk' },
           patrol: { fps: 12, speed: 68, bubble: null, anim: 'walk' },
-          run: { fps: 12, speed: 145, bubble: null, anim: 'run' },
-          stalk: { fps: 8, speed: 34, bubble: '?', anim: 'stalk' },
-          hop: { fps: 10, speed: 115, bubble: '♪', anim: 'jump' }
+          run: { fps: this.character === 'white' ? 20 : 12, speed: 145, bubble: null, anim: 'run' },
+          stalk: { fps: this.character === 'white' ? 12 : 8, speed: 34, bubble: '?', anim: 'stalk' },
+          hop: { fps: this.character === 'white' ? 16 : 10, speed: 115, bubble: '♪', anim: this.character === 'white' ? 'hop' : 'jump' }
         }[variation];
 
         if (!options.isResume && varConfig.bubble && typeof this.renderer.showBubble === 'function') {
@@ -423,7 +423,11 @@
         scratch: 3000,
         sit: 2800,
         eat: 3600,
-        lay: 3800
+        lay: 3800,
+        groom: 4200,
+        knead: 4600,
+        loaf: 5800,
+        drink: 3800
       };
 
       if (timedDurations[name]) {

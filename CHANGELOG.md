@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.49] - 2026-12-03
+### Added
+- `assets/sprites/white/` (`groom`, `knead`, `loaf`, `drink`, `startle`, `hop`): Added 6 new 12-frame PNG animations (264 `128×128` RGBA PNGs total across 22 White Kitty animations).
+- Wired `groom`, `knead`, `loaf`, `drink`, `startle`, and dedicated `hop` into `content/animation-registry.js`, `content/animation-controller.js`, `content/behavior-scheduler.js`, `content/interaction-controller.js`, `content/content-script.js`, and `popup/popup.html`.
+
 ## [0.2.48] - 2026-12-03
 ### Changed
 - `content/animation-registry.js`: Softened White Kitty `WHITE_OVERRIDES` FPS for a more soothing feel (`sleep: 6`, `idle/sit/lay: 8`, `look/eat/yawn/stretch: 10`, `blink/stalk/scratch: 12`, `walk/play/paw: 14`, `jump: 16`, `run: 20`).

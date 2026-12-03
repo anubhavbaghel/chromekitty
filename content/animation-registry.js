@@ -161,6 +161,60 @@
       loop: true,
       priority: ANIMATION_PRIORITY.IDLE,
       onComplete: null
+    },
+    groom: {
+      name: 'groom',
+      frames: buildFrameList('groom', 6, 'groom', 'svg'),
+      frameCount: 6,
+      fps: 8,
+      loop: true,
+      priority: ANIMATION_PRIORITY.IDLE,
+      onComplete: null
+    },
+    knead: {
+      name: 'knead',
+      frames: buildFrameList('knead', 6, 'knead', 'svg'),
+      frameCount: 6,
+      fps: 8,
+      loop: true,
+      priority: ANIMATION_PRIORITY.IDLE,
+      onComplete: null
+    },
+    loaf: {
+      name: 'loaf',
+      frames: buildFrameList('loaf', 6, 'loaf', 'svg'),
+      frameCount: 6,
+      fps: 6,
+      loop: true,
+      priority: ANIMATION_PRIORITY.IDLE,
+      onComplete: null
+    },
+    drink: {
+      name: 'drink',
+      frames: buildFrameList('drink', 6, 'drink', 'svg'),
+      frameCount: 6,
+      fps: 8,
+      loop: true,
+      priority: ANIMATION_PRIORITY.INTERACTION,
+      onComplete: null
+    },
+    startle: {
+      name: 'startle',
+      frames: buildFrameList('startle', 6, 'startle', 'svg'),
+      frameCount: 6,
+      fps: 10,
+      loop: false,
+      priority: ANIMATION_PRIORITY.INTERACTION,
+      onComplete: null
+    },
+    hop: {
+      name: 'hop',
+      frames: buildFrameList('hop', 6, 'hop', 'svg'),
+      frameCount: 6,
+      fps: 10,
+      loop: true,
+      priority: ANIMATION_PRIORITY.LOCOMOTION,
+      onComplete: null
     }
   };
 
@@ -189,7 +243,13 @@
     yawn: { frameCount: 12, fps: 10 },
     stalk: { frameCount: 12, fps: 12 },
     eat: { frameCount: 12, fps: 10 },
-    lay: { frameCount: 12, fps: 8 }
+    lay: { frameCount: 12, fps: 8 },
+    groom: { frameCount: 12, fps: 10 },
+    knead: { frameCount: 12, fps: 10 },
+    loaf: { frameCount: 12, fps: 8 },
+    drink: { frameCount: 12, fps: 10 },
+    startle: { frameCount: 12, fps: 14 },
+    hop: { frameCount: 12, fps: 16 }
   };
 
   function getAnimation(name, character = 'orange') {

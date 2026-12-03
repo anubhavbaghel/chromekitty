@@ -42,6 +42,7 @@
       }
     });
     const isSpritesReady = () => Boolean(animationController && animationController.usingSprites);
+    const isWhiteSpritesReady = () => Boolean(isSpritesReady() && animationController.character === 'white');
     behaviorScheduler = BehaviorScheduler
       ? new BehaviorScheduler({
           animationController,
@@ -61,7 +62,12 @@
             { name: 'stretch', isAvailable: isSpritesReady },
             { name: 'yawn', isAvailable: isSpritesReady },
             { name: 'eat', isAvailable: isSpritesReady },
-            { name: 'lay', isAvailable: isSpritesReady }
+            { name: 'lay', isAvailable: isSpritesReady },
+            { name: 'groom', isAvailable: isWhiteSpritesReady },
+            { name: 'knead', isAvailable: isWhiteSpritesReady },
+            { name: 'loaf', isAvailable: isWhiteSpritesReady },
+            { name: 'drink', isAvailable: isWhiteSpritesReady },
+            { name: 'startle', isAvailable: isWhiteSpritesReady }
           ]
         })
       : null;

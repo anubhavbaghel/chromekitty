@@ -186,40 +186,49 @@
     pickRoutine(has) {
       const rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
-      // 1. Tired: stretch & yawn, then take a cozy nap, then wake up naturally
+      // 1. Tired: stretch & yawn, loaf, then take a cozy nap, then wake up & groom
       if (this.energy <= 28 && has('sleep')) {
         this.lastRoutineType = 'nap';
         const steps = [];
         if (has('yawn')) steps.push({ name: 'yawn' });
-        if (has('stretch')) steps.push({ name: 'stretch' });
-        steps.push({ name: 'sleep', durationMs: rand(8500, 13000) });
+        if (has('loaf')) steps.push({ name: 'loaf', durationMs: 3200 });
+        else if (has('stretch')) steps.push({ name: 'stretch' });
+        steps.push({ name: 'sleep', durationMs: rand(9000, 14000) });
         if (has('yawn')) steps.push({ name: 'yawn' });
         if (has('stretch')) steps.push({ name: 'stretch' });
-        if (has('look')) steps.push({ name: 'look' });
+        if (has('groom')) steps.push({ name: 'groom', durationMs: 3600 });
+        else if (has('look')) steps.push({ name: 'look' });
         return steps;
       }
 
-      // 2. Hungry: look around, walk over, eat, then sit happily
-      if (this.fullness <= 35 && has('eat')) {
+      // 2. Hungry / Thirsty: look around, walk over, eat or drink, then groom & sit
+      if (this.fullness <= 35 && (has('eat') || has('drink'))) {
         this.lastRoutineType = 'meal';
         const steps = [];
         if (has('look')) steps.push({ name: 'look' });
         if (has('walk')) steps.push({ name: 'walk', durationMs: rand(1600, 2400) });
-        steps.push({ name: 'eat', durationMs: rand(3800, 4800) });
-        if (has('sit')) steps.push({ name: 'sit', durationMs: 2200 });
+        if (has('drink') && Math.random() < 0.38) {
+          steps.push({ name: 'drink', durationMs: rand(3600, 4600) });
+        } else if (has('eat')) {
+          steps.push({ name: 'eat', durationMs: rand(3800, 4800) });
+        }
+        if (has('groom')) steps.push({ name: 'groom', durationMs: 3400 });
+        else if (has('sit')) steps.push({ name: 'sit', durationMs: 2200 });
         return steps;
       }
 
-      // 3. User is idle / reading: settle down cozily (sit -> lay or nap)
-      if (this.isUserIdle() && this.lastRoutineType !== 'cozy' && (has('lay') || has('sleep'))) {
+      // 3. User is idle / reading: settle down cozily (knead -> loaf / lay / sleep)
+      if (this.isUserIdle() && this.lastRoutineType !== 'cozy' && (has('loaf') || has('lay') || has('sleep'))) {
         this.lastRoutineType = 'cozy';
         const steps = [];
-        if (has('look')) steps.push({ name: 'look' });
-        if (has('sit')) steps.push({ name: 'sit', durationMs: 2400 });
-        if (has('lay') && Math.random() < 0.65) {
-          steps.push({ name: 'lay', durationMs: rand(5500, 8500) });
+        if (has('knead') && Math.random() < 0.5) steps.push({ name: 'knead', durationMs: 3800 });
+        else if (has('sit')) steps.push({ name: 'sit', durationMs: 2400 });
+        if (has('loaf') && Math.random() < 0.45) {
+          steps.push({ name: 'loaf', durationMs: rand(6500, 9500) });
+        } else if (has('lay') && Math.random() < 0.6) {
+          steps.push({ name: 'lay', durationMs: rand(6000, 9000) });
         } else if (has('sleep')) {
-          steps.push({ name: 'sleep', durationMs: rand(7500, 11000) });
+          steps.push({ name: 'sleep', durationMs: rand(8000, 12000) });
         }
         return steps;
       }
@@ -239,16 +248,27 @@
         return steps;
       }
 
-      // 5. Soothing everyday cat routines (lounge/sploot, gentle roam, calm sit, rare play/zoomies)
+      // 5. Soothing everyday cat routines (loaf/lay/knead, groom, gentle roam, calm sit, rare play/zoomies)
       const roll = Math.random();
-      if (roll < 0.34 && has('lay')) {
+      if (roll < 0.25 && (has('loaf') || has('lay'))) {
         this.lastRoutineType = 'lounge';
         const steps = [];
-        if (has('stretch') && Math.random() < 0.5) steps.push({ name: 'stretch' });
-        steps.push({ name: 'lay', durationMs: rand(6500, 10000) });
+        if (has('knead') && Math.random() < 0.45) steps.push({ name: 'knead', durationMs: 3800 });
+        if (has('loaf') && Math.random() < 0.5) {
+          steps.push({ name: 'loaf', durationMs: rand(6500, 9500) });
+        } else if (has('lay')) {
+          steps.push({ name: 'lay', durationMs: rand(6500, 10000) });
+        }
         return steps;
       }
-      if (roll < 0.60 && has('walk')) {
+      if (roll < 0.42 && has('groom')) {
+        this.lastRoutineType = 'groom';
+        return [
+          { name: 'groom', durationMs: rand(3800, 5000) },
+          ...(has('sit') ? [{ name: 'sit', durationMs: rand(3000, 4500) }] : [])
+        ];
+      }
+      if (roll < 0.66 && has('walk')) {
         this.lastRoutineType = 'roam';
         const steps = [{ name: 'walk', durationMs: rand(2200, 3400) }];
         if (has('look')) steps.push({ name: 'look' });
@@ -290,9 +310,9 @@
       // Update needs per activity
       if (name === 'sleep') {
         // Restored on completion
-      } else if (name === 'lay' || name === 'sit') {
-        this.updateEnergy(this.energy + (name === 'lay' ? 14 : 8));
-      } else if (name === 'eat') {
+      } else if (name === 'lay' || name === 'sit' || name === 'loaf' || name === 'knead' || name === 'groom') {
+        this.updateEnergy(this.energy + (name === 'lay' || name === 'loaf' ? 14 : 8));
+      } else if (name === 'eat' || name === 'drink') {
         this.fullness = 100;
         this.updateEnergy(this.energy + 12);
       } else if (name === 'run' || name === 'jump') {
