@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.26] - 2026-12-03
+### Changed
+- `assets/sprites/walk/*.svg`: Rebuilt with a fluid 4-beat feline gait (out-of-phase shoulder/hip spine wave, wider ±10px stride reach, 7.5px curled paw lift, subtle head nod, swinging bell, and flowing S-tail).
+- `content/animation-controller.js`: Added stride-cadence velocity modulation during `walk` so horizontal movement pulses naturally with push-off instead of moving linearly.
+
 ## [0.2.25] - 2026-12-03
 ### Changed
 - `assets/sprites/` (all 75 `96×96` SVGs across 13 animations on `svg-enhancement`): Harmonized color palette and details with `master-final.png` (white forehead blaze, tabby leg bands, V-shaped white chest ruff, pink collar with gold ring & bell, emerald eyes with curved upper lashes, and striped tail with cream tip).

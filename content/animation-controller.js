@@ -334,7 +334,8 @@
           }
 
           if (!isPausedForSniff) {
-            x += dir * speedPxPerSec * dt;
+            const strideMod = name === 'walk' ? (1.0 + 0.18 * Math.sin(elapsed * 0.012)) : 1.0;
+            x += dir * speedPxPerSec * strideMod * dt;
 
             if (dir < 0 && x <= margin) {
               x = margin;
