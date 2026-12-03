@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.65] - 2026-12-03
+### Changed
+- `assets/sprites/white/idle/idle_01.png` through `idle_12.png`: Updated with the clean front-facing, straight-posture 12-frame breathing sprite sheet.
+
 ## [0.2.64] - 2026-12-03
 ### Changed
 - `assets/sprites/white/idle/idle_01.png` through `idle_12.png`: Extracted 12-frame breathing animation (Rest → Inhale → Peak → Exhale → Rest) with numbering/timeline removed and transparent `128×128` RGBA background.
