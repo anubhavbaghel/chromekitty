@@ -5,6 +5,7 @@
   const MAX_INTERVAL_MS = 28000;
   const ROUTINE_STEP_GAP_MS = 1200;
   const USER_IDLE_THRESHOLD_MS = 18000;
+  const MOOD_THOUGHT_COOLDOWN_MS = 25000;
 
   function clampStat(val, fallback) {
     return typeof val === 'number' && !Number.isNaN(val)
@@ -46,6 +47,7 @@
       this.currentPosture = 'sit'; // 'sit' | 'stand' | 'loaf' | 'lay' | 'sleep'
       this.lastUserActivityTs = Date.now();
       this.lastRoutineType = null;
+      this.lastThoughtTs = 0;
 
       this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
     }
@@ -56,6 +58,55 @@
 
     isUserIdle() {
       return Date.now() - this.lastUserActivityTs >= USER_IDLE_THRESHOLD_MS;
+    }
+
+    showMoodBubble(symbol, durationMs = 1800) {
+      if (!this.running || this.state === 'destroyed' || this.isDragging) {
+        return;
+      }
+      if (this.animationController && this.animationController.interacting) {
+        return;
+      }
+      if (this.animationController && typeof this.animationController.showMoodBubble === 'function') {
+        this.animationController.showMoodBubble(symbol, durationMs);
+      }
+    }
+
+    maybeShowThought() {
+      if (this.state !== 'idle') {
+        return false;
+      }
+      if (!this.running || this.state === 'destroyed' || this.isDragging) {
+        return false;
+      }
+      if (this.animationController && this.animationController.interacting) {
+        return false;
+      }
+      const now = Date.now();
+      if (now - this.lastThoughtTs < MOOD_THOUGHT_COOLDOWN_MS) {
+        return false;
+      }
+
+      const thought = this.pickThought();
+      if (!thought) {
+        return false;
+      }
+      this.lastThoughtTs = now;
+      this.showMoodBubble(thought.symbol, thought.durationMs);
+      return true;
+    }
+
+    pickThought() {
+      if (this.energy <= 25) {
+        return { symbol: 'zZ', durationMs: 2200 };
+      }
+      if (this.fullness <= 25) {
+        return { symbol: '🐟', durationMs: 1800 };
+      }
+      if (this.playfulness <= 12) {
+        return { symbol: '♪', durationMs: 1500 };
+      }
+      return null;
     }
 
     syncStats() {
@@ -200,6 +251,8 @@
         this.scheduleNext();
         return;
       }
+
+      this.maybeShowThought();
 
       const available = this.activities.filter((act) => {
         if (!act || !act.name) {

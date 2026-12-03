@@ -301,6 +301,28 @@
       }, durationMs);
     }
 
+    showThought(symbol, durationMs = 1800) {
+      if (!this.bubble) {
+        return;
+      }
+      if (this.bubbleTimeoutId !== null) {
+        clearTimeout(this.bubbleTimeoutId);
+        this.bubbleTimeoutId = null;
+      }
+      this.bubble.textContent = symbol;
+      this.bubble.classList.toggle('is-heart', symbol === '♥');
+      this.bubble.classList.toggle('is-angry', symbol === '💢' || symbol === '>:(' || symbol === 'HISSS!');
+      this.bubble.classList.remove('is-visible');
+      void this.bubble.offsetWidth;
+      this.bubble.classList.add('is-visible');
+      this.bubbleTimeoutId = setTimeout(() => {
+        if (this.bubble) {
+          this.bubble.classList.remove('is-visible');
+        }
+        this.bubbleTimeoutId = null;
+      }, durationMs);
+    }
+
     getPetElement() {
       return this.wrapper;
     }

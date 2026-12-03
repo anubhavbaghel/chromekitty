@@ -202,6 +202,13 @@
       }
     }
 
+    showMoodBubble(symbol, durationMs = 1800) {
+      if (!this.renderer || typeof this.renderer.showBubble !== 'function') {
+        return;
+      }
+      this.renderer.showBubble(symbol, durationMs);
+    }
+
     clearAutonomousHandles(clearActivity = true) {
       const wasMoving = this.moveRafId !== null;
       const savedFacing = this.currentFacing;
@@ -251,7 +258,8 @@
         look: '?',
         jump: '!',
         sleep: 'zZ',
-        eat: '♥'
+        eat: '♥',
+        drink: '💧'
       };
       if (!options.isResume && moodBubbles[name] && this.renderer && typeof this.renderer.showBubble === 'function') {
         this.renderer.showBubble(moodBubbles[name], 1300);

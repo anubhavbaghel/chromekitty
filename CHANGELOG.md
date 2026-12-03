@@ -2,6 +2,13 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.53] - 2026-12-03
+### Added
+- **M2.1 Mood & Thought Bubbles** (`content/pet-renderer.js`, `content/behavior-scheduler.js`, `content/animation-controller.js`):
+  - Added need-threshold-driven thought bubbles above the cat: low `energy` → sleepy `zZ`, low `fullness` → hungry `🐟`, low `playfulness` → bored `♪` (via `BehaviorScheduler.maybeShowThought()` with a 25s cooldown).
+  - Added `AnimationController.showMoodBubble()` trigger path down to the new `PetRenderer.showThought()` forced-bubble display.
+  - Added `drink` → `💧` mood bubble to the ambient/interaction bubble map.
+
 ## [0.2.52] - 2026-12-03
 ### Added
 - **Cat Sim Milestone 1** (`shared/storage.js`, `content/behavior-scheduler.js`, `content/content-script.js`, `popup/popup.html`, `popup/popup.css`, `popup/popup.js`):
