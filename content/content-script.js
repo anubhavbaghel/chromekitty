@@ -188,7 +188,11 @@
         animationController.triggerInteract();
       } else {
         if (msg.animation === 'eat' && behaviorScheduler) {
-          behaviorScheduler.updateEnergy(behaviorScheduler.energy + 35);
+          if (typeof behaviorScheduler.onFeed === 'function') {
+            behaviorScheduler.onFeed();
+          } else {
+            behaviorScheduler.updateEnergy(behaviorScheduler.energy + 35);
+          }
         }
         animationController.playAutonomous(msg.animation);
       }

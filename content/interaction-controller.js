@@ -24,8 +24,12 @@
       this.handleSelectStart = this.handleSelectStart.bind(this);
       this.handleResize = this.handleResize.bind(this);
       this.handleCursorProximity = this.handleCursorProximity.bind(this);
+      this.handleScroll = this.handleScroll.bind(this);
+      this.handleUserActivity = this.handleUserActivity.bind(this);
       this.lastProximityCheck = 0;
       this.lastCuriosityTrigger = 0;
+      this.lastScrollReaction = 0;
+      this.lastScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
     }
 
     attach() {
@@ -36,6 +40,8 @@
       el.addEventListener('pointerdown', this.handlePointerDown);
       window.addEventListener('resize', this.handleResize);
       window.addEventListener('mousemove', this.handleCursorProximity, { passive: true });
+      window.addEventListener('scroll', this.handleScroll, { passive: true });
+      window.addEventListener('keydown', this.handleUserActivity, { passive: true });
     }
 
     detach() {
@@ -46,6 +52,8 @@
       this.cleanupDragListeners();
       window.removeEventListener('resize', this.handleResize);
       window.removeEventListener('mousemove', this.handleCursorProximity);
+      window.removeEventListener('scroll', this.handleScroll);
+      window.removeEventListener('keydown', this.handleUserActivity);
     }
 
     cleanupDragListeners() {
@@ -157,8 +165,13 @@
           }
         }
       } else {
-        if (this.behaviorScheduler && typeof this.behaviorScheduler.onUserInteract === 'function') {
-          this.behaviorScheduler.onUserInteract();
+        if (this.behaviorScheduler) {
+          if (typeof this.behaviorScheduler.onPet === 'function') {
+            this.behaviorScheduler.onPet();
+          }
+          if (typeof this.behaviorScheduler.onUserInteract === 'function') {
+            this.behaviorScheduler.onUserInteract();
+          }
         }
         this.animationController.triggerInteract();
       }
@@ -176,7 +189,37 @@
       this.renderer.setPosition({ x: current.x, y });
     }
 
+    handleUserActivity() {
+      if (this.behaviorScheduler && typeof this.behaviorScheduler.noteUserActivity === 'function') {
+        this.behaviorScheduler.noteUserActivity();
+      }
+    }
+
+    handleScroll() {
+      this.handleUserActivity();
+      if (this.isPointerDown || this.isDragging || document.hidden) {
+        return;
+      }
+      if (!this.animationController || !this.animationController.running || this.animationController.interacting) {
+        return;
+      }
+      const now = performance.now();
+      const dy = Math.abs((window.scrollY || 0) - this.lastScrollY);
+      this.lastScrollY = window.scrollY || 0;
+      if (dy < 160 || now - this.lastScrollReaction < 7000) {
+        return;
+      }
+      if (this.behaviorScheduler && this.behaviorScheduler.state === 'active') {
+        return;
+      }
+      this.lastScrollReaction = now;
+      if (typeof this.animationController.playAutonomous === 'function') {
+        this.animationController.playAutonomous('look');
+      }
+    }
+
     handleCursorProximity(e) {
+      this.handleUserActivity();
       if (this.isPointerDown || this.isDragging || document.hidden) {
         return;
       }

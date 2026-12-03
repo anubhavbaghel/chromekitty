@@ -1,8 +1,10 @@
 (() => {
   'use strict';
 
-  const MIN_INTERVAL_MS = 2500; // 2.5 seconds (very active)
-  const MAX_INTERVAL_MS = 5500; // 5.5 seconds (very active)
+  const MIN_INTERVAL_MS = 3200;
+  const MAX_INTERVAL_MS = 7000;
+  const ROUTINE_STEP_GAP_MS = 300;
+  const USER_IDLE_THRESHOLD_MS = 25000;
 
   class BehaviorScheduler {
     constructor({ animationController, activities = [], initialEnergy = 100, onEnergyChange = null }) {
@@ -16,8 +18,33 @@
       this.running = false;
       this.isDragging = false;
       this.energy = typeof initialEnergy === 'number' ? Math.max(0, Math.min(100, initialEnergy)) : 100;
+      this.fullness = 80;
+      this.playfulness = 55;
+      this.routineQueue = [];
+      this.lastUserActivityTs = Date.now();
+      this.lastRoutineType = null;
 
       this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
+    }
+
+    noteUserActivity() {
+      this.lastUserActivityTs = Date.now();
+    }
+
+    isUserIdle() {
+      return Date.now() - this.lastUserActivityTs >= USER_IDLE_THRESHOLD_MS;
+    }
+
+    onFeed() {
+      this.fullness = 100;
+      this.updateEnergy(this.energy + 35);
+      this.playfulness = Math.max(20, this.playfulness - 15);
+    }
+
+    onPet() {
+      this.noteUserActivity();
+      this.playfulness = Math.max(15, this.playfulness - 10);
+      this.updateEnergy(this.energy + 5);
     }
 
     setEnergy(val) {
@@ -128,71 +155,179 @@
         return;
       }
 
-      const sleepAct = available.find((a) => a.name === 'sleep');
-      const stretchAct = available.find((a) => a.name === 'stretch') || available.find((a) => a.name === 'sit');
+      const has = (name) => available.some((a) => a.name === name);
 
-      // When tired, stretch first then take a nap
-      if (this.energy <= 25 && sleepAct) {
-        const runNap = () => {
-          if (!this.canRun()) {
-            this.state = 'idle';
-            this.activeActivity = null;
-            this.scheduleNext();
-            return;
-          }
-          this.state = 'active';
-          this.activeActivity = 'sleep';
-          this.animationController.playAutonomous('sleep', {
-            onComplete: () => {
-              if (this.state === 'active' && this.activeActivity === 'sleep') {
-                this.updateEnergy(100);
-                this.activeActivity = null;
-                this.state = 'idle';
-                this.scheduleNext();
-              }
-            }
-          });
-        };
-
-        if (stretchAct && typeof this.animationController.playAutonomous === 'function') {
-          this.state = 'active';
-          this.activeActivity = stretchAct.name;
-          this.animationController.playAutonomous(stretchAct.name, {
-            onComplete: () => {
-              if (this.state === 'active' && this.activeActivity === stretchAct.name) {
-                runNap();
-              }
-            }
-          });
+      // If we have queued steps from an active routine, execute the next step
+      if (this.routineQueue.length > 0) {
+        const nextStep = this.routineQueue.shift();
+        if (has(nextStep.name)) {
+          this.runStep(nextStep, available);
           return;
         }
-        runNap();
-        return;
+        this.routineQueue = [];
       }
 
-      // Otherwise stay playful & active (weighted heavily toward walking)
-      const playfulPool = available.filter((a) => a.name !== 'sleep' && a.name !== 'sit' && a.name !== 'stretch');
-      const pool = playfulPool.length > 0 ? playfulPool : available;
-      const walkAct = pool.find((a) => a.name === 'walk');
-      const chosen = (walkAct && Math.random() < 0.45)
-        ? walkAct
-        : pool[Math.floor(Math.random() * pool.length)];
-      this.updateEnergy(this.energy - (chosen.name === 'run' || chosen.name === 'jump' ? 25 : 15));
+      // Natural decay between routines
+      this.fullness = Math.max(0, this.fullness - 6);
+      this.playfulness = Math.min(100, this.playfulness + 8);
+
+      // Build a coherent cat routine based on needs & browser context
+      const routine = this.pickRoutine(has);
+      if (routine.length === 0) {
+        const fallback = available[Math.floor(Math.random() * available.length)];
+        routine.push({ name: fallback.name });
+      }
+
+      const firstStep = routine.shift();
+      this.routineQueue = routine;
+      this.runStep(firstStep, available);
+    }
+
+    pickRoutine(has) {
+      const rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+
+      // 1. Tired: stretch & yawn, then take a cozy nap, then wake up naturally
+      if (this.energy <= 28 && has('sleep')) {
+        this.lastRoutineType = 'nap';
+        const steps = [];
+        if (has('yawn')) steps.push({ name: 'yawn' });
+        if (has('stretch')) steps.push({ name: 'stretch' });
+        steps.push({ name: 'sleep', durationMs: rand(8500, 13000) });
+        if (has('yawn')) steps.push({ name: 'yawn' });
+        if (has('stretch')) steps.push({ name: 'stretch' });
+        if (has('look')) steps.push({ name: 'look' });
+        return steps;
+      }
+
+      // 2. Hungry: look around, walk over, eat, then sit happily
+      if (this.fullness <= 35 && has('eat')) {
+        this.lastRoutineType = 'meal';
+        const steps = [];
+        if (has('look')) steps.push({ name: 'look' });
+        if (has('walk')) steps.push({ name: 'walk', durationMs: rand(1600, 2400) });
+        steps.push({ name: 'eat', durationMs: rand(3800, 4800) });
+        if (has('sit')) steps.push({ name: 'sit', durationMs: 2200 });
+        return steps;
+      }
+
+      // 3. User is idle / reading: settle down cozily (sit -> lay or nap)
+      if (this.isUserIdle() && this.lastRoutineType !== 'cozy' && (has('lay') || has('sleep'))) {
+        this.lastRoutineType = 'cozy';
+        const steps = [];
+        if (has('look')) steps.push({ name: 'look' });
+        if (has('sit')) steps.push({ name: 'sit', durationMs: 2400 });
+        if (has('lay') && Math.random() < 0.65) {
+          steps.push({ name: 'lay', durationMs: rand(5500, 8500) });
+        } else if (has('sleep')) {
+          steps.push({ name: 'sleep', durationMs: rand(7500, 11000) });
+        }
+        return steps;
+      }
+
+      // 4. Playful / bored: hunt & pounce routine (look -> stalk -> jump/play -> sit)
+      if (this.playfulness >= 68 && this.energy >= 45 && (has('stalk') || has('play'))) {
+        this.lastRoutineType = 'hunt';
+        const steps = [];
+        if (has('look')) steps.push({ name: 'look' });
+        if (has('stalk')) steps.push({ name: 'stalk', durationMs: rand(2000, 3000) });
+        if (has('jump') && Math.random() < 0.6) {
+          steps.push({ name: 'jump' });
+        } else if (has('play')) {
+          steps.push({ name: 'play', durationMs: rand(2600, 3600) });
+        }
+        if (has('sit')) steps.push({ name: 'sit', durationMs: 1800 });
+        return steps;
+      }
+
+      // 5. Balanced everyday cat routines (roam, lounge/sploot, scratch/play, rare zoomies)
+      const roll = Math.random();
+      if (roll < 0.35 && has('walk')) {
+        this.lastRoutineType = 'roam';
+        const steps = [{ name: 'walk', durationMs: rand(2200, 3600) }];
+        if (has('look')) steps.push({ name: 'look' });
+        if (has('sit') && Math.random() < 0.6) steps.push({ name: 'sit', durationMs: rand(2200, 3400) });
+        return steps;
+      }
+      if (roll < 0.55 && has('lay')) {
+        this.lastRoutineType = 'lounge';
+        const steps = [];
+        if (has('stretch')) steps.push({ name: 'stretch' });
+        steps.push({ name: 'lay', durationMs: rand(4800, 7200) });
+        return steps;
+      }
+      if (roll < 0.72 && (has('scratch') || has('play'))) {
+        this.lastRoutineType = 'playtime';
+        const steps = [];
+        if (has('scratch')) steps.push({ name: 'scratch', durationMs: rand(2400, 3200) });
+        if (has('play')) steps.push({ name: 'play', durationMs: rand(2600, 3400) });
+        return steps;
+      }
+      if (roll < 0.86 && has('hop')) {
+        this.lastRoutineType = 'hop';
+        const steps = [{ name: 'hop', durationMs: rand(1400, 2200) }];
+        if (has('look')) steps.push({ name: 'look' });
+        return steps;
+      }
+      if (this.energy >= 70 && has('run')) {
+        this.lastRoutineType = 'zoomies';
+        const steps = [{ name: 'run', durationMs: rand(2000, 2800) }];
+        if (has('jump')) steps.push({ name: 'jump' });
+        if (has('lay')) steps.push({ name: 'lay', durationMs: 4200 });
+        return steps;
+      }
+
+      this.lastRoutineType = 'sit';
+      return has('sit') ? [{ name: 'sit', durationMs: rand(2600, 4000) }] : [];
+    }
+
+    runStep(step, available) {
+      const name = step.name;
+      // Update needs per activity
+      if (name === 'sleep') {
+        // Restored on completion
+      } else if (name === 'lay' || name === 'sit') {
+        this.updateEnergy(this.energy + (name === 'lay' ? 14 : 8));
+      } else if (name === 'eat') {
+        this.fullness = 100;
+        this.updateEnergy(this.energy + 12);
+      } else if (name === 'run' || name === 'jump') {
+        this.updateEnergy(this.energy - 18);
+        this.fullness = Math.max(0, this.fullness - 6);
+        this.playfulness = Math.max(0, this.playfulness - 20);
+      } else if (name === 'play' || name === 'stalk' || name === 'scratch' || name === 'hop') {
+        this.updateEnergy(this.energy - 10);
+        this.playfulness = Math.max(0, this.playfulness - 15);
+      } else if (name === 'walk') {
+        this.updateEnergy(this.energy - 8);
+      }
 
       this.state = 'active';
-      this.activeActivity = chosen.name;
+      this.activeActivity = name;
 
       if (typeof this.animationController.playAutonomous === 'function') {
-        this.animationController.playAutonomous(chosen.name, {
+        this.animationController.playAutonomous(name, {
+          durationMs: step.durationMs,
           onComplete: () => {
-            if (this.state === 'active' && this.activeActivity === chosen.name) {
+            if (this.state === 'active' && this.activeActivity === name) {
+              if (name === 'sleep') {
+                this.updateEnergy(100);
+              }
               this.activeActivity = null;
               this.state = 'idle';
-              this.scheduleNext();
+              if (this.routineQueue.length > 0 && this.canRun()) {
+                this.clearTimer();
+                this.timerId = setTimeout(() => {
+                  this.timerId = null;
+                  this.tick();
+                }, ROUTINE_STEP_GAP_MS);
+              } else {
+                this.scheduleNext();
+              }
             }
           }
         });
       } else {
+        this.routineQueue = [];
         this.activeActivity = null;
         this.state = 'idle';
         this.scheduleNext();
@@ -201,6 +336,7 @@
 
     interrupt(clearActivity = true) {
       this.clearTimer();
+      this.routineQueue = [];
       if (this.state === 'active') {
         this.activeActivity = null;
         this.state = 'idle';

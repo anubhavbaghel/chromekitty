@@ -2,6 +2,12 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.46] - 2026-12-03
+### Added
+- **Living Cat Behavior Engine** (`content/behavior-scheduler.js`, `content/interaction-controller.js`, `content/content-script.js`):
+  - Replaced random single-animation triggers with needs-driven (`energy`, `fullness`, `playfulness`) multi-step cat routines: **Pre-Nap & Wake-Up** (`yawn` → `stretch` → `sleep` → `yawn` → `stretch` → `look`), **Meal** (`look` → `walk` → `eat` → `sit`), **Hunt/Pounce** (`look` → `stalk` → `jump`/`play` → `sit`), **Cozy Lounge** (`stretch` → `lay`), **Roam**, and **Zoomies**.
+  - Added browser awareness: brisk page scrolling triggers a curious `look`, user idle time (`25s+`) lets the cat settle cozily (`lay`/`sleep`), and feeding/petting update `fullness`, `energy`, and `playfulness`.
+
 ## [0.2.45] - 2026-12-03
 ### Changed
 - `assets/sprites/white/` (`eat`, `sit`, `look`, `paw`, `yawn`, `blink`, `lay`): Replaced the remaining 7 interpolated animations with true 12-keyframe `24fps` PNG animations sliced from ChatGPT sprite sheets. All **16 / 16 White Kitty animations** (192 `128×128` RGBA PNGs) are now true 12-keyframe `24fps` sheets.
