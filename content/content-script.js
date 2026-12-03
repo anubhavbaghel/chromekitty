@@ -73,7 +73,8 @@
             { name: 'loaf', isAvailable: isWhiteSpritesReady },
             { name: 'drink', isAvailable: isWhiteSpritesReady },
             { name: 'startle', isAvailable: isWhiteSpritesReady },
-            { name: 'headtilt', isAvailable: isWhiteSpritesReady }
+            { name: 'headtilt', isAvailable: isWhiteSpritesReady },
+            { name: 'headtilt_left', isAvailable: isWhiteSpritesReady }
           ]
         })
       : null;

@@ -278,6 +278,15 @@
       loop: false,
       priority: ANIMATION_PRIORITY.AMBIENT,
       onComplete: null
+    },
+    headtilt_left: {
+      name: 'headtilt_left',
+      frames: buildFrameList('headtilt_left', 16, 'headtilt_left', 'svg'),
+      frameCount: 16,
+      fps: 10,
+      loop: false,
+      priority: ANIMATION_PRIORITY.AMBIENT,
+      onComplete: null
     }
   };
 
@@ -319,7 +328,8 @@
     lay_to_sit: { frameCount: 12, fps: 18 },
     welcome: { frameCount: 12, fps: 12 },
     notice: { frameCount: 4, fps: 8 },
-    headtilt: { frameCount: 16, fps: 10 }
+    headtilt: { frameCount: 16, fps: 10 },
+    headtilt_left: { frameCount: 16, fps: 10 }
   };
 
   function getAnimation(name, character = 'orange') {
