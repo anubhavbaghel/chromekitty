@@ -204,7 +204,11 @@
             behaviorScheduler.updateEnergy(behaviorScheduler.energy + 35);
           }
         }
-        animationController.playAutonomous(msg.animation);
+        if (msg.animation === 'eat' || msg.animation === 'drink') {
+          void animationController.chaseToBowl(msg.animation);
+        } else {
+          animationController.playAutonomous(msg.animation);
+        }
       }
     });
   }

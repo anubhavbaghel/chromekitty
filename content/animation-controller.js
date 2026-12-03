@@ -467,7 +467,51 @@
       return played;
     }
 
-    async chaseToX(targetX, onCaught) {
+    async spawnBowl(action) {
+      if (!this.renderer || typeof this.renderer.spawnBowl !== 'function') {
+        return null;
+      }
+      const pos = this.renderer.getPosition();
+      const floorY = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : pos.y;
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      const dist = 120 + Math.random() * 120;
+      const targetCenterX = pos.x + 60 + dir * dist;
+      const centerX = this.renderer.spawnBowl(targetCenterX, floorY, action);
+      return centerX;
+    }
+
+    async chaseToBowl(action) {
+      if (!this.running || this.interacting || !this.usingSprites || !this.spriteRenderer || !this.renderer) {
+        return false;
+      }
+
+      const centerX = await this.spawnBowl(action);
+      if (centerX === null) {
+        return false;
+      }
+
+      const lookPlayed = await this.playAutonomous('look');
+      if (!lookPlayed) {
+        return false;
+      }
+
+      this.chaseToX(centerX, () => {
+        if (typeof this.renderer.hideBowl === 'function') {
+          this.renderer.hideBowl();
+        }
+        this.playAutonomous(action, {
+          onComplete: () => {
+            if (this.running && !this.interacting) {
+              void this.playAutonomous('groom');
+            }
+          }
+        });
+      }, { animName: 'walk' });
+
+      return true;
+    }
+
+    async chaseToX(targetX, onCaught, options = {}) {
       if (!this.running || this.interacting || !this.usingSprites || !this.spriteRenderer || !this.renderer) {
         return false;
       }
@@ -489,7 +533,7 @@
         this.renderer.showBubble('!', 900);
       }
 
-      const played = await this.spriteRenderer.play('run', { loop: true, force: true });
+      const played = await this.spriteRenderer.play(options.animName || 'run', { loop: true, force: true });
       if (!played || !this.isChasing) {
         this.isChasing = false;
         return false;

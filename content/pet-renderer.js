@@ -5,6 +5,9 @@
   const PET_SIZE = 120;
   const DEFAULT_MARGIN = 20;
   const FLOOR_MARGIN = 6;
+  const BOWL_WIDTH = 40;
+  const BOWL_HEIGHT = 24;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const SCOPED_CSS = `
     :host {
@@ -171,6 +174,21 @@
       }
     }
 
+    /* Thought / mood bubble + on-page bowl */
+    .kitty-bowl {
+      position: absolute;
+      width: 40px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .kitty-bowl .kitty-bowl-svg {
+      display: block;
+      width: 40px;
+      height: 24px;
+    }
+
     .kitty-bubble {
       position: absolute;
       left: 50%;
@@ -213,6 +231,8 @@
       this.shadow = null;
       this.wrapper = null;
       this.spriteImg = null;
+      this.bowl = null;
+      this.bowlFood = null;
       this.bubble = null;
       this.bubbleTimeoutId = null;
       this.position = null;
@@ -258,7 +278,10 @@
       this.wrapper.appendChild(this.spriteImg);
       this.wrapper.appendChild(svg);
 
+      this.bowl = this.createBowl();
+
       this.shadow.appendChild(style);
+      this.shadow.appendChild(this.bowl);
       this.shadow.appendChild(this.wrapper);
 
       document.documentElement.appendChild(this.host);
@@ -276,7 +299,72 @@
       this.shadow = null;
       this.wrapper = null;
       this.spriteImg = null;
+      this.bowl = null;
+      this.bowlFood = null;
       this.bubble = null;
+    }
+
+    createBowl() {
+      const bowlEl = document.createElement('div');
+      bowlEl.className = 'kitty-bowl';
+      bowlEl.style.display = 'none';
+
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('class', 'kitty-bowl-svg');
+      svg.setAttribute('viewBox', '0 0 40 24');
+      svg.setAttribute('width', BOWL_WIDTH);
+      svg.setAttribute('height', BOWL_HEIGHT);
+      svg.setAttribute('aria-hidden', 'true');
+
+      const saucer = document.createElementNS(SVG_NS, 'ellipse');
+      saucer.setAttribute('cx', '20');
+      saucer.setAttribute('cy', '21');
+      saucer.setAttribute('rx', '17');
+      saucer.setAttribute('ry', '6');
+      saucer.setAttribute('fill', '#F59645');
+
+      const interior = document.createElementNS(SVG_NS, 'ellipse');
+      interior.setAttribute('cx', '20');
+      interior.setAttribute('cy', '18');
+      interior.setAttribute('rx', '12');
+      interior.setAttribute('ry', '4');
+      interior.setAttribute('fill', '#FFF5E4');
+
+      const food = document.createElementNS(SVG_NS, 'ellipse');
+      food.setAttribute('cx', '20');
+      food.setAttribute('cy', '17');
+      food.setAttribute('rx', '8');
+      food.setAttribute('ry', '3');
+      food.setAttribute('fill', '#F7C948');
+
+      svg.appendChild(saucer);
+      svg.appendChild(interior);
+      svg.appendChild(food);
+      this.bowlFood = food;
+      bowlEl.appendChild(svg);
+      return bowlEl;
+    }
+
+    spawnBowl(centerX, floorY, action) {
+      if (!this.bowl) {
+        return null;
+      }
+      const margin = 24;
+      const maxX = Math.max(margin, window.innerWidth - PET_SIZE - margin);
+      const x = Math.min(Math.max(margin, centerX), maxX);
+      this.bowl.style.display = 'block';
+      this.bowl.style.left = `${Math.round(x - BOWL_WIDTH / 2)}px`;
+      this.bowl.style.top = `${Math.round(floorY + PET_SIZE - BOWL_HEIGHT)}px`;
+      if (this.bowlFood) {
+        this.bowlFood.setAttribute('fill', action === 'drink' ? '#FFFFFF' : '#F7C948');
+      }
+      return x;
+    }
+
+    hideBowl() {
+      if (this.bowl) {
+        this.bowl.style.display = 'none';
+      }
     }
 
     showBubble(symbol, durationMs = 1300) {

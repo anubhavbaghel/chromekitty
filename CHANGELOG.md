@@ -2,6 +2,12 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.54] - 2026-12-03
+### Added
+- **M2.2 On-Page Bowl & Treat Drop** (`content/pet-renderer.js`, `content/animation-controller.js`, `content/content-script.js`):
+  - Triggering **Feed** or **Milk** now spawns a small pixel bowl/saucer on the floor ~120–240px away from the cat.
+  - The cat plays `look` → walks (`walk`) toward the bowl, then `eat`/`drink`, and chains into `groom` after the meal.
+
 ## [0.2.53] - 2026-12-03
 ### Added
 - **M2.1 Mood & Thought Bubbles** (`content/pet-renderer.js`, `content/behavior-scheduler.js`, `content/animation-controller.js`):
