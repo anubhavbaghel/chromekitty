@@ -2,6 +2,13 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.24] - 2026-12-03
+### Added
+- `assets/sprites/yawn/yawn_01.svg` through `yawn_06.svg`: 6-frame `96×96` real-cartoon yawn animation, registered in `content/animation-registry.js`, `content/content-script.js`, and `popup/popup.html`.
+
+### Changed
+- Realcartoonified sitting/action `96×96` sprites with sloped feline neck/shoulders, tapered muzzle, and separated body parts.
+
 ## [0.2.23] - 2026-12-03
 ### Fixed
 - `assets/sprites/walk/*.svg` & `assets/sprites/run/*.svg`: Removed the extra sideways second eye on the side-profile head.

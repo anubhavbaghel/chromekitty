@@ -125,6 +125,15 @@
       loop: false,
       priority: ANIMATION_PRIORITY.AMBIENT,
       onComplete: null
+    },
+    yawn: {
+      name: 'yawn',
+      frames: buildFrameList('yawn', 6, 'yawn', 'svg'),
+      frameCount: 6,
+      fps: 5,
+      loop: false,
+      priority: ANIMATION_PRIORITY.AMBIENT,
+      onComplete: null
     }
   };
 
