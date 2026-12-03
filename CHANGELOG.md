@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.41] - 2026-12-03
+### Changed
+- `assets/sprites/white/walk/walk_01.png` through `walk_12.png`: Re-sliced from the updated 12-frame walk sprite sheet to fix the stride glitch.
+
 ## [0.2.40] - 2026-12-03
 ### Changed
 - `assets/sprites/white/` (`walk`, `run`, `sleep`): Upgraded to 12-frame `24fps` keyframed PNG animations sliced from ChatGPT sprite sheets.
