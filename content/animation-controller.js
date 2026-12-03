@@ -55,8 +55,10 @@
         if (globalThis.ChromeKittyAnimationRegistry) {
           const walkDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('walk');
           const runDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('run');
+          const stalkDef = globalThis.ChromeKittyAnimationRegistry.getAnimation('stalk');
           if (walkDef) this.spriteRenderer.preloadAnimation(walkDef);
           if (runDef) this.spriteRenderer.preloadAnimation(runDef);
+          if (stalkDef) this.spriteRenderer.preloadAnimation(stalkDef);
         }
       }
       this.scheduleNextBlink();
@@ -191,8 +193,14 @@
         clearTimeout(this.autonomousTimerId);
         this.autonomousTimerId = null;
       }
-      if (wasMoving && this.onPositionSync && this.renderer) {
-        this.onPositionSync(this.renderer.getPosition(), savedFacing);
+      if (wasMoving && this.renderer) {
+        const curPos = this.renderer.getPosition();
+        const floorY = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : curPos.y;
+        const grounded = { x: curPos.x, y: floorY };
+        this.renderer.setPosition(grounded);
+        if (this.onPositionSync) {
+          this.onPositionSync(grounded, savedFacing);
+        }
       }
       this.currentFacing = 'right';
       if (this.renderer && typeof this.renderer.setFacing === 'function') {
@@ -237,25 +245,27 @@
         }
       };
 
-      if ((name === 'walk' || name === 'run') && this.renderer) {
+      if ((name === 'walk' || name === 'run' || name === 'stalk' || name === 'hop') && this.renderer) {
         const walkVariations = ['stroll', 'prance', 'prowl', 'patrol'];
         const variation = name === 'walk'
           ? walkVariations[Math.floor(Math.random() * walkVariations.length)]
-          : 'run';
+          : name;
 
         const varConfig = {
-          stroll: { fps: 10, speed: 54, bubble: null },
-          prance: { fps: 14, speed: 82, bubble: '♪' },
-          prowl: { fps: 8, speed: 36, bubble: '?' },
-          patrol: { fps: 12, speed: 68, bubble: null },
-          run: { fps: 12, speed: 145, bubble: null }
+          stroll: { fps: 10, speed: 54, bubble: null, anim: 'walk' },
+          prance: { fps: 14, speed: 82, bubble: '♪', anim: 'walk' },
+          prowl: { fps: 8, speed: 36, bubble: '?', anim: 'walk' },
+          patrol: { fps: 12, speed: 68, bubble: null, anim: 'walk' },
+          run: { fps: 12, speed: 145, bubble: null, anim: 'run' },
+          stalk: { fps: 8, speed: 34, bubble: '?', anim: 'stalk' },
+          hop: { fps: 10, speed: 115, bubble: '♪', anim: 'jump' }
         }[variation];
 
         if (!options.isResume && varConfig.bubble && typeof this.renderer.showBubble === 'function') {
           this.renderer.showBubble(varConfig.bubble, 1100);
         }
 
-        const played = await this.spriteRenderer.play(name, { loop: true, force: true, fps: varConfig.fps });
+        const played = await this.spriteRenderer.play(varConfig.anim, { loop: true, force: true, fps: varConfig.fps });
         if (!played) {
           finish();
           return false;
@@ -275,16 +285,20 @@
         let speedPxPerSec = varConfig.speed;
         const durationMs = typeof options.durationMs === 'number'
           ? options.durationMs
-          : (name === 'run'
-            ? 2500 + Math.floor(Math.random() * 1500)
-            : 5200 + Math.floor(Math.random() * 3800));
+          : (name === 'hop'
+            ? 1800 + Math.floor(Math.random() * 900)
+            : (name === 'stalk'
+              ? 3600 + Math.floor(Math.random() * 1200)
+              : (name === 'run'
+                ? 2500 + Math.floor(Math.random() * 1500)
+                : 5200 + Math.floor(Math.random() * 3800))));
 
         if (!options.isResume && this.onActivityChange) {
           this.onActivityChange({ name, startedAt: Date.now(), durationMs, dir });
         }
 
         let x = startPos.x;
-        const y = typeof this.renderer.getFloorY === 'function'
+        const floorY = typeof this.renderer.getFloorY === 'function'
           ? this.renderer.getFloorY()
           : startPos.y;
         const startTs = performance.now();
@@ -302,8 +316,8 @@
           const dt = Math.min(now - lastTs, 100) / 1000;
           lastTs = now;
 
-          // Mid-walk variation beat (~45% through)
-          if (!midBeatDone && !options.isResume && elapsed >= durationMs * 0.45) {
+          // Mid-walk/stalk variation beat
+          if (!midBeatDone && !options.isResume && elapsed >= durationMs * 0.48) {
             midBeatDone = true;
             if (variation === 'stroll') {
               isPausedForSniff = true;
@@ -327,8 +341,11 @@
                   }
                 }
               });
-            } else if (variation === 'prowl') {
-              speedPxPerSec = 145;
+            } else if (variation === 'prowl' || variation === 'stalk') {
+              speedPxPerSec = 155;
+              if (typeof this.renderer.showBubble === 'function') {
+                this.renderer.showBubble('!', 900);
+              }
               this.spriteRenderer.play('run', { loop: true, force: true });
             }
           }
@@ -348,15 +365,26 @@
               this.currentFacing = 'left';
               this.renderer.setFacing('left');
             }
+
+            // Parabolic hop arc when hopping from one place to another
+            let y = floorY;
+            if (name === 'hop') {
+              const hopPeriod = 600;
+              const hopPhase = (elapsed % hopPeriod) / hopPeriod;
+              const arc = Math.sin(hopPhase * Math.PI);
+              y = floorY - Math.round(arc * 34);
+            }
+
             this.renderer.setPosition({ x, y });
 
             if (now - lastSyncTs >= 200 && this.onPositionSync) {
               lastSyncTs = now;
-              this.onPositionSync({ x, y }, this.currentFacing);
+              this.onPositionSync({ x, y: floorY }, this.currentFacing);
             }
           }
 
           if (elapsed >= durationMs) {
+            this.renderer.setPosition({ x, y: floorY });
             finish();
             return;
           }

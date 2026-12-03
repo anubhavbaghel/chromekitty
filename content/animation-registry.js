@@ -134,6 +134,15 @@
       loop: false,
       priority: ANIMATION_PRIORITY.AMBIENT,
       onComplete: null
+    },
+    stalk: {
+      name: 'stalk',
+      frames: buildFrameList('stalk', 6, 'stalk', 'svg'),
+      frameCount: 6,
+      fps: 8,
+      loop: true,
+      priority: ANIMATION_PRIORITY.LOCOMOTION,
+      onComplete: null
     }
   };
 

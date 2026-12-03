@@ -2,6 +2,14 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.27] - 2026-12-03
+### Added
+- `assets/sprites/stalk/stalk_01.svg` through `stalk_06.svg`: 6-frame `96×96` low-crouch predator walk sprites.
+- `hop` locomotion (parabolic hopping arcs across the floor) and `stalk` predator creep → pounce burst in `content/animation-controller.js`, registered in `content/animation-registry.js`, `content/content-script.js`, and `popup/popup.html`.
+
+### Fixed
+- `content/animation-controller.js`: `clearAutonomousHandles()` now snaps `y` back to `getFloorY()` if a hop is interrupted, ensuring the cat never gets stuck mid-air.
+
 ## [0.2.26] - 2026-12-03
 ### Changed
 - `assets/sprites/walk/*.svg`: Rebuilt with a fluid 4-beat feline gait (out-of-phase shoulder/hip spine wave, wider ±10px stride reach, 7.5px curled paw lift, subtle head nod, swinging bell, and flowing S-tail).

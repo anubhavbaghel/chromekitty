@@ -51,6 +51,8 @@
             { name: 'sit', isAvailable: isSpritesReady },
             { name: 'walk', isAvailable: isSpritesReady },
             { name: 'run', isAvailable: isSpritesReady },
+            { name: 'stalk', isAvailable: isSpritesReady },
+            { name: 'hop', isAvailable: isSpritesReady },
             { name: 'sleep', isAvailable: isSpritesReady },
             { name: 'jump', isAvailable: isSpritesReady },
             { name: 'play', isAvailable: isSpritesReady },
