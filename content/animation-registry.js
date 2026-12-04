@@ -323,8 +323,7 @@
     sit_to_stand: { frameCount: 12, fps: 18 },
     stand_to_sit: { frameCount: 12, fps: 18 },
     sit_to_loaf: { frameCount: 12, fps: 18 },
-    lay_to_sit: { frameCount: 12, fps: 18 },
-    notice: { frameCount: 4, fps: 8 }
+    lay_to_sit: { frameCount: 12, fps: 18 }
   };
 
   function getAnimation(name, character = 'orange') {

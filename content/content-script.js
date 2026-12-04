@@ -63,8 +63,7 @@
             { name: 'eat', isAvailable: isSpritesReady },
             { name: 'lay', isAvailable: isSpritesReady },
             { name: 'loaf', isAvailable: isWhiteSpritesReady },
-            { name: 'drink', isAvailable: isWhiteSpritesReady },
-            { name: 'notice', isAvailable: isWhiteSpritesReady }
+            { name: 'drink', isAvailable: isWhiteSpritesReady }
           ]
         })
       : null;

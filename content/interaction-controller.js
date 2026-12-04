@@ -322,9 +322,7 @@
         });
       } else if (dist <= 95 && dist >= 30 && (!this.behaviorScheduler || this.behaviorScheduler.state !== 'active')) {
         this.lastCuriosityTrigger = now;
-        const reaction = Math.random() < 0.65
-          ? (this.animationController.character === 'white' ? 'notice' : 'look')
-          : 'paw';
+        const reaction = Math.random() < 0.65 ? 'look' : 'paw';
         if (typeof this.animationController.playAutonomous === 'function') {
           this.animationController.playAutonomous(reaction);
         }
