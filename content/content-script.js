@@ -54,28 +54,17 @@
           initialBondXp: settings.bondXp,
           onStatsChange: (stats) => Storage.saveSettings(stats),
           activities: [
-            { name: 'look', isAvailable: isSpritesReady },
-            { name: 'sit', isAvailable: isSpritesReady },
-            { name: 'walk', isAvailable: isSpritesReady },
             { name: 'run', isAvailable: isSpritesReady },
             { name: 'stalk', isAvailable: isSpritesReady },
             { name: 'hop', isAvailable: isSpritesReady },
             { name: 'sleep', isAvailable: isSpritesReady },
             { name: 'jump', isAvailable: isSpritesReady },
-            { name: 'play', isAvailable: isSpritesReady },
             { name: 'scratch', isAvailable: isSpritesReady },
-            { name: 'stretch', isAvailable: isSpritesReady },
-            { name: 'yawn', isAvailable: isSpritesReady },
             { name: 'eat', isAvailable: isSpritesReady },
             { name: 'lay', isAvailable: isSpritesReady },
-            { name: 'groom', isAvailable: isWhiteSpritesReady },
-            { name: 'knead', isAvailable: isWhiteSpritesReady },
             { name: 'loaf', isAvailable: isWhiteSpritesReady },
             { name: 'drink', isAvailable: isWhiteSpritesReady },
-            { name: 'startle', isAvailable: isWhiteSpritesReady },
-            { name: 'headtilt', isAvailable: isWhiteSpritesReady },
-            { name: 'headtilt_left', isAvailable: isWhiteSpritesReady },
-            { name: 'headtilt_right', isAvailable: isWhiteSpritesReady }
+            { name: 'notice', isAvailable: isWhiteSpritesReady }
           ]
         })
       : null;
@@ -96,13 +85,6 @@
       animationController.start();
       if (behaviorScheduler) {
         behaviorScheduler.start();
-      }
-      if (settings.character === 'white' && !settings.activity) {
-        setTimeout(() => {
-          if (isMounted && animationController && animationController.character === 'white') {
-            animationController.playAutonomous('welcome');
-          }
-        }, 350);
       }
     }
     isMounted = true;

@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.77] - 2026-12-04
+### Removed
+- Removed 15 White Kitty animations (`blink`, `headtilt_left`, `headtilt_right`, `headtilt`, `welcome`, `startle`, `knead`, `groom`, `yawn`, `stretch`, `play`, `walk`, `paw`, `sit`, `look`) from `assets/sprites/white/`, `WHITE_OVERRIDES` in `content/animation-registry.js`, `content/content-script.js`, and `popup/popup.html`.
+
 ## [0.2.76] - 2026-12-04
 ### Changed
 - `assets/sprites/white/idle/` & `content/animation-registry.js`: Restored `idle` to the 16-frame breathing + blink sequence (`16` frames @ `8` fps), removing the `headtilt_left` and `headtilt_right` frames from `idle`.
