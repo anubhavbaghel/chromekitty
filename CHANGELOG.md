@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.80] - 2026-12-05
+### Changed
+- `assets/sprites/white/groom/groom_01.png` through `groom_40.png` & `content/animation-registry.js`: Updated `groom` to the 40-frame (`10×4`) transparent PNG sequence (`40` frames @ `12` fps).
+
 ## [0.2.79] - 2026-12-05
 ### Added
 - `assets/sprites/white/groom/groom_01.png` through `groom_35.png`: 35-frame `128×128` RGBA PNG **groom** sequence (5+6+6+6+6+6 grid, checkerboard background keyed to transparent).
