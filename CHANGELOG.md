@@ -2,6 +2,11 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.79] - 2026-12-05
+### Added
+- `assets/sprites/white/groom/groom_01.png` through `groom_35.png`: 35-frame `128×128` RGBA PNG **groom** sequence (5+6+6+6+6+6 grid, checkerboard background keyed to transparent).
+- Wired `groom` (`35` frames @ `12` fps) in `content/animation-registry.js`, `content/content-script.js`, and `popup/popup.html`.
+
 ## [0.2.78] - 2026-12-04
 ### Removed
 - Removed `notice` from `assets/sprites/white/`, `WHITE_OVERRIDES` in `content/animation-registry.js`, `content/content-script.js`, `content/interaction-controller.js`, and `popup/popup.html`.
