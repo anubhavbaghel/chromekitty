@@ -296,6 +296,24 @@
       loop: false,
       priority: ANIMATION_PRIORITY.AMBIENT,
       onComplete: null
+    },
+    slow_blink: {
+      name: 'slow_blink',
+      frames: buildFrameList('slow_blink', 12, 'slow_blink', 'svg'),
+      frameCount: 12,
+      fps: 10,
+      loop: false,
+      priority: ANIMATION_PRIORITY.AMBIENT,
+      onComplete: null
+    },
+    double_blink: {
+      name: 'double_blink',
+      frames: buildFrameList('double_blink', 14, 'double_blink', 'svg'),
+      frameCount: 14,
+      fps: 12,
+      loop: false,
+      priority: ANIMATION_PRIORITY.AMBIENT,
+      onComplete: null
     }
   };
 
@@ -324,7 +342,9 @@
     stand_to_sit: { frameCount: 12, fps: 18 },
     sit_to_loaf: { frameCount: 12, fps: 18 },
     lay_to_sit: { frameCount: 12, fps: 18 },
-    groom: { frameCount: 40, fps: 12 }
+    groom: { frameCount: 40, fps: 12 },
+    slow_blink: { frameCount: 12, fps: 10 },
+    double_blink: { frameCount: 14, fps: 12 }
   };
 
   function getAnimation(name, character = 'orange') {

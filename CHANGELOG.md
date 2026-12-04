@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.81] - 2026-12-05
+### Added
+- `assets/sprites/white/slow_blink/` (`sheet.png` + `slow_blink_01.png`–`12.png`) & `assets/sprites/white/double_blink/` (`sheet.png` + `double_blink_01.png`–`14.png`): Integrated Slow Blink (`12` frames @ `10` fps) and Double Blink (`14` frames @ `12` fps) in `content/animation-registry.js` and `popup/popup.html` for visual testing.
+
 ## [0.2.80] - 2026-12-05
 ### Changed
 - `assets/sprites/white/groom/groom_01.png` through `groom_40.png` & `content/animation-registry.js`: Updated `groom` to the 40-frame (`10×4`) transparent PNG sequence (`40` frames @ `12` fps).
