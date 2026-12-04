@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.76] - 2026-12-04
+### Changed
+- `assets/sprites/white/idle/` & `content/animation-registry.js`: Restored `idle` to the 16-frame breathing + blink sequence (`16` frames @ `8` fps), removing the `headtilt_left` and `headtilt_right` frames from `idle`.
+
 ## [0.2.75] - 2026-12-04
 ### Changed
 - `assets/sprites/white/groom/groom_01.png` through `groom_40.png` & `content/animation-registry.js`: Upgraded White Kitty `groom` to the 40-frame (`5×8`) front-facing hand-grooming sequence (`40` frames @ `12` fps).
