@@ -333,110 +333,64 @@
     pickRoutine(has) {
       const rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
-      // 1. Tired: yawn, loaf, then take a long cozy nap
+      // Release build: static cozy White Kitty routines only
       if (this.energy <= 35 && has('sleep')) {
         this.lastRoutineType = 'nap';
         const steps = [];
-        if (has('yawn')) steps.push({ name: 'yawn' });
+        if (has('slow_blink')) steps.push({ name: 'slow_blink' });
         if (has('loaf')) steps.push({ name: 'loaf', durationMs: 4200 });
         steps.push({ name: 'sleep', durationMs: rand(12000, 18000) });
-        if (has('yawn')) steps.push({ name: 'yawn' });
-        if (has('stretch')) steps.push({ name: 'stretch' });
+        if (has('double_blink')) steps.push({ name: 'double_blink' });
         return steps;
       }
 
-      // 2. Hungry / Thirsty: walk over, eat or drink, then groom & sit
-      if (this.fullness <= 30 && (has('eat') || has('drink'))) {
-        this.lastRoutineType = 'meal';
-        if (this.animationController && this.animationController.renderer && typeof this.animationController.renderer.showBubble === 'function') {
-          this.animationController.renderer.showBubble('🐟', 1400);
-        }
-        const steps = [];
-        if (has('notice')) steps.push({ name: 'notice' });
-        if (has('walk')) steps.push({ name: 'walk', durationMs: rand(2200, 3200) });
-        if (has('drink') && Math.random() < 0.4) {
-          steps.push({ name: 'drink', durationMs: rand(3800, 4800) });
-        } else if (has('eat')) {
-          steps.push({ name: 'eat', durationMs: rand(4000, 5000) });
-        }
-        if (has('groom')) steps.push({ name: 'groom', durationMs: 4000 });
-        return steps;
-      }
-
-      // 3. User is idle / reading: curl up for a long cozy rest
       if (this.isUserIdle() && this.lastRoutineType !== 'cozy' && (has('loaf') || has('lay') || has('sleep'))) {
         this.lastRoutineType = 'cozy';
-        const steps = [];
-        if (has('knead') && Math.random() < 0.4) steps.push({ name: 'knead', durationMs: 4000 });
         if (has('loaf') && Math.random() < 0.45) {
-          steps.push({ name: 'loaf', durationMs: rand(9000, 14000) });
-        } else if (has('lay') && Math.random() < 0.55) {
-          steps.push({ name: 'lay', durationMs: rand(8000, 13000) });
-        } else if (has('sleep')) {
-          steps.push({ name: 'sleep', durationMs: rand(11000, 16000) });
+          return [{ name: 'loaf', durationMs: rand(9000, 14000) }];
         }
-        return steps;
+        if (has('lay') && Math.random() < 0.55) {
+          return [{ name: 'lay', durationMs: rand(8000, 13000) }];
+        }
+        if (has('sleep')) {
+          return [{ name: 'sleep', durationMs: rand(11000, 16000) }];
+        }
       }
 
-      // 4. Only playful right after user interaction (petting/playing)
-      if (this.playfulness >= 80 && this.energy >= 45 && (has('play') || has('stalk'))) {
-        this.lastRoutineType = 'hunt';
-        const steps = [];
-        if (has('play')) steps.push({ name: 'play', durationMs: rand(2600, 3400) });
-        else if (has('stalk')) steps.push({ name: 'stalk', durationMs: 2200 });
-        if (has('sit')) steps.push({ name: 'sit', durationMs: 3000 });
-        return steps;
+      if (this.hygiene <= 45 && has('groom')) {
+        this.lastRoutineType = 'groom';
+        return [{ name: 'groom', durationMs: rand(3500, 5000) }];
       }
 
-      // 5. Lazy everyday cat routines: mostly loafing, splooting, sleeping, grooming, and calm sitting
       const roll = Math.random();
       if (roll < 0.35 && (has('loaf') || has('lay'))) {
         this.lastRoutineType = 'lounge';
-        const steps = [];
-        if (has('knead') && Math.random() < 0.3) steps.push({ name: 'knead', durationMs: 3800 });
         if (has('loaf') && Math.random() < 0.55) {
-          steps.push({ name: 'loaf', durationMs: rand(9000, 14000) });
-        } else if (has('lay')) {
-          steps.push({ name: 'lay', durationMs: rand(8000, 13000) });
+          return [{ name: 'loaf', durationMs: rand(9000, 14000) }];
         }
-        return steps;
+        if (has('lay')) {
+          return [{ name: 'lay', durationMs: rand(8000, 13000) }];
+        }
       }
-      if (roll < 0.55 && has('sleep')) {
+      if (roll < 0.58 && has('sleep')) {
         this.lastRoutineType = 'nap';
         return [{ name: 'sleep', durationMs: rand(10000, 15000) }];
       }
-      if (this.hygiene <= 45 && has('groom')) {
+      if (roll < 0.78 && has('groom')) {
         this.lastRoutineType = 'groom';
-        return [
-          { name: 'groom', durationMs: rand(4200, 5600) },
-          ...(has('sit') ? [{ name: 'sit', durationMs: rand(3500, 5500) }] : [])
-        ];
+        return [{ name: 'groom', durationMs: rand(3500, 5000) }];
+      }
+      if (roll < 0.90 && has('slow_blink')) {
+        this.lastRoutineType = 'blink';
+        return [{ name: 'slow_blink' }];
+      }
+      if (has('double_blink')) {
+        this.lastRoutineType = 'blink';
+        return [{ name: 'double_blink' }];
       }
 
-      if (roll < 0.72 && has('groom')) {
-        this.lastRoutineType = 'groom';
-        return [
-          { name: 'groom', durationMs: rand(4200, 5600) },
-          ...(has('sit') ? [{ name: 'sit', durationMs: rand(4000, 6500) }] : [])
-        ];
-      }
-      if (roll < 0.86 && has('sit')) {
-        this.lastRoutineType = 'sit';
-        const steps = [{ name: 'sit', durationMs: rand(5500, 8500) }];
-        if (has('notice') && Math.random() < 0.35) steps.push({ name: 'notice' });
-        else if (has('yawn') && Math.random() < 0.4) steps.push({ name: 'yawn' });
-        return steps;
-      }
-      if (has('walk')) {
-        this.lastRoutineType = 'roam';
-        return [
-          { name: 'walk', durationMs: rand(3500, 5800) },
-          ...(has('sit') ? [{ name: 'sit', durationMs: rand(4000, 6000) }] : [])
-        ];
-      }
-
-      this.lastRoutineType = 'sit';
-      return has('sit') ? [{ name: 'sit', durationMs: rand(5000, 8000) }] : [];
+      this.lastRoutineType = 'idle';
+      return has('idle') ? [{ name: 'idle', durationMs: rand(5000, 8000) }] : [];
     }
 
     getPostureForActivity(name) {

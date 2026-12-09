@@ -6,6 +6,12 @@ All notable changes to Chrome Kitty will be documented in this file.
 ### Fixed
 - White Kitty `slow_blink` & `double_blink` frame cutouts re-aligned (ink bbox `minX`/`minY` normalized to frame 1) to stop the cat drifting on the x-axis during blink animations.
 
+## [1.0.0] - 2026-12-09
+### Release (`release` branch)
+- **White Kitty Only**: Locked `character` to `'white'` and removed the Kitty Coat selector from `popup/popup.html`.
+- **Static Animations Only**: Restricted autonomous & interactive animations to static White Kitty poses (`idle`, `sleep`, `lay`, `loaf`, `groom`, `slow_blink`, `double_blink`, plus `sit_to_loaf` and `lay_to_sit` transitions); disabled cursor chasing and motion animations.
+- **Streamlined Release Popup**: Removed the manual Test animation selector, Laser Toy toggle, Care buttons (`Feed`, `Milk`, `Brush`, `Play`), and Needs/Bond bars (kept in `beta`).
+
 ## [0.2.81] - 2026-12-05
 ### Added
 - `assets/sprites/white/slow_blink/` (`sheet.png` + `slow_blink_01.png`–`12.png`) & `assets/sprites/white/double_blink/` (`sheet.png` + `double_blink_01.png`–`14.png`): Integrated Slow Blink (`12` frames @ `10` fps) and Double Blink (`14` frames @ `12` fps) in `content/animation-registry.js` and `popup/popup.html` for visual testing.

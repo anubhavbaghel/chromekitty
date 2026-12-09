@@ -163,9 +163,11 @@
       }
     });
 
-    testBtn.addEventListener('click', () => {
-      sendAnimationToActiveTab(testSelect.value, { loop: true });
-    });
+    if (testBtn && testSelect) {
+      testBtn.addEventListener('click', () => {
+        sendAnimationToActiveTab(testSelect.value, { loop: true });
+      });
+    }
 
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
       chrome.storage.onChanged.addListener(async (_changes, areaName) => {

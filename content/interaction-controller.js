@@ -309,22 +309,11 @@
       const dx = Math.abs(e.clientX - cx);
       const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
 
-      if (e.clientY >= window.innerHeight - 280 && dx >= 70 && dx <= 450 && typeof this.animationController.chaseToX === 'function') {
+      // Release build: static cozy pet (no cursor chasing)
+      if (dist <= 95 && dist >= 30 && (!this.behaviorScheduler || this.behaviorScheduler.state !== 'active')) {
         this.lastCuriosityTrigger = now;
-        if (this.behaviorScheduler) {
-          this.behaviorScheduler.interrupt(true);
-        }
-        this.animationController.chaseToX(e.clientX - 60, () => {
-          this.lastCuriosityTrigger = performance.now();
-          if (this.behaviorScheduler) {
-            this.behaviorScheduler.scheduleNext();
-          }
-        });
-      } else if (dist <= 95 && dist >= 30 && (!this.behaviorScheduler || this.behaviorScheduler.state !== 'active')) {
-        this.lastCuriosityTrigger = now;
-        const reaction = Math.random() < 0.65 ? 'look' : 'paw';
         if (typeof this.animationController.playAutonomous === 'function') {
-          this.animationController.playAutonomous(reaction);
+          this.animationController.playAutonomous(Math.random() < 0.5 ? 'slow_blink' : 'double_blink');
         }
       }
     }
