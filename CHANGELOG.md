@@ -6,6 +6,10 @@ All notable changes to Chrome Kitty will be documented in this file.
 ### Fixed
 - White Kitty `slow_blink` & `double_blink` frame cutouts re-aligned (ink bbox `minX`/`minY` normalized to frame 1) to stop the cat drifting on the x-axis during blink animations.
 
+## [0.2.84] - 2026-12-11
+### Removed
+- Removed posture transition animations (`sit_to_stand`, `stand_to_sit`, `sit_to_loaf`, `lay_to_sit`) from `assets/sprites/white/`, `content/animation-registry.js`, `content/behavior-scheduler.js`, and `behaviours/`.
+
 ## [0.2.83] - 2026-12-11
 ### Fixed
 - `content/animation-controller.js`: Allowed `jump` to face both `left` and `right` (based on `options.dir`, laser chase direction, or screen position) instead of resetting to right.

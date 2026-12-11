@@ -216,42 +216,6 @@
       priority: ANIMATION_PRIORITY.LOCOMOTION,
       onComplete: null
     },
-    sit_to_stand: {
-      name: 'sit_to_stand',
-      frames: buildFrameList('sit_to_stand', 6, 'sit_to_stand', 'svg'),
-      frameCount: 6,
-      fps: 12,
-      loop: false,
-      priority: ANIMATION_PRIORITY.AMBIENT,
-      onComplete: null
-    },
-    stand_to_sit: {
-      name: 'stand_to_sit',
-      frames: buildFrameList('stand_to_sit', 6, 'stand_to_sit', 'svg'),
-      frameCount: 6,
-      fps: 12,
-      loop: false,
-      priority: ANIMATION_PRIORITY.AMBIENT,
-      onComplete: null
-    },
-    sit_to_loaf: {
-      name: 'sit_to_loaf',
-      frames: buildFrameList('sit_to_loaf', 6, 'sit_to_loaf', 'svg'),
-      frameCount: 6,
-      fps: 12,
-      loop: false,
-      priority: ANIMATION_PRIORITY.AMBIENT,
-      onComplete: null
-    },
-    lay_to_sit: {
-      name: 'lay_to_sit',
-      frames: buildFrameList('lay_to_sit', 6, 'lay_to_sit', 'svg'),
-      frameCount: 6,
-      fps: 12,
-      loop: false,
-      priority: ANIMATION_PRIORITY.AMBIENT,
-      onComplete: null
-    },
     welcome: {
       name: 'welcome',
       frames: buildFrameList('welcome', 6, 'welcome', 'svg'),
@@ -338,10 +302,6 @@
     loaf: { frameCount: 12, fps: 8 },
     drink: { frameCount: 12, fps: 10 },
     hop: { frameCount: 12, fps: 16 },
-    sit_to_stand: { frameCount: 12, fps: 18 },
-    stand_to_sit: { frameCount: 12, fps: 18 },
-    sit_to_loaf: { frameCount: 12, fps: 18 },
-    lay_to_sit: { frameCount: 12, fps: 18 },
     groom: { frameCount: 40, fps: 12 },
     slow_blink: { frameCount: 12, fps: 10 },
     double_blink: { frameCount: 14, fps: 12 }

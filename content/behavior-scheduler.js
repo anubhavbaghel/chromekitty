@@ -305,7 +305,7 @@
       // If we have queued steps from an active routine, execute the next step
       if (this.routineQueue.length > 0) {
         const nextStep = this.routineQueue.shift();
-        if (nextStep.isTransition || has(nextStep.name)) {
+        if (has(nextStep.name)) {
           this.runStep(nextStep, available);
           return;
         }
@@ -439,81 +439,11 @@
       return has('sit') ? [{ name: 'sit', durationMs: rand(5000, 8000) }] : [];
     }
 
-    getPostureForActivity(name) {
-      if (['walk', 'run', 'stalk', 'hop', 'jump', 'scratch', 'stretch', 'eat', 'drink'].includes(name)) {
-        return 'stand';
-      }
-      if (name === 'loaf' || name === 'knead') {
-        return 'loaf';
-      }
-      if (name === 'lay') {
-        return 'lay';
-      }
-      if (name === 'sleep') {
-        return 'sleep';
-      }
-      return 'sit';
-    }
-
-    getTransitionChain(fromPosture, toPosture) {
-      if (fromPosture === toPosture) {
-        return [];
-      }
-      if (fromPosture === 'sit' && toPosture === 'stand') {
-        return [{ name: 'sit_to_stand', isTransition: true, endPosture: 'stand' }];
-      }
-      if (fromPosture === 'stand' && toPosture === 'sit') {
-        return [{ name: 'stand_to_sit', isTransition: true, endPosture: 'sit' }];
-      }
-      if (fromPosture === 'sit' && (toPosture === 'loaf' || toPosture === 'sleep')) {
-        return [{ name: 'sit_to_loaf', isTransition: true, endPosture: 'loaf' }];
-      }
-      if (fromPosture === 'stand' && (toPosture === 'loaf' || toPosture === 'sleep')) {
-        return [
-          { name: 'stand_to_sit', isTransition: true, endPosture: 'sit' },
-          { name: 'sit_to_loaf', isTransition: true, endPosture: 'loaf' }
-        ];
-      }
-      if (fromPosture === 'lay' && toPosture === 'sit') {
-        return [{ name: 'lay_to_sit', isTransition: true, endPosture: 'sit' }];
-      }
-      if (fromPosture === 'lay' && toPosture === 'stand') {
-        return [
-          { name: 'lay_to_sit', isTransition: true, endPosture: 'sit' },
-          { name: 'sit_to_stand', isTransition: true, endPosture: 'stand' }
-        ];
-      }
-      if (fromPosture === 'lay' && (toPosture === 'loaf' || toPosture === 'sleep')) {
-        return [
-          { name: 'lay_to_sit', isTransition: true, endPosture: 'sit' },
-          { name: 'sit_to_loaf', isTransition: true, endPosture: 'loaf' }
-        ];
-      }
-      return [];
-    }
-
     async runStep(step, available) {
-      const targetPosture = step.endPosture || this.getPostureForActivity(step.name);
-      if (
-        !step.isTransition &&
-        this.animationController &&
-        this.animationController.character === 'white'
-      ) {
-        const bridges = this.getTransitionChain(this.currentPosture, targetPosture);
-        if (bridges.length > 0) {
-          this.routineQueue.unshift(step);
-          const firstBridge = bridges.shift();
-          for (let i = bridges.length - 1; i >= 0; i--) {
-            this.routineQueue.unshift(bridges[i]);
-          }
-          step = firstBridge;
-        }
-      }
-
       const name = step.name;
       // Update needs per activity
-      if (step.isTransition || name === 'sleep') {
-        // No extra drain during transitions; sleep restores on completion
+      if (name === 'sleep') {
+        // Sleep restores on completion
       } else if (name === 'lay' || name === 'sit' || name === 'loaf' || name === 'knead' || name === 'groom') {
         this.updateEnergy(this.energy + (name === 'lay' || name === 'loaf' ? 14 : 8));
         if (name === 'groom') {
@@ -572,11 +502,10 @@
               this.state = 'idle';
               if (this.routineQueue.length > 0 && this.canRun()) {
                 this.clearTimer();
-                const gapMs = step.isTransition ? 0 : ROUTINE_STEP_GAP_MS;
                 this.timerId = setTimeout(() => {
                   this.timerId = null;
                   this.tick();
-                }, gapMs);
+                }, ROUTINE_STEP_GAP_MS);
               } else {
                 this.scheduleNext();
               }
@@ -594,9 +523,6 @@
     interrupt(clearActivity = true) {
       this.clearTimer();
       this.routineQueue = [];
-      if (clearActivity) {
-        this.currentPosture = 'sit';
-      }
       if (this.state === 'active') {
         this.activeActivity = null;
         this.state = 'idle';

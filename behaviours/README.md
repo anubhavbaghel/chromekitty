@@ -14,7 +14,6 @@ Chrome Kitty's behaviour system combines a **needs-driven autonomous scheduler**
 - [locomotion-and-perching.md](file:///c:/Users/anubh/Desktop/Chrome%20Kitty/behaviours/locomotion-and-perching.md) — `run`, `stalk`, `hop`, `jump`, `walk` (Orange), and webpage element perching
 - [care-and-grooming.md](file:///c:/Users/anubh/Desktop/Chrome%20Kitty/behaviours/care-and-grooming.md) — `eat`, `drink`, `groom`, `scratch`, bowl chasing, and stat progression
 - [interactions-and-toys.md](file:///c:/Users/anubh/Desktop/Chrome%20Kitty/behaviours/interactions-and-toys.md) — Petting, drag-and-drop, cursor/laser chasing, sleep disturbance, and scroll reactions
-- [transitions.md](file:///c:/Users/anubh/Desktop/Chrome%20Kitty/behaviours/transitions.md) — Pose State Graph and `sit_to_stand`, `stand_to_sit`, `sit_to_loaf`, `lay_to_sit`
 
 ## Pacing & Personality
 - **Lazy by default**: Autonomous routines run every `14–28s` (`MIN_INTERVAL_MS = 14000`, `MAX_INTERVAL_MS = 28000`) with `1200ms` gaps between routine steps.
