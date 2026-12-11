@@ -282,6 +282,9 @@
           void this.animationController.chaseToLaser(e.clientX - 60, () => {
             this.lastCuriosityTrigger = performance.now();
             if (this.behaviorScheduler) {
+              if (typeof this.behaviorScheduler.onPlayActivity === 'function') {
+                this.behaviorScheduler.onPlayActivity(8);
+              }
               this.behaviorScheduler.scheduleNext();
             }
           });
@@ -335,6 +338,9 @@
         this.animationController.chaseToX(e.clientX - 60, () => {
           this.lastCuriosityTrigger = performance.now();
           if (this.behaviorScheduler) {
+            if (typeof this.behaviorScheduler.onPlayActivity === 'function') {
+              this.behaviorScheduler.onPlayActivity(8);
+            }
             this.behaviorScheduler.scheduleNext();
           }
         });

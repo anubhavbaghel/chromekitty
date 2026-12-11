@@ -5,7 +5,7 @@ Care behaviours keep the cat fed and bonded, syncing directly with [storage.js](
 ---
 
 ## Tracked Stats & Offline Decay
-- **`energy`** (`0–100`, default `100`): Drained by active play/locomotion; restored by `sleep` (`100`), `lay`/`loaf` (`+14`), `eat`/`drink` (`+12`), and petting (`+8`).
+- **`energy`** (`0–100`, default `100`): Slowly depletes `-2` per routine in general; drains faster while playing (`-18` on `play`/`stalk`/`run`, `-8` per Play Mode or Laser Toy chase); restored by `sleep` (`100`), `eat`/`drink` (`+12`), `lay`/`loaf` (`+4`), `sit` (`+2`), and petting (`+8`).
 - **`fullness`** (`0–100`, default `80`): Decays `-4` per routine (`-2/hour` offline, floored at `15`). Restored to `100` by `eat` or `drink`.
 - **`hygiene`** (`0–100`, default `90`): Decays `-2` per routine (`-2/hour` offline, floored at `15`).
 - **`happiness`** (`0–100`, default `80`): Decays `-1` per routine (`-2/hour` offline, floored at `15`). Boosted by care actions and petting.

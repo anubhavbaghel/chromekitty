@@ -208,8 +208,18 @@
         this.happiness = Math.min(100, this.happiness + 15);
         this.bondXp += 8;
         this.playfulness = Math.min(100, this.playfulness + 20);
-        this.updateEnergy(this.energy - 10);
+        this.updateEnergy(this.energy - 18);
       }
+      this.syncStats();
+    }
+
+    onPlayActivity(energyCost = 8) {
+      if (this.state === 'destroyed') {
+        return;
+      }
+      this.happiness = Math.min(100, this.happiness + 4);
+      this.playfulness = Math.max(0, this.playfulness - 8);
+      this.updateEnergy(this.energy - energyCost);
       this.syncStats();
     }
 
@@ -347,6 +357,7 @@
       }
 
       // Natural slow decay between routines (lazy cat builds boredom slowly)
+      this.updateEnergy(this.energy - 2);
       this.fullness = Math.max(0, this.fullness - 4);
       this.hygiene = Math.max(0, this.hygiene - 2);
       this.happiness = Math.max(0, this.happiness - 1);
@@ -455,7 +466,7 @@
       if (name === 'sleep') {
         // Sleep restores on completion
       } else if (name === 'lay' || name === 'sit' || name === 'loaf' || name === 'knead') {
-        this.updateEnergy(this.energy + (name === 'lay' || name === 'loaf' ? 14 : 8));
+        this.updateEnergy(this.energy + (name === 'lay' || name === 'loaf' ? 4 : 2));
         if (name === 'knead') {
           this.happiness = Math.min(100, this.happiness + 10);
         }
@@ -466,14 +477,20 @@
         this.updateEnergy(this.energy - 18);
         this.fullness = Math.max(0, this.fullness - 6);
         this.playfulness = Math.max(0, this.playfulness - 20);
-      } else if (name === 'play' || name === 'stalk' || name === 'scratch' || name === 'hop' || name === 'paw') {
+      } else if (name === 'play' || name === 'stalk') {
+        this.updateEnergy(this.energy - 18);
+        this.playfulness = Math.max(0, this.playfulness - 15);
+        if (name === 'play') {
+          this.happiness = Math.min(100, this.happiness + 10);
+        }
+      } else if (name === 'scratch' || name === 'hop' || name === 'paw') {
         this.updateEnergy(this.energy - 10);
         this.playfulness = Math.max(0, this.playfulness - 15);
-        if (name === 'play' || name === 'paw') {
+        if (name === 'paw') {
           this.happiness = Math.min(100, this.happiness + 10);
         }
       } else if (name === 'walk') {
-        this.updateEnergy(this.energy - 8);
+        this.updateEnergy(this.energy - 5);
       }
       this.syncStats();
 

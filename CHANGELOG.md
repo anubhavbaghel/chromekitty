@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.98] - 2026-12-11
+### Balanced
+- `content/behavior-scheduler.js` & `content/interaction-controller.js`: Added slow general energy depletion (`-2` per routine, smaller `+4`/`+2` loaf/sit restores) and faster energy drain while playing (`-18` for `play`/`stalk` and **Play** button, plus `-8` per **Play Mode** cursor chase or **Laser Toy** chase via `onPlayActivity()`).
+
 ## [0.2.97] - 2026-12-11
 ### Fixed
 - `content/animation-controller.js`: Fixed the cat becoming `idle` mid-chase before reaching the cursor/laser by tracking `chaseUpdatedTs` whenever `chaseTargetX` updates and raising the safety timeout from `2600ms` to `8000ms` in `chaseToX()` (and `4000ms` to `10000ms` in `chaseToLaser()`).
