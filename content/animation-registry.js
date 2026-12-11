@@ -300,7 +300,6 @@
     lay: { frameCount: 12, fps: 8 },
     loaf: { frameCount: 12, fps: 8 },
     drink: { frameCount: 12, fps: 10 },
-    hop: { frameCount: 12, fps: 16 },
     groom: { frameCount: 40, fps: 12 },
     slow_blink: { frameCount: 12, fps: 10 },
     double_blink: { frameCount: 14, fps: 12 }

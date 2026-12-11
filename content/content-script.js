@@ -56,7 +56,6 @@
           activities: [
             { name: 'run', isAvailable: isSpritesReady },
             { name: 'stalk', isAvailable: isSpritesReady },
-            { name: 'hop', isAvailable: isSpritesReady },
             { name: 'sleep', isAvailable: isSpritesReady },
             { name: 'scratch', isAvailable: isSpritesReady },
             { name: 'eat', isAvailable: isSpritesReady },

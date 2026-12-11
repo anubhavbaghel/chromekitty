@@ -22,8 +22,8 @@ In [animation-controller.js](file:///c:/Users/anubh/Desktop/Chrome%20Kitty/conte
 - **Speed**: `34 px/s` with `'?'` bubble; at `48%` of duration, can burst into `run` (`155 px/s`) with `'!'` bubble.
 - **Effects**: Drains `10` `energy` and `15` `playfulness`.
 
-## `hop`
-- **Assets**: White `12` PNG frames @ `16` fps (dedicated `hop` PNGs) | Orange uses `jump` SVGs @ `10` fps (`loop: true`).
+## `hop` *(Orange Tabby only)*
+- **Assets**: Uses `jump` SVGs @ `10` fps (`loop: true`).
 - **Speed & Arc**: `115 px/s` with a `600ms`-period parabolic arc (`Math.sin(phase * Math.PI) * 34px` lift) and `'♪'` bubble.
 
 ## `jump` *(Orange Tabby only)*

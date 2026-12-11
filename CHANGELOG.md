@@ -6,6 +6,10 @@ All notable changes to Chrome Kitty will be documented in this file.
 ### Fixed
 - White Kitty `slow_blink` & `double_blink` frame cutouts re-aligned (ink bbox `minX`/`minY` normalized to frame 1) to stop the cat drifting on the x-axis during blink animations.
 
+## [0.2.86] - 2026-12-11
+### Removed
+- Removed White Kitty `hop` animation (`assets/sprites/white/hop/`, `WHITE_OVERRIDES`, `popup/popup.html`, `content/content-script.js`) and updated White Kitty fallbacks in `content/animation-controller.js` and `behaviours/locomotion-and-perching.md`.
+
 ## [0.2.85] - 2026-12-11
 ### Removed
 - Removed White Kitty `jump` animation (`assets/sprites/white/jump/`, `WHITE_OVERRIDES`, `popup/popup.html`, `content/content-script.js`) and switched White Kitty leap/pounce/drop fallbacks in `content/animation-controller.js` to `hop`.
