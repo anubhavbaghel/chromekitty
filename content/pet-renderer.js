@@ -50,6 +50,7 @@
 
     .kitty-sprite {
       display: none;
+      object-fit: contain;
     }
 
     .kitty-wrapper.is-facing-left .kitty-sprite {
@@ -251,7 +252,7 @@
       this.position = null;
     }
 
-    mount() {
+    mount(character = 'white') {
       if (this.host && document.documentElement.contains(this.host)) {
         return;
       }
@@ -281,6 +282,19 @@
       this.spriteImg.width = PET_SIZE;
       this.spriteImg.height = PET_SIZE;
       this.spriteImg.draggable = false;
+
+      if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getURL === 'function') {
+        const masterPath = character === 'white'
+          ? 'assets/sprites/white/character/master.png'
+          : 'assets/sprites/character/master-final.png';
+        this.spriteImg.src = chrome.runtime.getURL(masterPath);
+        this.wrapper.classList.add('mode-sprite');
+        this.spriteImg.addEventListener('error', () => {
+          if (this.wrapper) {
+            this.wrapper.classList.remove('mode-sprite');
+          }
+        }, { once: true });
+      }
 
       this.bubble = document.createElement('div');
       this.bubble.className = 'kitty-bubble';

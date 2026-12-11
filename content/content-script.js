@@ -19,7 +19,7 @@
     }
 
     renderer = new PetRenderer();
-    renderer.mount();
+    renderer.mount(settings.character);
     const initialPos = settings.position
       ? { x: settings.position.x, y: renderer.getFloorY() }
       : null;
