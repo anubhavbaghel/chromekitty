@@ -586,12 +586,14 @@
 
       if (this.isChasing) {
         this.chaseTargetX = clampedTarget;
+        this.chaseUpdatedTs = performance.now();
         return true;
       }
 
       this.clearAutonomousHandles(true);
       this.isChasing = true;
       this.chaseTargetX = clampedTarget;
+      this.chaseUpdatedTs = performance.now();
 
       if (typeof this.renderer.showBubble === 'function') {
         this.renderer.showBubble('!', 900);
@@ -621,9 +623,9 @@
         const dt = Math.min(now - lastTs, 100) / 1000;
         lastTs = now;
         const diff = this.chaseTargetX - x;
-        const elapsed = now - startTs;
+        const elapsed = now - (this.chaseUpdatedTs || startTs);
 
-        if (Math.abs(diff) <= 28 || elapsed >= 4000) {
+        if (Math.abs(diff) <= 28 || elapsed >= 10000) {
           const jumpDir = diff === 0 ? (this.currentFacing === 'left' ? -1 : 1) : (diff < 0 ? -1 : 1);
           this.isChasing = false;
           this.clearAutonomousHandles(true);
@@ -660,12 +662,14 @@
 
       if (this.isChasing) {
         this.chaseTargetX = clampedTarget;
+        this.chaseUpdatedTs = performance.now();
         return true;
       }
 
       this.clearAutonomousHandles(true);
       this.isChasing = true;
       this.chaseTargetX = clampedTarget;
+      this.chaseUpdatedTs = performance.now();
 
       if (typeof this.renderer.showBubble === 'function') {
         this.renderer.showBubble('!', 900);
@@ -693,7 +697,7 @@
         lastTs = now;
 
         const diff = this.chaseTargetX - x;
-        if (Math.abs(diff) <= 28 || now - startTs >= 2600) {
+        if (Math.abs(diff) <= 28 || now - (this.chaseUpdatedTs || startTs) >= 8000) {
           const catchFacing = this.currentFacing;
           this.clearAutonomousHandles(true);
           this.currentFacing = catchFacing;
