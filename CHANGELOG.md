@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [1.1.1] - 2026-12-12
+### Changed
+- Removed "pixel-art" / "Pixel Pet" wording from `manifest.json` description and `popup/popup.html` subtitle.
+
 ## [1.1.0] - 2026-12-11
 ### Release
 - **White Kitty Only**: Removed the Orange Kitty coat option and locked character to White Kitty (`shared/storage.js`, `popup/popup.html`, `popup/popup.js`).
