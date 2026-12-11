@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.100] - 2026-12-11
+### Changed
+- `content/animation-controller.js` & `content/behavior-scheduler.js`: Increased **Milk** (`drink`) animation duration to `10000ms` (`10s`) on popup click and `9500–11000ms` in autonomous routines.
+
 ## [0.2.99] - 2026-12-11
 ### Balanced
 - `content/behavior-scheduler.js`: Made `lay` (sploot) much more prominent (`50%` primary routine roll + White Kitty fallback, `16–24s` duration) so the cat spends at least as much or more time laying down as in `idle`.

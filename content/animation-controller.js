@@ -474,7 +474,7 @@
         lay: 3800,
         knead: 4600,
         loaf: 5800,
-        drink: 3800
+        drink: 10000
       };
 
       if (timedDurations[name]) {
