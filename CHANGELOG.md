@@ -6,6 +6,11 @@ All notable changes to Chrome Kitty will be documented in this file.
 ### Fixed
 - White Kitty `slow_blink` & `double_blink` frame cutouts re-aligned (ink bbox `minX`/`minY` normalized to frame 1) to stop the cat drifting on the x-axis during blink animations.
 
+## [0.2.83] - 2026-12-11
+### Fixed
+- `content/animation-controller.js`: Allowed `jump` to face both `left` and `right` (based on `options.dir`, laser chase direction, or screen position) instead of resetting to right.
+- `content/interaction-controller.js`: Locked the Laser Toy dot's Y position to the cat's height (`floorY + 96`) and kept it tracking `e.clientX` during laser chases.
+
 ## [0.2.81] - 2026-12-05
 ### Added
 - `assets/sprites/white/slow_blink/` (`sheet.png` + `slow_blink_01.png`–`12.png`) & `assets/sprites/white/double_blink/` (`sheet.png` + `double_blink_01.png`–`14.png`): Integrated Slow Blink (`12` frames @ `10` fps) and Double Blink (`14` frames @ `12` fps) in `content/animation-registry.js` and `popup/popup.html` for visual testing.

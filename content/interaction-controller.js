@@ -234,6 +234,13 @@
       }
     }
 
+    getLaserY() {
+      const floorY = typeof this.renderer.getFloorY === 'function'
+        ? this.renderer.getFloorY()
+        : this.renderer.getPosition().y;
+      return floorY + 96;
+    }
+
     handleCursorProximity(e) {
       this.handleUserActivity();
       if (this.isPointerDown || this.isDragging || document.hidden) {
@@ -247,7 +254,14 @@
       if (this.animationController.isChasing) {
         if (now - this.lastProximityCheck >= 120 && e.clientY >= window.innerHeight - 300) {
           this.lastProximityCheck = now;
-          this.animationController.chaseToX(e.clientX - 60);
+          if (this.behaviorScheduler && this.behaviorScheduler.laserEnabled) {
+            if (typeof this.renderer.showLaserDot === 'function') {
+              this.renderer.showLaserDot(e.clientX, this.getLaserY());
+            }
+            this.animationController.chaseToLaser(e.clientX - 60);
+          } else {
+            this.animationController.chaseToX(e.clientX - 60);
+          }
         }
         return;
       }
@@ -258,10 +272,10 @@
       this.lastProximityCheck = now;
 
       if (this.behaviorScheduler && this.behaviorScheduler.laserEnabled) {
-        // Laser toy mode: the cursor is the glowing dot; hunt it when near the bottom half
+        // Laser toy mode: keep the glowing dot at the cat's height when cursor is in the lower zone
         if (e.clientY >= window.innerHeight - 280) {
           if (typeof this.renderer.showLaserDot === 'function') {
-            this.renderer.showLaserDot(e.clientX, e.clientY);
+            this.renderer.showLaserDot(e.clientX, this.getLaserY());
           }
           this.behaviorScheduler.interrupt(true);
           this.lastCuriosityTrigger = now;

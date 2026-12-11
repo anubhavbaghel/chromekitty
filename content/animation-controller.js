@@ -493,6 +493,16 @@
       if (!options.isResume && this.onActivityChange) {
         this.onActivityChange({ name, startedAt: Date.now(), durationMs: 1200, dir: 1 });
       }
+      if (name === 'jump' && this.renderer) {
+        const pos = this.renderer.getPosition();
+        const dir = typeof options.dir === 'number'
+          ? (options.dir < 0 ? -1 : 1)
+          : (pos.x > window.innerWidth * 0.55
+            ? -1
+            : (pos.x < window.innerWidth * 0.45 ? 1 : (Math.random() < 0.5 ? -1 : 1)));
+        this.currentFacing = dir < 0 ? 'left' : 'right';
+        this.renderer.setFacing(this.currentFacing);
+      }
       const played = await this.spriteRenderer.play(name, {
         loop: false,
         force: true,
@@ -602,12 +612,13 @@
         const elapsed = now - startTs;
 
         if (Math.abs(diff) <= 28 || elapsed >= 4000) {
+          const jumpDir = diff === 0 ? (this.currentFacing === 'left' ? -1 : 1) : (diff < 0 ? -1 : 1);
           this.isChasing = false;
           this.clearAutonomousHandles(true);
           if (typeof this.renderer.showBubble === 'function') {
             this.renderer.showBubble('!', 900);
           }
-          void this.playAutonomous('jump');
+          void this.playAutonomous('jump', { dir: jumpDir });
           if (typeof onLanded === 'function') {
             onLanded();
           }
