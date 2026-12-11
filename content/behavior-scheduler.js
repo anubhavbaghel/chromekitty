@@ -424,24 +424,28 @@
         return steps;
       }
 
-      // 5. Lazy everyday cat routines: mostly loafing, splooting, sleeping, and calm sitting
+      // 5. Lazy everyday cat routines: lay (sploot) is very prominent, alongside loafing and napping
       const roll = Math.random();
-      if (roll < 0.35 && (has('loaf') || has('lay'))) {
+      if (roll < 0.50 && has('lay')) {
+        this.lastRoutineType = 'lay';
+        return [{ name: 'lay', durationMs: rand(16000, 24000) }];
+      }
+      if (roll < 0.72 && (has('loaf') || has('lay'))) {
         this.lastRoutineType = 'lounge';
         const steps = [];
         if (has('knead') && Math.random() < 0.3) steps.push({ name: 'knead', durationMs: 3800 });
-        if (has('loaf') && Math.random() < 0.55) {
-          steps.push({ name: 'loaf', durationMs: rand(9000, 14000) });
+        if (has('loaf')) {
+          steps.push({ name: 'loaf', durationMs: rand(11000, 17000) });
         } else if (has('lay')) {
-          steps.push({ name: 'lay', durationMs: rand(8000, 13000) });
+          steps.push({ name: 'lay', durationMs: rand(16000, 24000) });
         }
         return steps;
       }
-      if (roll < 0.55 && has('sleep')) {
+      if (roll < 0.88 && has('sleep')) {
         this.lastRoutineType = 'nap';
         return [{ name: 'sleep', durationMs: rand(10000, 15000) }];
       }
-      if (roll < 0.86 && has('sit')) {
+      if (roll < 0.94 && has('sit')) {
         this.lastRoutineType = 'sit';
         const steps = [{ name: 'sit', durationMs: rand(5500, 8500) }];
         if (has('notice') && Math.random() < 0.35) steps.push({ name: 'notice' });
@@ -456,6 +460,10 @@
         ];
       }
 
+      if (has('lay')) {
+        this.lastRoutineType = 'lay';
+        return [{ name: 'lay', durationMs: rand(16000, 24000) }];
+      }
       this.lastRoutineType = 'sit';
       return has('sit') ? [{ name: 'sit', durationMs: rand(5000, 8000) }] : [];
     }

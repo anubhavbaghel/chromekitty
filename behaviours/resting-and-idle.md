@@ -18,10 +18,10 @@ Resting behaviours restore `energy` and keep the cat calm and unobtrusive while 
 - **Interruption**: Protected from normal cursor chasing. During idle deep sleep, casual mouse/keyboard activity does not wake her immediately—she stays asleep until directly clicked/dragged/fed or continuously disturbed for `5s` (activity gaps `< 1.5s`; hovering within `110px` builds disturbance at `2x` speed).
 
 ## `lay` (Sploot)
-- **Purpose**: Cozy belly-down lounging pose with splayed paws and wagging tail.
-- **White Kitty**: `12` PNG frames @ `8` fps (`loop: true`), `8–13s` in autonomous routines.
+- **Purpose**: Cozy belly-down lounging pose with splayed paws and wagging tail. Very prominent in everyday routines (~50%+ weight + fallback) so she lays as much or more than `idle`.
+- **White Kitty**: `12` PNG frames @ `8` fps (`loop: true`), `16–24s` in autonomous routines.
 - **Orange Tabby**: `6` SVG frames @ `5` fps (`loop: true`).
-- **Effects**: Restores `+14` `energy`. Protected from cursor-chasing interruptions.
+- **Effects**: Restores `+4` `energy`. Protected from cursor-chasing interruptions.
 
 ## `loaf` *(White Kitty)*
 - **Purpose**: Classic tucked-paws cat loaf pose with slow sleepy blinks; acts as a bridge between `sit` and `sleep`.

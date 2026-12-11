@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.99] - 2026-12-11
+### Balanced
+- `content/behavior-scheduler.js`: Made `lay` (sploot) much more prominent (`50%` primary routine roll + White Kitty fallback, `16–24s` duration) so the cat spends at least as much or more time laying down as in `idle`.
+
 ## [0.2.98] - 2026-12-11
 ### Balanced
 - `content/behavior-scheduler.js` & `content/interaction-controller.js`: Added slow general energy depletion (`-2` per routine, smaller `+4`/`+2` loaf/sit restores) and faster energy drain while playing (`-18` for `play`/`stalk` and **Play** button, plus `-8` per **Play Mode** cursor chase or **Laser Toy** chase via `onPlayActivity()`).
