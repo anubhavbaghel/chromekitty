@@ -712,16 +712,19 @@
               onCaught();
             }
           };
-          const catchAnim = this.character === 'white' ? 'slow_blink' : 'paw';
-          void this.spriteRenderer.play(catchAnim, {
-            loop: false,
-            force: true,
-            onComplete: finishCatch
-          }).then((playedCatch) => {
-            if (!playedCatch) {
-              finishCatch();
-            }
-          });
+          if (this.character === 'white') {
+            finishCatch();
+          } else {
+            void this.spriteRenderer.play('paw', {
+              loop: false,
+              force: true,
+              onComplete: finishCatch
+            }).then((playedCatch) => {
+              if (!playedCatch) {
+                finishCatch();
+              }
+            });
+          }
           return;
         }
 

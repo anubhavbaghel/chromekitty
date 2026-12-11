@@ -334,11 +334,9 @@
             this.behaviorScheduler.scheduleNext();
           }
         });
-      } else if (dist <= 95 && dist >= 30 && (!this.behaviorScheduler || this.behaviorScheduler.state !== 'active')) {
+      } else if (dist <= 95 && dist >= 30 && this.animationController.character !== 'white' && (!this.behaviorScheduler || this.behaviorScheduler.state !== 'active')) {
         this.lastCuriosityTrigger = now;
-        const reaction = this.animationController.character === 'white'
-          ? (Math.random() < 0.5 ? 'slow_blink' : 'double_blink')
-          : (Math.random() < 0.65 ? 'look' : 'paw');
+        const reaction = Math.random() < 0.65 ? 'look' : 'paw';
         if (typeof this.animationController.playAutonomous === 'function') {
           this.animationController.playAutonomous(reaction);
         }

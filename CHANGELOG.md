@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.95] - 2026-12-11
+### Removed
+- Removed `slow_blink` and `double_blink` sprites (`assets/sprites/white/slow_blink/`, `assets/sprites/white/double_blink/`) and all references from `animation-registry.js`, `animation-controller.js`, `interaction-controller.js`, `popup/popup.html`, and `behaviours/`.
+
 ## [0.2.94] - 2026-12-11
 ### Changed
 - `content/content-script.js`: Clicking **Feed** (`eat`) or **Milk** (`drink`) in the popup now plays the animation immediately at the cat's current position without spawning the independent bowl.

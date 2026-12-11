@@ -28,11 +28,6 @@ Resting behaviours restore `energy` and keep the cat calm and unobtrusive while 
 - **Assets**: `12` PNG frames @ `8` fps (`loop: true`), `9–14s` in lounge/cozy routines (or `4.2s` pre-nap).
 - **Effects**: Restores `+14` `energy`. Protected from cursor-chasing interruptions.
 
-## `slow_blink` & `double_blink` *(White Kitty — visual test / ambient)*
-- **`slow_blink`**: `12` PNG frames @ `10` fps (`loop: false`, `ANIMATION_PRIORITY.AMBIENT`).
-- **`double_blink`**: `14` PNG frames @ `12` fps (`loop: false`, `ANIMATION_PRIORITY.AMBIENT`).
-- **Return to Idle**: Both return automatically to `idle` on completion.
-
 ## Orange Tabby Additional Resting/Ambient Animations
 - **`sit`**: `4` SVG frames @ `4` fps (`loop: true`).
 - **`blink`**: `4` SVG frames @ `10` fps (`loop: false`).

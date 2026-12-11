@@ -251,24 +251,6 @@
       loop: false,
       priority: ANIMATION_PRIORITY.AMBIENT,
       onComplete: null
-    },
-    slow_blink: {
-      name: 'slow_blink',
-      frames: buildFrameList('slow_blink', 12, 'slow_blink', 'svg'),
-      frameCount: 12,
-      fps: 10,
-      loop: false,
-      priority: ANIMATION_PRIORITY.AMBIENT,
-      onComplete: null
-    },
-    double_blink: {
-      name: 'double_blink',
-      frames: buildFrameList('double_blink', 14, 'double_blink', 'svg'),
-      frameCount: 14,
-      fps: 12,
-      loop: false,
-      priority: ANIMATION_PRIORITY.AMBIENT,
-      onComplete: null
     }
   };
 
@@ -290,9 +272,7 @@
     eat: { frameCount: 12, fps: 10 },
     lay: { frameCount: 12, fps: 8 },
     loaf: { frameCount: 12, fps: 8 },
-    drink: { frameCount: 12, fps: 10 },
-    slow_blink: { frameCount: 12, fps: 10 },
-    double_blink: { frameCount: 14, fps: 12 }
+    drink: { frameCount: 12, fps: 10 }
   };
 
   function getAnimation(name, character = 'orange') {

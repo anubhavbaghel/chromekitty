@@ -18,7 +18,7 @@ Interactions in [interaction-controller.js](file:///c:/Users/anubh/Desktop/Chrom
 ## Play Mode — Cursor Proximity Chasing (`chaseToX`)
 - **Trigger**: Enabling **Play Mode** in the popup and moving the cursor within `60–800px` horizontally of the cat in the bottom `360px` of the viewport (`2.5s` cooldown).
 - **Protection**: Does **not** interrupt `sleep`, `lay`, or `loaf`.
-- **Behaviour**: Runs (`run`) toward `e.clientX - 60` (`155 px/s`), stops within `28px`, shows `'♥'` with `slow_blink` (White) or `paw` (Orange), and returns to `idle`.
+- **Behaviour**: Runs (`run`) toward `e.clientX - 60` (`155 px/s`), stops within `28px`, shows `'♥'` (plus `paw` for Orange), and returns to `idle`.
 
 ## Laser Toy Mode (`chaseToLaser` & `getLaserY`)
 - **Trigger**: Enabling **Laser Toy** in the popup and moving the cursor in the bottom `280px` of the viewport.

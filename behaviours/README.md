@@ -10,7 +10,7 @@ Chrome Kitty's behaviour system combines a **needs-driven autonomous scheduler**
 - **[storage.js](file:///c:/Users/anubh/Desktop/Chrome%20Kitty/shared/storage.js)**: Persists stats, `character` (`'orange'` | `'white'`), `laserEnabled`, `sfxEnabled`, `careStreak`, and applies gentle offline decay.
 
 ## Behaviour Files
-- [resting-and-idle.md](file:///c:/Users/anubh/Desktop/Chrome%20Kitty/behaviours/resting-and-idle.md) — `idle`, `sleep`, `lay`, `loaf`, `slow_blink`, `double_blink` (and Orange-only `blink`, `sit`, `yawn`, `stretch`, `look`)
+- [resting-and-idle.md](file:///c:/Users/anubh/Desktop/Chrome%20Kitty/behaviours/resting-and-idle.md) — `idle`, `sleep`, `lay`, `loaf` (and Orange-only `blink`, `sit`, `yawn`, `stretch`, `look`)
 - [locomotion-and-perching.md](file:///c:/Users/anubh/Desktop/Chrome%20Kitty/behaviours/locomotion-and-perching.md) — `run`, `stalk`, `hop`, `jump`, `walk` (Orange), and webpage element perching
 - [care-and-grooming.md](file:///c:/Users/anubh/Desktop/Chrome%20Kitty/behaviours/care-and-grooming.md) — `eat`, `drink`, `scratch`, bowl chasing, and stat progression
 - [interactions-and-toys.md](file:///c:/Users/anubh/Desktop/Chrome%20Kitty/behaviours/interactions-and-toys.md) — Petting, drag-and-drop, cursor/laser chasing, sleep disturbance, and scroll reactions
