@@ -252,13 +252,14 @@
 
       const now = performance.now();
       const isLaserOn = Boolean(this.behaviorScheduler && this.behaviorScheduler.laserEnabled);
+      const isPlayModeOn = Boolean(this.behaviorScheduler && this.behaviorScheduler.playModeEnabled);
 
       if (isLaserOn && typeof this.renderer.showLaserDot === 'function') {
         this.renderer.showLaserDot(e.clientX, this.getLaserY());
       }
 
       if (this.animationController.isChasing) {
-        if (now - this.lastProximityCheck >= 100 && (isLaserOn || e.clientY >= window.innerHeight - 380)) {
+        if (now - this.lastProximityCheck >= 100 && (isLaserOn || (isPlayModeOn && e.clientY >= window.innerHeight - 380))) {
           this.lastProximityCheck = now;
           if (isLaserOn) {
             this.animationController.chaseToLaser(e.clientX - 60);
@@ -321,7 +322,7 @@
       const dx = Math.abs(e.clientX - cx);
       const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
 
-      if (e.clientY >= window.innerHeight - 360 && dx >= 60 && dx <= 800 && typeof this.animationController.chaseToX === 'function') {
+      if (isPlayModeOn && e.clientY >= window.innerHeight - 360 && dx >= 60 && dx <= 800 && typeof this.animationController.chaseToX === 'function') {
         this.lastCuriosityTrigger = now;
         if (this.behaviorScheduler) {
           this.behaviorScheduler.interrupt(true);

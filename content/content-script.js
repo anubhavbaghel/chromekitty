@@ -68,6 +68,8 @@
       : null;
     if (behaviorScheduler) {
       behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
+      behaviorScheduler.setPlayModeEnabled(Boolean(settings.playModeEnabled));
+      behaviorScheduler.setPlayModeEnabled(Boolean(settings.playModeEnabled));
     }
     if (!settings.laserEnabled && renderer && typeof renderer.hideLaserDot === 'function') {
       renderer.hideLaserDot();
@@ -137,6 +139,7 @@
     if (behaviorScheduler) {
       behaviorScheduler.setEnergy(settings.energy);
       behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
+      behaviorScheduler.setPlayModeEnabled(Boolean(settings.playModeEnabled));
     }
     if (!settings.laserEnabled && renderer && typeof renderer.hideLaserDot === 'function') {
       renderer.hideLaserDot();
@@ -173,6 +176,7 @@
         changes.visible ||
         changes.character ||
         changes.laserEnabled ||
+        changes.playModeEnabled ||
         changes.sfxEnabled ||
         (changes.position && changes.position.newValue === null)
       );

@@ -12,6 +12,7 @@
   const groomBtn = document.getElementById('btn-groom');
   const playBtn = document.getElementById('btn-play');
   const laserToggle = document.getElementById('toggle-laser');
+  const playModeToggle = document.getElementById('toggle-play-mode');
   const soundToggle = document.getElementById('toggle-sound');
   const testSelect = document.getElementById('test-animation-select');
   const testBtn = document.getElementById('btn-test-anim');
@@ -50,6 +51,9 @@
     visibleToggle.disabled = !settings.enabled;
     if (laserToggle) {
       laserToggle.checked = Boolean(settings.laserEnabled);
+    }
+    if (playModeToggle) {
+      playModeToggle.checked = Boolean(settings.playModeEnabled);
     }
     if (soundToggle) {
       soundToggle.checked = Boolean(settings.sfxEnabled);
@@ -118,6 +122,14 @@
     if (laserToggle) {
       laserToggle.addEventListener('change', async () => {
         await Storage.saveSettings({ laserEnabled: laserToggle.checked });
+        const updated = await Storage.getSettings();
+        updateUI(updated);
+      });
+    }
+
+    if (playModeToggle) {
+      playModeToggle.addEventListener('change', async () => {
+        await Storage.saveSettings({ playModeEnabled: playModeToggle.checked });
         const updated = await Storage.getSettings();
         updateUI(updated);
       });

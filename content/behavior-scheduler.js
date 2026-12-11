@@ -51,6 +51,7 @@
       this.lastRoutineType = null;
       this.lastThoughtTs = 0;
       this.laserEnabled = false;
+      this.playModeEnabled = false;
       this.surfaceScanner = surfaceScanner && typeof surfaceScanner.scan === 'function' ? surfaceScanner : null;
       this.careStreak = 0;
       this.lastCareAt = 0;
@@ -191,6 +192,10 @@
 
     setLaserEnabled(enabled) {
       this.laserEnabled = enabled === true;
+    }
+
+    setPlayModeEnabled(enabled) {
+      this.playModeEnabled = enabled === true;
     }
 
     updateEnergy(nextVal) {
