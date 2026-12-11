@@ -400,9 +400,9 @@
         if (has('notice')) steps.push({ name: 'notice' });
         if (has('walk')) steps.push({ name: 'walk', durationMs: rand(2200, 3200) });
         if (has('drink') && Math.random() < 0.4) {
-          steps.push({ name: 'drink', durationMs: rand(9500, 11000) });
+          steps.push({ name: 'drink', durationMs: 7000 });
         } else if (has('eat')) {
-          steps.push({ name: 'eat', durationMs: rand(4000, 5000) });
+          steps.push({ name: 'eat', durationMs: 7000 });
         }
         return steps;
       }

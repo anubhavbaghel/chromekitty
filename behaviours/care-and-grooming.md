@@ -19,12 +19,12 @@ Care behaviours keep the cat fed and bonded, syncing directly with [storage.js](
 
 ## `eat` (Feed)
 - **Trigger**: Popup **Feed** button (plays immediately in place) or autonomous meal routine when `fullness <= 30`.
-- **Assets**: White `12` PNG frames @ `10` fps | Orange `6` SVG frames @ `7` fps (`loop: true`, `3.6s`).
+- **Assets**: White `12` PNG frames @ `10` fps | Orange `6` SVG frames @ `7` fps (`loop: true`, `7.0s`).
 - **Effects**: `'♥'` bubble, `fullness = 100`, `happiness + 8`, `bondXp + 5`, `energy + 20`.
 
 ## `drink` *(White Kitty — Milk)*
 - **Trigger**: Popup **Milk** button (plays immediately in place) or autonomous meal routine (`40%` chance when `fullness <= 30`).
-- **Assets**: `12` PNG frames @ `10` fps (`loop: true`, `10.0s` manual / `9.5–11.0s` autonomous).
+- **Assets**: `12` PNG frames @ `10` fps (`loop: true`, `7.0s`).
 - **Effects**: `'💧'` bubble, `fullness = 100`, `happiness + 8`, `bondXp + 5`.
 
 ## `scratch`
