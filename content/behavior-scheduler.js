@@ -171,10 +171,6 @@
         if (action === 'eat') {
           this.updateEnergy(this.energy + 20);
         }
-      } else if (action === 'groom') {
-        this.hygiene = 100;
-        this.happiness = Math.min(100, this.happiness + 6);
-        this.bondXp += 4;
       } else if (action === 'play') {
         this.happiness = Math.min(100, this.happiness + 15);
         this.bondXp += 8;
@@ -350,7 +346,7 @@
         return steps;
       }
 
-      // 2. Hungry / Thirsty: walk over, eat or drink, then groom & sit
+      // 2. Hungry / Thirsty: walk over, eat or drink, then sit
       if (this.fullness <= 30 && (has('eat') || has('drink'))) {
         this.lastRoutineType = 'meal';
         if (this.animationController && this.animationController.renderer && typeof this.animationController.renderer.showBubble === 'function') {
@@ -364,7 +360,6 @@
         } else if (has('eat')) {
           steps.push({ name: 'eat', durationMs: rand(4000, 5000) });
         }
-        if (has('groom')) steps.push({ name: 'groom', durationMs: 4000 });
         return steps;
       }
 
@@ -393,7 +388,7 @@
         return steps;
       }
 
-      // 5. Lazy everyday cat routines: mostly loafing, splooting, sleeping, grooming, and calm sitting
+      // 5. Lazy everyday cat routines: mostly loafing, splooting, sleeping, and calm sitting
       const roll = Math.random();
       if (roll < 0.35 && (has('loaf') || has('lay'))) {
         this.lastRoutineType = 'lounge';
@@ -409,21 +404,6 @@
       if (roll < 0.55 && has('sleep')) {
         this.lastRoutineType = 'nap';
         return [{ name: 'sleep', durationMs: rand(10000, 15000) }];
-      }
-      if (this.hygiene <= 45 && has('groom')) {
-        this.lastRoutineType = 'groom';
-        return [
-          { name: 'groom', durationMs: rand(4200, 5600) },
-          ...(has('sit') ? [{ name: 'sit', durationMs: rand(3500, 5500) }] : [])
-        ];
-      }
-
-      if (roll < 0.72 && has('groom')) {
-        this.lastRoutineType = 'groom';
-        return [
-          { name: 'groom', durationMs: rand(4200, 5600) },
-          ...(has('sit') ? [{ name: 'sit', durationMs: rand(4000, 6500) }] : [])
-        ];
       }
       if (roll < 0.86 && has('sit')) {
         this.lastRoutineType = 'sit';
@@ -449,11 +429,8 @@
       // Update needs per activity
       if (name === 'sleep') {
         // Sleep restores on completion
-      } else if (name === 'lay' || name === 'sit' || name === 'loaf' || name === 'knead' || name === 'groom') {
+      } else if (name === 'lay' || name === 'sit' || name === 'loaf' || name === 'knead') {
         this.updateEnergy(this.energy + (name === 'lay' || name === 'loaf' ? 14 : 8));
-        if (name === 'groom') {
-          this.hygiene = 100;
-        }
         if (name === 'knead') {
           this.happiness = Math.min(100, this.happiness + 10);
         }

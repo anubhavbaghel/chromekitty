@@ -61,8 +61,7 @@
             { name: 'eat', isAvailable: isSpritesReady },
             { name: 'lay', isAvailable: isSpritesReady },
             { name: 'loaf', isAvailable: isWhiteSpritesReady },
-            { name: 'drink', isAvailable: isWhiteSpritesReady },
-            { name: 'groom', isAvailable: isWhiteSpritesReady }
+            { name: 'drink', isAvailable: isWhiteSpritesReady }
           ]
         })
       : null;
@@ -225,7 +224,7 @@
       if (msg.animation === 'paw') {
         animationController.triggerInteract();
       } else {
-        if (behaviorScheduler && ['eat', 'drink', 'groom', 'play'].includes(msg.animation)) {
+        if (behaviorScheduler && ['eat', 'drink', 'play'].includes(msg.animation)) {
           if (typeof behaviorScheduler.onCare === 'function') {
             behaviorScheduler.onCare(msg.animation);
           } else if (msg.animation === 'eat') {

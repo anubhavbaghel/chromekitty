@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.92] - 2026-12-11
+### Removed
+- Removed the `groom` animation sprites (`assets/sprites/white/groom/`) and all `groom` references from `animation-registry.js`, `animation-controller.js`, `behavior-scheduler.js`, `content-script.js`, `popup/popup.html` (test option & **Brush** button), `popup/popup.js`, `popup/popup.css`, and `behaviours/`.
+
 ## [0.2.82] - 2026-12-05
 ### Fixed
 - White Kitty `slow_blink` & `double_blink` frame cutouts re-aligned (ink bbox `minX`/`minY` normalized to frame 1) to stop the cat drifting on the x-axis during blink animations.

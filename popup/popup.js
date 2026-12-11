@@ -9,7 +9,6 @@
   const resetPosBtn = document.getElementById('btn-reset-pos');
   const feedBtn = document.getElementById('btn-feed');
   const drinkBtn = document.getElementById('btn-drink');
-  const groomBtn = document.getElementById('btn-groom');
   const playBtn = document.getElementById('btn-play');
   const laserToggle = document.getElementById('toggle-laser');
   const playModeToggle = document.getElementById('toggle-play-mode');
@@ -164,7 +163,6 @@
     const careActions = [
       [feedBtn, 'eat'],
       [drinkBtn, 'drink'],
-      [groomBtn, 'groom'],
       [playBtn, 'play']
     ];
     careActions.forEach(([btn, anim]) => {

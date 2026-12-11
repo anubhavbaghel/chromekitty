@@ -162,15 +162,6 @@
       priority: ANIMATION_PRIORITY.IDLE,
       onComplete: null
     },
-    groom: {
-      name: 'groom',
-      frames: buildFrameList('groom', 6, 'groom', 'svg'),
-      frameCount: 6,
-      fps: 8,
-      loop: true,
-      priority: ANIMATION_PRIORITY.IDLE,
-      onComplete: null
-    },
     knead: {
       name: 'knead',
       frames: buildFrameList('knead', 6, 'knead', 'svg'),
@@ -300,7 +291,6 @@
     lay: { frameCount: 12, fps: 8 },
     loaf: { frameCount: 12, fps: 8 },
     drink: { frameCount: 12, fps: 10 },
-    groom: { frameCount: 40, fps: 12 },
     slow_blink: { frameCount: 12, fps: 10 },
     double_blink: { frameCount: 14, fps: 12 }
   };

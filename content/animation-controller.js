@@ -472,7 +472,6 @@
         sit: 2800,
         eat: 3600,
         lay: 3800,
-        groom: 4200,
         knead: 4600,
         loaf: 5800,
         drink: 3800
@@ -554,9 +553,7 @@
         this.playSound(action === 'eat' ? 'crunch' : 'chime');
         this.playAutonomous(action, {
           onComplete: () => {
-            if (this.running && !this.interacting && this.character === 'white') {
-              void this.playAutonomous('groom', { onComplete: onDone });
-            } else if (typeof onDone === 'function') {
+            if (typeof onDone === 'function') {
               onDone();
             }
           }
