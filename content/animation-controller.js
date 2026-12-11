@@ -530,34 +530,45 @@
       return centerX;
     }
 
-    async chaseToBowl(action) {
+    async chaseToBowl(action, onDone) {
       if (!this.running || this.interacting || !this.usingSprites || !this.spriteRenderer || !this.renderer) {
+        if (typeof onDone === 'function') onDone();
         return false;
       }
 
       const centerX = await this.spawnBowl(action);
       if (centerX === null) {
+        if (typeof onDone === 'function') onDone();
         return false;
       }
 
-      const lookPlayed = await this.playAutonomous('look');
-      if (!lookPlayed) {
-        return false;
+      if (typeof this.renderer.showBubble === 'function') {
+        this.renderer.showBubble(action === 'drink' ? '💧' : '🐟', 1200);
       }
 
-      this.chaseToX(centerX, () => {
+      const moveAnim = this.character === 'white' ? 'run' : 'walk';
+      const startedChase = await this.chaseToX(centerX, () => {
         if (typeof this.renderer.hideBowl === 'function') {
           this.renderer.hideBowl();
         }
         this.playSound(action === 'eat' ? 'crunch' : 'chime');
         this.playAutonomous(action, {
           onComplete: () => {
-            if (this.running && !this.interacting) {
-              void this.playAutonomous('groom');
+            if (this.running && !this.interacting && this.character === 'white') {
+              void this.playAutonomous('groom', { onComplete: onDone });
+            } else if (typeof onDone === 'function') {
+              onDone();
             }
           }
         });
-      }, { animName: 'walk' });
+      }, { animName: moveAnim });
+
+      if (!startedChase) {
+        if (typeof this.renderer.hideBowl === 'function') {
+          this.renderer.hideBowl();
+        }
+        return this.playAutonomous(action, { onComplete: onDone });
+      }
 
       return true;
     }

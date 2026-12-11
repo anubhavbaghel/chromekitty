@@ -233,7 +233,14 @@
           }
         }
         if (msg.animation === 'eat' || msg.animation === 'drink') {
-          void animationController.chaseToBowl(msg.animation);
+          if (behaviorScheduler) {
+            behaviorScheduler.interrupt(true);
+          }
+          void animationController.chaseToBowl(msg.animation, () => {
+            if (behaviorScheduler) {
+              behaviorScheduler.scheduleNext();
+            }
+          });
         } else {
           animationController.playAutonomous(msg.animation);
         }

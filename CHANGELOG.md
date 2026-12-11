@@ -6,6 +6,10 @@ All notable changes to Chrome Kitty will be documented in this file.
 ### Fixed
 - White Kitty `slow_blink` & `double_blink` frame cutouts re-aligned (ink bbox `minX`/`minY` normalized to frame 1) to stop the cat drifting on the x-axis during blink animations.
 
+## [0.2.91] - 2026-12-11
+### Fixed
+- `content/animation-controller.js` & `content/content-script.js`: Fixed **Feed** (`eat`) and **Milk** (`drink`) buttons (`chaseToBowl`) for White Kitty by removing the dependency on removed `look` and `walk` animations, using `run` to approach the spawned bowl, playing `eat`/`drink` → `groom`, and cleanly rescheduling `BehaviorScheduler`.
+
 ## [0.2.90] - 2026-12-11
 ### Added
 - **Play Mode Toggle** (`shared/storage.js`, `popup/popup.html`, `popup/popup.js`, `content/behavior-scheduler.js`, `content/content-script.js`, `content/interaction-controller.js`, `behaviours/interactions-and-toys.md`):
