@@ -5,6 +5,8 @@
   const MAX_INTERVAL_MS = 28000;
   const ROUTINE_STEP_GAP_MS = 1200;
   const USER_IDLE_THRESHOLD_MS = 18000;
+  const SLEEP_DISTURB_DURATION_MS = 5000;
+  const SLEEP_DISTURB_GAP_MS = 1500;
   const MOOD_THOUGHT_COOLDOWN_MS = 25000;
 
   function clampStat(val, fallback) {
@@ -48,6 +50,9 @@
       this.currentPosture = 'sit'; // 'sit' | 'stand' | 'loaf' | 'lay' | 'sleep'
       this.surfaces = [];
       this.lastUserActivityTs = Date.now();
+      this.isDeepSleeping = false;
+      this.disturbStreakStartTs = 0;
+      this.lastDisturbTs = 0;
       this.lastRoutineType = null;
       this.lastThoughtTs = 0;
       this.laserEnabled = false;
@@ -60,8 +65,36 @@
       this.handleScroll = this.handleScroll.bind(this);
     }
 
-    noteUserActivity() {
-      this.lastUserActivityTs = Date.now();
+    noteUserActivity(weight = 1) {
+      const now = Date.now();
+      this.lastUserActivityTs = now;
+
+      if (this.state === 'active' && this.activeActivity === 'sleep' && this.isDeepSleeping) {
+        if (this.lastDisturbTs === 0 || now - this.lastDisturbTs > SLEEP_DISTURB_GAP_MS) {
+          this.disturbStreakStartTs = now;
+        }
+        this.lastDisturbTs = now;
+        const effectiveElapsed = (now - this.disturbStreakStartTs) * weight;
+        if (effectiveElapsed >= SLEEP_DISTURB_DURATION_MS) {
+          this.wakeFromSleep();
+        }
+      } else {
+        this.disturbStreakStartTs = 0;
+        this.lastDisturbTs = 0;
+      }
+    }
+
+    wakeFromSleep() {
+      if (this.activeActivity !== 'sleep') {
+        return;
+      }
+      this.isDeepSleeping = false;
+      this.disturbStreakStartTs = 0;
+      this.lastDisturbTs = 0;
+      this.updateEnergy(100);
+      this.syncStats();
+      this.interrupt(true);
+      this.scheduleNext();
     }
 
     isUserIdle() {
@@ -363,19 +396,11 @@
         return steps;
       }
 
-      // 3. User is idle / reading: curl up for a long cozy rest
-      if (this.isUserIdle() && this.lastRoutineType !== 'cozy' && (has('loaf') || has('lay') || has('sleep'))) {
+      // 3. User is idle / reading: curl up and sleep until disturbed for quite some time
+      if (this.isUserIdle() && has('sleep')) {
         this.lastRoutineType = 'cozy';
-        const steps = [];
-        if (has('knead') && Math.random() < 0.4) steps.push({ name: 'knead', durationMs: 4000 });
-        if (has('loaf') && Math.random() < 0.45) {
-          steps.push({ name: 'loaf', durationMs: rand(9000, 14000) });
-        } else if (has('lay') && Math.random() < 0.55) {
-          steps.push({ name: 'lay', durationMs: rand(8000, 13000) });
-        } else if (has('sleep')) {
-          steps.push({ name: 'sleep', durationMs: rand(11000, 16000) });
-        }
-        return steps;
+        this.isDeepSleeping = true;
+        return [{ name: 'sleep', durationMs: 0 }];
       }
 
       // 4. Only playful right after user interaction (petting/playing)
@@ -505,6 +530,9 @@
     interrupt(clearActivity = true) {
       this.clearTimer();
       this.routineQueue = [];
+      this.isDeepSleeping = false;
+      this.disturbStreakStartTs = 0;
+      this.lastDisturbTs = 0;
       if (this.state === 'active') {
         this.activeActivity = null;
         this.state = 'idle';
@@ -534,10 +562,13 @@
         return;
       }
       const elapsed = Date.now() - (activity.startedAt || 0);
-      const remainingMs = (activity.durationMs || 0) - elapsed;
-      if (remainingMs < 450) {
+      const remainingMs = activity.durationMs === 0 ? 0 : (activity.durationMs || 0) - elapsed;
+      if (activity.durationMs !== 0 && remainingMs < 450) {
         this.triggerNow();
         return;
+      }
+      if (activity.name === 'sleep' && activity.durationMs === 0) {
+        this.isDeepSleeping = true;
       }
       const match = this.activities.find((a) => a.name === activity.name && (typeof a.isAvailable !== 'function' || a.isAvailable()));
       if (!match) {

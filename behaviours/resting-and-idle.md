@@ -11,11 +11,11 @@ Resting behaviours restore `energy` and keep the cat calm and unobtrusive while 
 - **Priority**: `IDLE` (`1`).
 
 ## `sleep`
-- **Purpose**: Deep rest triggered when `energy <= 35`, during user idle (`18s+`), or in lazy nap routines (`10–18s`).
+- **Purpose**: Deep rest triggered when `energy <= 35` (`12–18s`), during user idle (`18s+`, sleeps continuously until disturbed), or in lazy nap routines (`10–15s`).
 - **White Kitty**: `12` PNG frames @ `6` fps (`loop: true`), curled sleeping cat with bobbing pixel heart.
 - **Orange Tabby**: `6` SVG frames @ `4` fps (`loop: true`).
-- **Effects**: Displays `'zZ'` mood bubble; restores `energy` to `100` on completion.
-- **Interruption**: Protected from normal cursor chasing; poking close (`<= 110px`) has a `25%` chance to trigger `triggerAngryAtCursor`.
+- **Effects**: Displays `'zZ'` mood bubble; restores `energy` to `100` on completion/wake.
+- **Interruption**: Protected from normal cursor chasing. During idle deep sleep, casual mouse/keyboard activity does not wake her immediately—she stays asleep until directly clicked/dragged/fed or continuously disturbed for `5s` (activity gaps `< 1.5s`; hovering within `110px` builds disturbance at `2x` speed).
 
 ## `lay` (Sploot)
 - **Purpose**: Cozy belly-down lounging pose with splayed paws and wagging tail.

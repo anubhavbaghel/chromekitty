@@ -204,9 +204,9 @@
       this.renderer.setPosition({ x: current.x, y });
     }
 
-    handleUserActivity() {
+    handleUserActivity(weight = 1) {
       if (this.behaviorScheduler && typeof this.behaviorScheduler.noteUserActivity === 'function') {
-        this.behaviorScheduler.noteUserActivity();
+        this.behaviorScheduler.noteUserActivity(weight);
       }
     }
 
@@ -303,6 +303,10 @@
         const pos = this.renderer.getPosition();
         const dist = Math.hypot(e.clientX - (pos.x + 60), e.clientY - (pos.y + 60));
         if (this.behaviorScheduler.activeActivity === 'sleep' && dist <= 110) {
+          if (this.behaviorScheduler.isDeepSleeping) {
+            this.handleUserActivity(2);
+            return;
+          }
           this.lastCuriosityTrigger = now;
           if (Math.random() < 0.25 && typeof this.animationController.triggerAngryAtCursor === 'function') {
             this.behaviorScheduler.interrupt(true);

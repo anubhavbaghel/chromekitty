@@ -487,7 +487,9 @@
         if (!options.isResume && this.onActivityChange) {
           this.onActivityChange({ name, startedAt: Date.now(), durationMs, dir: 1 });
         }
-        this.autonomousTimerId = setTimeout(finish, durationMs);
+        if (durationMs > 0) {
+          this.autonomousTimerId = setTimeout(finish, durationMs);
+        }
         return true;
       }
 

@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.96] - 2026-12-11
+### Improved
+- `content/behavior-scheduler.js`, `content/animation-controller.js`, `content/interaction-controller.js`: When the user is idle for `18s+`, the cat now enters continuous deep sleep (`durationMs: 0`) and stays asleep until directly interacted with or continuously disturbed for `5s` (activity gaps `< 1.5s`; close cursor proximity within `110px` counts at `2x` speed).
+
 ## [0.2.95] - 2026-12-11
 ### Removed
 - Removed `slow_blink` and `double_blink` sprites (`assets/sprites/white/slow_blink/`, `assets/sprites/white/double_blink/`) and all references from `animation-registry.js`, `animation-controller.js`, `interaction-controller.js`, `popup/popup.html`, and `behaviours/`.
