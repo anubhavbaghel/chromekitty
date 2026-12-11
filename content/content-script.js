@@ -235,9 +235,14 @@
           if (behaviorScheduler) {
             behaviorScheduler.interrupt(true);
           }
-          void animationController.chaseToBowl(msg.animation, () => {
-            if (behaviorScheduler) {
-              behaviorScheduler.scheduleNext();
+          if (typeof animationController.playSound === 'function') {
+            animationController.playSound(msg.animation === 'eat' ? 'crunch' : 'chime');
+          }
+          void animationController.playAutonomous(msg.animation, {
+            onComplete: () => {
+              if (behaviorScheduler) {
+                behaviorScheduler.scheduleNext();
+              }
             }
           });
         } else {

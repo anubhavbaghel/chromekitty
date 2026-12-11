@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.94] - 2026-12-11
+### Changed
+- `content/content-script.js`: Clicking **Feed** (`eat`) or **Milk** (`drink`) in the popup now plays the animation immediately at the cat's current position without spawning the independent bowl.
+
 ## [0.2.93] - 2026-12-11
 ### Fixed
 - `content/interaction-controller.js`: Fixed Play Mode ignoring the cursor while or right after showing expressions (such as `'♥'` on catch/loaf) by reducing the Play Mode re-trigger cooldown from `2500ms` to `400ms` and allowing Play Mode to wake/interrupt resting states (`sleep`, `lay`, `loaf`).
