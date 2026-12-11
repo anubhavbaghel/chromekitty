@@ -470,11 +470,11 @@
         play: 3400,
         scratch: 3000,
         sit: 2800,
-        eat: 7000,
+        eat: 5000,
         lay: 3800,
         knead: 4600,
         loaf: 5800,
-        drink: 7000
+        drink: 5000
       };
 
       if (timedDurations[name]) {

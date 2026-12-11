@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.102] - 2026-12-11
+### Changed
+- `content/animation-controller.js` & `content/behavior-scheduler.js`: Set both **Feed** (`eat`) and **Milk** (`drink`) animation durations to `5000ms` (`5s`).
+
 ## [0.2.101] - 2026-12-11
 ### Changed
 - `content/animation-controller.js` & `content/behavior-scheduler.js`: Set both **Feed** (`eat`) and **Milk** (`drink`) animation durations to `7000ms` (`7s`).
