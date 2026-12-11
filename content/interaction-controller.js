@@ -289,7 +289,8 @@
         return;
       }
 
-      if (now - this.lastProximityCheck < 120 || now - this.lastCuriosityTrigger < 2500) {
+      const triggerCooldownMs = isPlayModeOn ? 400 : 2500;
+      if (now - this.lastProximityCheck < 120 || now - this.lastCuriosityTrigger < triggerCooldownMs) {
         return;
       }
       this.lastProximityCheck = now;
@@ -298,7 +299,7 @@
         this.renderer.hideLaserDot();
       }
 
-      if (this.behaviorScheduler && ['sleep', 'lay', 'loaf'].includes(this.behaviorScheduler.activeActivity)) {
+      if (!isPlayModeOn && this.behaviorScheduler && ['sleep', 'lay', 'loaf'].includes(this.behaviorScheduler.activeActivity)) {
         const pos = this.renderer.getPosition();
         const dist = Math.hypot(e.clientX - (pos.x + 60), e.clientY - (pos.y + 60));
         if (this.behaviorScheduler.activeActivity === 'sleep' && dist <= 110) {

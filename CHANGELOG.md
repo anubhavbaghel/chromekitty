@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.93] - 2026-12-11
+### Fixed
+- `content/interaction-controller.js`: Fixed Play Mode ignoring the cursor while or right after showing expressions (such as `'♥'` on catch/loaf) by reducing the Play Mode re-trigger cooldown from `2500ms` to `400ms` and allowing Play Mode to wake/interrupt resting states (`sleep`, `lay`, `loaf`).
+
 ## [0.2.92] - 2026-12-11
 ### Removed
 - Removed the `groom` animation sprites (`assets/sprites/white/groom/`) and all `groom` references from `animation-registry.js`, `animation-controller.js`, `behavior-scheduler.js`, `content-script.js`, `popup/popup.html` (test option & **Brush** button), `popup/popup.js`, `popup/popup.css`, and `behaviours/`.
