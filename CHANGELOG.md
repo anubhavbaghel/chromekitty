@@ -6,6 +6,11 @@ All notable changes to Chrome Kitty will be documented in this file.
 ### Fixed
 - White Kitty `slow_blink` & `double_blink` frame cutouts re-aligned (ink bbox `minX`/`minY` normalized to frame 1) to stop the cat drifting on the x-axis during blink animations.
 
+## [0.2.87] - 2026-12-11
+### Fixed
+- `content/content-script.js`: Added `changes.laserEnabled` and `changes.sfxEnabled` to `chrome.storage.onChanged` lifecycle handling, synced `setLaserEnabled` in `applySettings()`, and hid the laser dot when disabled.
+- `content/interaction-controller.js`: Made Laser Toy work anywhere on the viewport (at the cat's floor height `getLaserY()`), kept the laser dot visible continuously while enabled, and replaced the 8s lockout with a responsive `1.2s` post-pounce cooldown.
+
 ## [0.2.86] - 2026-12-11
 ### Removed
 - Removed White Kitty `hop` animation (`assets/sprites/white/hop/`, `WHITE_OVERRIDES`, `popup/popup.html`, `content/content-script.js`) and updated White Kitty fallbacks in `content/animation-controller.js` and `behaviours/locomotion-and-perching.md`.

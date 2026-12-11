@@ -251,13 +251,16 @@
       }
 
       const now = performance.now();
+      const isLaserOn = Boolean(this.behaviorScheduler && this.behaviorScheduler.laserEnabled);
+
+      if (isLaserOn && typeof this.renderer.showLaserDot === 'function') {
+        this.renderer.showLaserDot(e.clientX, this.getLaserY());
+      }
+
       if (this.animationController.isChasing) {
-        if (now - this.lastProximityCheck >= 120 && e.clientY >= window.innerHeight - 300) {
+        if (now - this.lastProximityCheck >= 120 && (isLaserOn || e.clientY >= window.innerHeight - 300)) {
           this.lastProximityCheck = now;
-          if (this.behaviorScheduler && this.behaviorScheduler.laserEnabled) {
-            if (typeof this.renderer.showLaserDot === 'function') {
-              this.renderer.showLaserDot(e.clientX, this.getLaserY());
-            }
+          if (isLaserOn) {
             this.animationController.chaseToLaser(e.clientX - 60);
           } else {
             this.animationController.chaseToX(e.clientX - 60);
@@ -266,34 +269,29 @@
         return;
       }
 
+      if (isLaserOn) {
+        if (now - this.lastProximityCheck < 180 || now - this.lastCuriosityTrigger < 1200) {
+          return;
+        }
+        this.lastProximityCheck = now;
+        const pos = this.renderer.getPosition();
+        if (Math.abs(e.clientX - (pos.x + 60)) > 36 && typeof this.animationController.chaseToLaser === 'function') {
+          this.behaviorScheduler.interrupt(true);
+          this.lastCuriosityTrigger = now;
+          void this.animationController.chaseToLaser(e.clientX - 60, () => {
+            this.lastCuriosityTrigger = performance.now();
+            if (this.behaviorScheduler) {
+              this.behaviorScheduler.scheduleNext();
+            }
+          });
+        }
+        return;
+      }
+
       if (now - this.lastProximityCheck < 250 || now - this.lastCuriosityTrigger < 8000) {
         return;
       }
       this.lastProximityCheck = now;
-
-      if (this.behaviorScheduler && this.behaviorScheduler.laserEnabled) {
-        // Laser toy mode: keep the glowing dot at the cat's height when cursor is in the lower zone
-        if (e.clientY >= window.innerHeight - 280) {
-          if (typeof this.renderer.showLaserDot === 'function') {
-            this.renderer.showLaserDot(e.clientX, this.getLaserY());
-          }
-          this.behaviorScheduler.interrupt(true);
-          this.lastCuriosityTrigger = now;
-          if (typeof this.animationController.chaseToLaser === 'function') {
-            void this.animationController.chaseToLaser(e.clientX - 60, () => {
-              if (typeof this.renderer.hideLaserDot === 'function') {
-                this.renderer.hideLaserDot();
-              }
-              if (this.behaviorScheduler) {
-                this.behaviorScheduler.scheduleNext();
-              }
-            });
-          }
-        } else if (typeof this.renderer.hideLaserDot === 'function') {
-          this.renderer.hideLaserDot();
-        }
-        return;
-      }
 
       if (typeof this.renderer.hideLaserDot === 'function') {
         this.renderer.hideLaserDot();

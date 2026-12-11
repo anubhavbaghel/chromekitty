@@ -69,6 +69,9 @@
     if (behaviorScheduler) {
       behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
     }
+    if (!settings.laserEnabled && renderer && typeof renderer.hideLaserDot === 'function') {
+      renderer.hideLaserDot();
+    }
     interactionController = new InteractionController(
       renderer,
       animationController,
@@ -135,6 +138,9 @@
       behaviorScheduler.setEnergy(settings.energy);
       behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
     }
+    if (!settings.laserEnabled && renderer && typeof renderer.hideLaserDot === 'function') {
+      renderer.hideLaserDot();
+    }
     if (globalThis.ChromeKittyAudio) {
       globalThis.ChromeKittyAudio.setEnabled(Boolean(settings.sfxEnabled));
     }
@@ -166,6 +172,8 @@
         changes.enabled ||
         changes.visible ||
         changes.character ||
+        changes.laserEnabled ||
+        changes.sfxEnabled ||
         (changes.position && changes.position.newValue === null)
       );
       if (!hasLifecycleChange && !document.hidden) {
