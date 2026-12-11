@@ -207,7 +207,9 @@
         }
         animationController.cancelAutonomous(true);
         animationController.isTestLoop = true;
-        if (animationController.spriteRenderer) {
+        if (msg.animation === 'run' || msg.animation === 'stalk') {
+          void animationController.playAutonomous(msg.animation, { durationMs: 600000 });
+        } else if (animationController.spriteRenderer) {
           void animationController.spriteRenderer.play(msg.animation, { loop: true, force: true });
         }
         return;

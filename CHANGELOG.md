@@ -6,6 +6,10 @@ All notable changes to Chrome Kitty will be documented in this file.
 ### Fixed
 - White Kitty `slow_blink` & `double_blink` frame cutouts re-aligned (ink bbox `minX`/`minY` normalized to frame 1) to stop the cat drifting on the x-axis during blink animations.
 
+## [0.2.88] - 2026-12-11
+### Fixed
+- `content/content-script.js`: Testing `run` or `stalk` from the popup now moves the cat across the viewport floor (bouncing at edges) instead of running in place.
+
 ## [0.2.87] - 2026-12-11
 ### Fixed
 - `content/content-script.js`: Added `changes.laserEnabled` and `changes.sfxEnabled` to `chrome.storage.onChanged` lifecycle handling, synced `setLaserEnabled` in `applySettings()`, and hid the laser dot when disabled.
