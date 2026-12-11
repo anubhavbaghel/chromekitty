@@ -213,7 +213,8 @@
           } else {
             this.playSound('meow');
           }
-          this.spriteRenderer.play(isRapid ? 'jump' : 'paw', {
+          const rapidAnim = this.character === 'white' ? 'idle' : 'jump';
+          this.spriteRenderer.play(isRapid ? rapidAnim : 'paw', {
             force: true,
             onComplete: () => {
               if (this.running) {
@@ -398,7 +399,8 @@
               }, 650);
               return;
             } else if (variation === 'prance') {
-              this.spriteRenderer.play('jump', {
+              const pranceAnim = this.character === 'white' ? 'run' : 'jump';
+              this.spriteRenderer.play(pranceAnim, {
                 loop: false,
                 force: true,
                 onComplete: () => {
@@ -468,12 +470,11 @@
         play: 3400,
         scratch: 3000,
         sit: 2800,
-        eat: 3600,
+        eat: 5000,
         lay: 3800,
-        groom: 4200,
         knead: 4600,
         loaf: 5800,
-        drink: 3800
+        drink: 5000
       };
 
       if (timedDurations[name]) {
@@ -486,12 +487,24 @@
         if (!options.isResume && this.onActivityChange) {
           this.onActivityChange({ name, startedAt: Date.now(), durationMs, dir: 1 });
         }
-        this.autonomousTimerId = setTimeout(finish, durationMs);
+        if (durationMs > 0) {
+          this.autonomousTimerId = setTimeout(finish, durationMs);
+        }
         return true;
       }
 
       if (!options.isResume && this.onActivityChange) {
         this.onActivityChange({ name, startedAt: Date.now(), durationMs: 1200, dir: 1 });
+      }
+      if (name === 'jump' && this.renderer) {
+        const pos = this.renderer.getPosition();
+        const dir = typeof options.dir === 'number'
+          ? (options.dir < 0 ? -1 : 1)
+          : (pos.x > window.innerWidth * 0.55
+            ? -1
+            : (pos.x < window.innerWidth * 0.45 ? 1 : (Math.random() < 0.5 ? -1 : 1)));
+        this.currentFacing = dir < 0 ? 'left' : 'right';
+        this.renderer.setFacing(this.currentFacing);
       }
       const played = await this.spriteRenderer.play(name, {
         loop: false,
@@ -518,34 +531,43 @@
       return centerX;
     }
 
-    async chaseToBowl(action) {
+    async chaseToBowl(action, onDone) {
       if (!this.running || this.interacting || !this.usingSprites || !this.spriteRenderer || !this.renderer) {
+        if (typeof onDone === 'function') onDone();
         return false;
       }
 
       const centerX = await this.spawnBowl(action);
       if (centerX === null) {
+        if (typeof onDone === 'function') onDone();
         return false;
       }
 
-      const lookPlayed = await this.playAutonomous('look');
-      if (!lookPlayed) {
-        return false;
+      if (typeof this.renderer.showBubble === 'function') {
+        this.renderer.showBubble(action === 'drink' ? '💧' : '🐟', 1200);
       }
 
-      this.chaseToX(centerX, () => {
+      const moveAnim = this.character === 'white' ? 'run' : 'walk';
+      const startedChase = await this.chaseToX(centerX, () => {
         if (typeof this.renderer.hideBowl === 'function') {
           this.renderer.hideBowl();
         }
         this.playSound(action === 'eat' ? 'crunch' : 'chime');
         this.playAutonomous(action, {
           onComplete: () => {
-            if (this.running && !this.interacting) {
-              void this.playAutonomous('groom');
+            if (typeof onDone === 'function') {
+              onDone();
             }
           }
         });
-      }, { animName: 'walk' });
+      }, { animName: moveAnim });
+
+      if (!startedChase) {
+        if (typeof this.renderer.hideBowl === 'function') {
+          this.renderer.hideBowl();
+        }
+        return this.playAutonomous(action, { onComplete: onDone });
+      }
 
       return true;
     }
@@ -564,12 +586,14 @@
 
       if (this.isChasing) {
         this.chaseTargetX = clampedTarget;
+        this.chaseUpdatedTs = performance.now();
         return true;
       }
 
       this.clearAutonomousHandles(true);
       this.isChasing = true;
       this.chaseTargetX = clampedTarget;
+      this.chaseUpdatedTs = performance.now();
 
       if (typeof this.renderer.showBubble === 'function') {
         this.renderer.showBubble('!', 900);
@@ -599,15 +623,16 @@
         const dt = Math.min(now - lastTs, 100) / 1000;
         lastTs = now;
         const diff = this.chaseTargetX - x;
-        const elapsed = now - startTs;
+        const elapsed = now - (this.chaseUpdatedTs || startTs);
 
-        if (Math.abs(diff) <= 28 || elapsed >= 4000) {
+        if (Math.abs(diff) <= 28 || elapsed >= 10000) {
+          const jumpDir = diff === 0 ? (this.currentFacing === 'left' ? -1 : 1) : (diff < 0 ? -1 : 1);
           this.isChasing = false;
           this.clearAutonomousHandles(true);
           if (typeof this.renderer.showBubble === 'function') {
             this.renderer.showBubble('!', 900);
           }
-          void this.playAutonomous('jump');
+          void this.playAutonomous(this.character === 'white' ? 'idle' : 'jump', { dir: jumpDir });
           if (typeof onLanded === 'function') {
             onLanded();
           }
@@ -637,12 +662,14 @@
 
       if (this.isChasing) {
         this.chaseTargetX = clampedTarget;
+        this.chaseUpdatedTs = performance.now();
         return true;
       }
 
       this.clearAutonomousHandles(true);
       this.isChasing = true;
       this.chaseTargetX = clampedTarget;
+      this.chaseUpdatedTs = performance.now();
 
       if (typeof this.renderer.showBubble === 'function') {
         this.renderer.showBubble('!', 900);
@@ -670,23 +697,40 @@
         lastTs = now;
 
         const diff = this.chaseTargetX - x;
-        if (Math.abs(diff) <= 28 || now - startTs >= 2600) {
+        if (Math.abs(diff) <= 28 || now - (this.chaseUpdatedTs || startTs) >= 8000) {
+          const catchFacing = this.currentFacing;
           this.clearAutonomousHandles(true);
+          this.currentFacing = catchFacing;
+          if (this.renderer && typeof this.renderer.setFacing === 'function') {
+            this.renderer.setFacing(catchFacing);
+          }
+          if (this.onPositionSync) {
+            this.onPositionSync({ x, y }, catchFacing);
+          }
           if (typeof this.renderer.showBubble === 'function') {
             this.renderer.showBubble('♥', 1100);
           }
-          this.spriteRenderer.play('paw', {
-            loop: false,
-            force: true,
-            onComplete: () => {
-              if (this.running && !this.interacting) {
-                this.spriteRenderer.play('idle', { force: true });
-              }
-              if (typeof onCaught === 'function') {
-                onCaught();
-              }
+          const finishCatch = () => {
+            if (this.running && !this.interacting) {
+              this.spriteRenderer.play('idle', { force: true });
             }
-          });
+            if (typeof onCaught === 'function') {
+              onCaught();
+            }
+          };
+          if (this.character === 'white') {
+            finishCatch();
+          } else {
+            void this.spriteRenderer.play('paw', {
+              loop: false,
+              force: true,
+              onComplete: finishCatch
+            }).then((playedCatch) => {
+              if (!playedCatch) {
+                finishCatch();
+              }
+            });
+          }
           return;
         }
 
@@ -789,7 +833,7 @@
       const floorY = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : pos.y;
       this.renderer.setPosition({ x: pos.x, y: floorY - 80 });
 
-      const played = await this.spriteRenderer.play('jump', {
+      const played = await this.spriteRenderer.play(this.character === 'white' ? 'run' : 'jump', {
         loop: false,
         force: true,
         onComplete: () => {
@@ -834,7 +878,7 @@
       }
 
       if (this.usingSprites && this.spriteRenderer) {
-        this.spriteRenderer.play('jump', { loop: false, force: true });
+        this.spriteRenderer.play(this.character === 'white' ? 'idle' : 'jump', { loop: false, force: true });
       }
 
       let y = pos.y;

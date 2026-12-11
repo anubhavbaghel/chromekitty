@@ -16,6 +16,7 @@
     facing: 'right',
     activity: null,
     laserEnabled: false,
+    playModeEnabled: false,
     careStreak: 0
   };
 
@@ -90,6 +91,7 @@
               ? result.activity
               : null,
             laserEnabled: Boolean(result.laserEnabled),
+            playModeEnabled: Boolean(result.playModeEnabled),
             careStreak: typeof result.careStreak === 'number' && !Number.isNaN(result.careStreak)
               ? Math.max(0, Math.floor(result.careStreak))
               : 0

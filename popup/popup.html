@@ -41,6 +41,43 @@
 
       <div class="control-row">
         <div class="control-info">
+          <span class="control-label">Kitty Coat</span>
+          <span class="control-desc">Choose your pet</span>
+        </div>
+        <div class="cat-picker" role="group" aria-label="Kitty Coat">
+          <button type="button" class="cat-btn" id="btn-cat-orange" data-character="orange">
+            <span class="cat-swatch cat-swatch-orange"></span>Orange
+          </button>
+          <button type="button" class="cat-btn" id="btn-cat-white" data-character="white">
+            <span class="cat-swatch cat-swatch-white"></span>White
+          </button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <div class="control-info">
+          <span class="control-label">Laser Toy</span>
+          <span class="control-desc">Cat hunts the cursor</span>
+        </div>
+        <label class="pixel-toggle">
+          <input type="checkbox" id="toggle-laser">
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+
+      <div class="control-row">
+        <div class="control-info">
+          <span class="control-label">Play Mode</span>
+          <span class="control-desc">Cat chases your cursor</span>
+        </div>
+        <label class="pixel-toggle">
+          <input type="checkbox" id="toggle-play-mode">
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+
+      <div class="control-row">
+        <div class="control-info">
           <span class="control-label">Sound</span>
           <span class="control-desc">Meow, purr &amp; chimes</span>
         </div>
@@ -54,9 +91,64 @@
         <span class="status-label">Animation Status</span>
         <span class="status-badge" id="animation-status">Idle &amp; Blinking</span>
       </div>
+
+      <div class="needs-box">
+        <div class="needs-header">
+          <span class="needs-title">Needs &amp; Bond</span>
+          <span class="bond-badge" id="bond-status">Bond: Stray (0 XP)</span>
+        </div>
+        <div class="need-row">
+          <span class="need-label">Energy</span>
+          <div class="need-track">
+            <div class="need-fill need-energy" id="bar-energy" style="width: 100%;"></div>
+          </div>
+          <span class="need-val" id="val-energy">100</span>
+        </div>
+        <div class="need-row">
+          <span class="need-label">Fullness</span>
+          <div class="need-track">
+            <div class="need-fill need-fullness" id="bar-fullness" style="width: 100%;"></div>
+          </div>
+          <span class="need-val" id="val-fullness">100</span>
+        </div>
+        <div class="need-row">
+          <span class="need-label">Happiness</span>
+          <div class="need-track">
+            <div class="need-fill need-happiness" id="bar-happiness" style="width: 100%;"></div>
+          </div>
+          <span class="need-val" id="val-happiness">100</span>
+        </div>
+        <div class="need-row">
+          <span class="need-label">Clean</span>
+          <div class="need-track">
+            <div class="need-fill need-hygiene" id="bar-hygiene" style="width: 100%;"></div>
+          </div>
+          <span class="need-val" id="val-hygiene">100</span>
+        </div>
+      </div>
+
+      <div class="control-row test-row">
+        <select id="test-animation-select" class="pixel-select" aria-label="Test animation">
+          <option value="idle">idle</option>
+          <option value="sleep">sleep</option>
+          <option value="run">run</option>
+          <option value="stalk">stalk</option>
+          <option value="scratch">scratch</option>
+          <option value="eat">eat</option>
+          <option value="drink">drink</option>
+          <option value="lay">lay</option>
+          <option value="loaf">loaf</option>
+        </select>
+        <button type="button" id="btn-test-anim" class="pixel-btn pixel-btn-sm">Test</button>
+      </div>
     </main>
 
     <footer class="popup-footer">
+      <div class="care-grid">
+        <button type="button" id="btn-feed" class="pixel-btn pixel-btn-care">Feed</button>
+        <button type="button" id="btn-drink" class="pixel-btn pixel-btn-care">Milk</button>
+        <button type="button" id="btn-play" class="pixel-btn pixel-btn-care">Play</button>
+      </div>
       <button type="button" id="btn-reset-pos" class="pixel-btn pixel-btn-alt">Reset Pos</button>
     </footer>
   </div>

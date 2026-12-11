@@ -204,9 +204,9 @@
       this.renderer.setPosition({ x: current.x, y });
     }
 
-    handleUserActivity() {
+    handleUserActivity(weight = 1) {
       if (this.behaviorScheduler && typeof this.behaviorScheduler.noteUserActivity === 'function') {
-        this.behaviorScheduler.noteUserActivity();
+        this.behaviorScheduler.noteUserActivity(weight);
       }
     }
 
@@ -234,6 +234,13 @@
       }
     }
 
+    getLaserY() {
+      const floorY = typeof this.renderer.getFloorY === 'function'
+        ? this.renderer.getFloorY()
+        : this.renderer.getPosition().y;
+      return floorY + 96;
+    }
+
     handleCursorProximity(e) {
       this.handleUserActivity();
       if (this.isPointerDown || this.isDragging || document.hidden) {
@@ -244,51 +251,65 @@
       }
 
       const now = performance.now();
+      const isLaserOn = Boolean(this.behaviorScheduler && this.behaviorScheduler.laserEnabled);
+      const isPlayModeOn = Boolean(this.behaviorScheduler && this.behaviorScheduler.playModeEnabled);
+
+      if (isLaserOn && typeof this.renderer.showLaserDot === 'function') {
+        this.renderer.showLaserDot(e.clientX, this.getLaserY());
+      }
+
       if (this.animationController.isChasing) {
-        if (now - this.lastProximityCheck >= 120 && e.clientY >= window.innerHeight - 300) {
+        if (now - this.lastProximityCheck >= 100 && (isLaserOn || (isPlayModeOn && e.clientY >= window.innerHeight - 380))) {
           this.lastProximityCheck = now;
-          this.animationController.chaseToX(e.clientX - 60);
+          if (isLaserOn) {
+            this.animationController.chaseToLaser(e.clientX - 60);
+          } else {
+            this.animationController.chaseToX(e.clientX - 60);
+          }
         }
         return;
       }
 
-      if (now - this.lastProximityCheck < 250 || now - this.lastCuriosityTrigger < 8000) {
+      if (isLaserOn) {
+        if (now - this.lastProximityCheck < 150 || now - this.lastCuriosityTrigger < 1200) {
+          return;
+        }
+        this.lastProximityCheck = now;
+        const pos = this.renderer.getPosition();
+        if (Math.abs(e.clientX - (pos.x + 60)) > 36 && typeof this.animationController.chaseToLaser === 'function') {
+          this.behaviorScheduler.interrupt(true);
+          this.lastCuriosityTrigger = now;
+          void this.animationController.chaseToLaser(e.clientX - 60, () => {
+            this.lastCuriosityTrigger = performance.now();
+            if (this.behaviorScheduler) {
+              if (typeof this.behaviorScheduler.onPlayActivity === 'function') {
+                this.behaviorScheduler.onPlayActivity(8);
+              }
+              this.behaviorScheduler.scheduleNext();
+            }
+          });
+        }
+        return;
+      }
+
+      const triggerCooldownMs = isPlayModeOn ? 400 : 2500;
+      if (now - this.lastProximityCheck < 120 || now - this.lastCuriosityTrigger < triggerCooldownMs) {
         return;
       }
       this.lastProximityCheck = now;
-
-      if (this.behaviorScheduler && this.behaviorScheduler.laserEnabled) {
-        // Laser toy mode: the cursor is the glowing dot; hunt it when near the bottom half
-        if (e.clientY >= window.innerHeight - 280) {
-          if (typeof this.renderer.showLaserDot === 'function') {
-            this.renderer.showLaserDot(e.clientX, e.clientY);
-          }
-          this.behaviorScheduler.interrupt(true);
-          this.lastCuriosityTrigger = now;
-          if (typeof this.animationController.chaseToLaser === 'function') {
-            void this.animationController.chaseToLaser(e.clientX - 60, () => {
-              if (typeof this.renderer.hideLaserDot === 'function') {
-                this.renderer.hideLaserDot();
-              }
-              if (this.behaviorScheduler) {
-                this.behaviorScheduler.scheduleNext();
-              }
-            });
-          }
-        } else if (typeof this.renderer.hideLaserDot === 'function') {
-          this.renderer.hideLaserDot();
-        }
-        return;
-      }
 
       if (typeof this.renderer.hideLaserDot === 'function') {
         this.renderer.hideLaserDot();
       }
 
-      if (this.behaviorScheduler && ['sleep', 'lay', 'loaf'].includes(this.behaviorScheduler.activeActivity)) {
+      if (!isPlayModeOn && this.behaviorScheduler && ['sleep', 'lay', 'loaf'].includes(this.behaviorScheduler.activeActivity)) {
         const pos = this.renderer.getPosition();
         const dist = Math.hypot(e.clientX - (pos.x + 60), e.clientY - (pos.y + 60));
         if (this.behaviorScheduler.activeActivity === 'sleep' && dist <= 110) {
+          if (this.behaviorScheduler.isDeepSleeping) {
+            this.handleUserActivity(2);
+            return;
+          }
           this.lastCuriosityTrigger = now;
           if (Math.random() < 0.25 && typeof this.animationController.triggerAngryAtCursor === 'function') {
             this.behaviorScheduler.interrupt(true);
@@ -309,9 +330,23 @@
       const dx = Math.abs(e.clientX - cx);
       const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
 
-      // Release build: static cozy pet (no cursor chasing)
-      if (dist <= 95 && dist >= 30 && (!this.behaviorScheduler || this.behaviorScheduler.state !== 'active')) {
+      if (isPlayModeOn && e.clientY >= window.innerHeight - 360 && dx >= 60 && dx <= 800 && typeof this.animationController.chaseToX === 'function') {
         this.lastCuriosityTrigger = now;
+        if (this.behaviorScheduler) {
+          this.behaviorScheduler.interrupt(true);
+        }
+        this.animationController.chaseToX(e.clientX - 60, () => {
+          this.lastCuriosityTrigger = performance.now();
+          if (this.behaviorScheduler) {
+            if (typeof this.behaviorScheduler.onPlayActivity === 'function') {
+              this.behaviorScheduler.onPlayActivity(8);
+            }
+            this.behaviorScheduler.scheduleNext();
+          }
+        });
+      } else if (dist <= 95 && dist >= 30 && this.animationController.character !== 'white' && (!this.behaviorScheduler || this.behaviorScheduler.state !== 'active')) {
+        this.lastCuriosityTrigger = now;
+        const reaction = Math.random() < 0.65 ? 'look' : 'paw';
         if (typeof this.animationController.playAutonomous === 'function') {
           this.animationController.playAutonomous(Math.random() < 0.5 ? 'slow_blink' : 'double_blink');
         }

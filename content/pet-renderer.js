@@ -48,20 +48,25 @@
       pointer-events: none;
     }
 
-    .kitty-sprite {
+    .kitty-svg {
       display: none;
+    }
+
+    .kitty-sprite {
+      display: block;
+      object-fit: contain;
     }
 
     .kitty-wrapper.is-facing-left .kitty-sprite {
       transform: scaleX(-1);
     }
 
-    .kitty-wrapper.mode-sprite .kitty-sprite {
-      display: block;
+    .kitty-wrapper.mode-svg .kitty-sprite {
+      display: none;
     }
 
-    .kitty-wrapper.mode-sprite .kitty-svg {
-      display: none;
+    .kitty-wrapper.mode-svg .kitty-svg {
+      display: block;
     }
 
     /* Eye state visibility */
@@ -251,7 +256,7 @@
       this.position = null;
     }
 
-    mount() {
+    mount(character = 'white') {
       if (this.host && document.documentElement.contains(this.host)) {
         return;
       }
@@ -281,6 +286,18 @@
       this.spriteImg.width = PET_SIZE;
       this.spriteImg.height = PET_SIZE;
       this.spriteImg.draggable = false;
+
+      if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getURL === 'function') {
+        const masterPath = character === 'white'
+          ? 'assets/sprites/white/character/master.png'
+          : 'assets/sprites/character/master-final.png';
+        this.spriteImg.src = chrome.runtime.getURL(masterPath);
+        this.spriteImg.addEventListener('error', () => {
+          if (this.wrapper) {
+            this.wrapper.classList.add('mode-svg');
+          }
+        }, { once: true });
+      }
 
       this.bubble = document.createElement('div');
       this.bubble.className = 'kitty-bubble';
@@ -457,6 +474,7 @@
       if (!this.wrapper) {
         return;
       }
+      this.wrapper.classList.toggle('mode-svg', mode === 'svg');
       this.wrapper.classList.toggle('mode-sprite', mode === 'sprite');
     }
 

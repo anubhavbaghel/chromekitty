@@ -162,15 +162,6 @@
       priority: ANIMATION_PRIORITY.IDLE,
       onComplete: null
     },
-    groom: {
-      name: 'groom',
-      frames: buildFrameList('groom', 6, 'groom', 'svg'),
-      frameCount: 6,
-      fps: 8,
-      loop: true,
-      priority: ANIMATION_PRIORITY.IDLE,
-      onComplete: null
-    },
     knead: {
       name: 'knead',
       frames: buildFrameList('knead', 6, 'knead', 'svg'),
@@ -214,42 +205,6 @@
       fps: 10,
       loop: true,
       priority: ANIMATION_PRIORITY.LOCOMOTION,
-      onComplete: null
-    },
-    sit_to_stand: {
-      name: 'sit_to_stand',
-      frames: buildFrameList('sit_to_stand', 6, 'sit_to_stand', 'svg'),
-      frameCount: 6,
-      fps: 12,
-      loop: false,
-      priority: ANIMATION_PRIORITY.AMBIENT,
-      onComplete: null
-    },
-    stand_to_sit: {
-      name: 'stand_to_sit',
-      frames: buildFrameList('stand_to_sit', 6, 'stand_to_sit', 'svg'),
-      frameCount: 6,
-      fps: 12,
-      loop: false,
-      priority: ANIMATION_PRIORITY.AMBIENT,
-      onComplete: null
-    },
-    sit_to_loaf: {
-      name: 'sit_to_loaf',
-      frames: buildFrameList('sit_to_loaf', 6, 'sit_to_loaf', 'svg'),
-      frameCount: 6,
-      fps: 12,
-      loop: false,
-      priority: ANIMATION_PRIORITY.AMBIENT,
-      onComplete: null
-    },
-    lay_to_sit: {
-      name: 'lay_to_sit',
-      frames: buildFrameList('lay_to_sit', 6, 'lay_to_sit', 'svg'),
-      frameCount: 6,
-      fps: 12,
-      loop: false,
-      priority: ANIMATION_PRIORITY.AMBIENT,
       onComplete: null
     },
     welcome: {
@@ -296,24 +251,6 @@
       loop: false,
       priority: ANIMATION_PRIORITY.AMBIENT,
       onComplete: null
-    },
-    slow_blink: {
-      name: 'slow_blink',
-      frames: buildFrameList('slow_blink', 12, 'slow_blink', 'svg'),
-      frameCount: 12,
-      fps: 10,
-      loop: false,
-      priority: ANIMATION_PRIORITY.AMBIENT,
-      onComplete: null
-    },
-    double_blink: {
-      name: 'double_blink',
-      frames: buildFrameList('double_blink', 14, 'double_blink', 'svg'),
-      frameCount: 14,
-      fps: 12,
-      loop: false,
-      priority: ANIMATION_PRIORITY.AMBIENT,
-      onComplete: null
     }
   };
 
@@ -330,21 +267,12 @@
     idle: { frameCount: 16, fps: 8 },
     run: { frameCount: 12, fps: 20 },
     sleep: { frameCount: 12, fps: 6 },
-    jump: { frameCount: 12, fps: 16 },
     scratch: { frameCount: 12, fps: 12 },
     stalk: { frameCount: 12, fps: 12 },
     eat: { frameCount: 12, fps: 10 },
     lay: { frameCount: 12, fps: 8 },
     loaf: { frameCount: 12, fps: 8 },
-    drink: { frameCount: 12, fps: 10 },
-    hop: { frameCount: 12, fps: 16 },
-    sit_to_stand: { frameCount: 12, fps: 18 },
-    stand_to_sit: { frameCount: 12, fps: 18 },
-    sit_to_loaf: { frameCount: 12, fps: 18 },
-    lay_to_sit: { frameCount: 12, fps: 18 },
-    groom: { frameCount: 40, fps: 12 },
-    slow_blink: { frameCount: 12, fps: 10 },
-    double_blink: { frameCount: 14, fps: 12 }
+    drink: { frameCount: 12, fps: 10 }
   };
 
   function getAnimation(name, character = 'orange') {

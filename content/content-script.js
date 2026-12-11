@@ -19,7 +19,7 @@
     }
 
     renderer = new PetRenderer();
-    renderer.mount();
+    renderer.mount(settings.character);
     const initialPos = settings.position
       ? { x: settings.position.x, y: renderer.getFloorY() }
       : null;
@@ -54,18 +54,24 @@
           initialBondXp: settings.bondXp,
           onStatsChange: (stats) => Storage.saveSettings(stats),
           activities: [
-            { name: 'idle', isAvailable: isWhiteSpritesReady },
-            { name: 'sleep', isAvailable: isWhiteSpritesReady },
-            { name: 'lay', isAvailable: isWhiteSpritesReady },
+            { name: 'run', isAvailable: isSpritesReady },
+            { name: 'stalk', isAvailable: isSpritesReady },
+            { name: 'sleep', isAvailable: isSpritesReady },
+            { name: 'scratch', isAvailable: isSpritesReady },
+            { name: 'eat', isAvailable: isSpritesReady },
+            { name: 'lay', isAvailable: isSpritesReady },
             { name: 'loaf', isAvailable: isWhiteSpritesReady },
-            { name: 'groom', isAvailable: isWhiteSpritesReady },
-            { name: 'slow_blink', isAvailable: isWhiteSpritesReady },
-            { name: 'double_blink', isAvailable: isWhiteSpritesReady }
+            { name: 'drink', isAvailable: isWhiteSpritesReady }
           ]
         })
       : null;
     if (behaviorScheduler) {
       behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
+      behaviorScheduler.setPlayModeEnabled(Boolean(settings.playModeEnabled));
+      behaviorScheduler.setPlayModeEnabled(Boolean(settings.playModeEnabled));
+    }
+    if (!settings.laserEnabled && renderer && typeof renderer.hideLaserDot === 'function') {
+      renderer.hideLaserDot();
     }
     interactionController = new InteractionController(
       renderer,
@@ -132,6 +138,10 @@
     if (behaviorScheduler) {
       behaviorScheduler.setEnergy(settings.energy);
       behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
+      behaviorScheduler.setPlayModeEnabled(Boolean(settings.playModeEnabled));
+    }
+    if (!settings.laserEnabled && renderer && typeof renderer.hideLaserDot === 'function') {
+      renderer.hideLaserDot();
     }
     if (globalThis.ChromeKittyAudio) {
       globalThis.ChromeKittyAudio.setEnabled(Boolean(settings.sfxEnabled));
@@ -164,6 +174,9 @@
         changes.enabled ||
         changes.visible ||
         changes.character ||
+        changes.laserEnabled ||
+        changes.playModeEnabled ||
+        changes.sfxEnabled ||
         (changes.position && changes.position.newValue === null)
       );
       if (!hasLifecycleChange && !document.hidden) {
@@ -197,7 +210,9 @@
         }
         animationController.cancelAutonomous(true);
         animationController.isTestLoop = true;
-        if (animationController.spriteRenderer) {
+        if (msg.animation === 'run' || msg.animation === 'stalk') {
+          void animationController.playAutonomous(msg.animation, { durationMs: 600000 });
+        } else if (animationController.spriteRenderer) {
           void animationController.spriteRenderer.play(msg.animation, { loop: true, force: true });
         }
         return;
@@ -209,7 +224,7 @@
       if (msg.animation === 'paw') {
         animationController.triggerInteract();
       } else {
-        if (behaviorScheduler && ['eat', 'drink', 'groom', 'play'].includes(msg.animation)) {
+        if (behaviorScheduler && ['eat', 'drink', 'play'].includes(msg.animation)) {
           if (typeof behaviorScheduler.onCare === 'function') {
             behaviorScheduler.onCare(msg.animation);
           } else if (msg.animation === 'eat') {
@@ -217,7 +232,19 @@
           }
         }
         if (msg.animation === 'eat' || msg.animation === 'drink') {
-          void animationController.chaseToBowl(msg.animation);
+          if (behaviorScheduler) {
+            behaviorScheduler.interrupt(true);
+          }
+          if (typeof animationController.playSound === 'function') {
+            animationController.playSound(msg.animation === 'eat' ? 'crunch' : 'chime');
+          }
+          void animationController.playAutonomous(msg.animation, {
+            onComplete: () => {
+              if (behaviorScheduler) {
+                behaviorScheduler.scheduleNext();
+              }
+            }
+          });
         } else {
           animationController.playAutonomous(msg.animation);
         }
