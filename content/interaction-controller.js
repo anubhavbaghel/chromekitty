@@ -258,7 +258,7 @@
       }
 
       if (this.animationController.isChasing) {
-        if (now - this.lastProximityCheck >= 120 && (isLaserOn || e.clientY >= window.innerHeight - 300)) {
+        if (now - this.lastProximityCheck >= 100 && (isLaserOn || e.clientY >= window.innerHeight - 380)) {
           this.lastProximityCheck = now;
           if (isLaserOn) {
             this.animationController.chaseToLaser(e.clientX - 60);
@@ -270,7 +270,7 @@
       }
 
       if (isLaserOn) {
-        if (now - this.lastProximityCheck < 180 || now - this.lastCuriosityTrigger < 1200) {
+        if (now - this.lastProximityCheck < 150 || now - this.lastCuriosityTrigger < 1200) {
           return;
         }
         this.lastProximityCheck = now;
@@ -288,7 +288,7 @@
         return;
       }
 
-      if (now - this.lastProximityCheck < 250 || now - this.lastCuriosityTrigger < 8000) {
+      if (now - this.lastProximityCheck < 120 || now - this.lastCuriosityTrigger < 2500) {
         return;
       }
       this.lastProximityCheck = now;
@@ -321,7 +321,7 @@
       const dx = Math.abs(e.clientX - cx);
       const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
 
-      if (e.clientY >= window.innerHeight - 280 && dx >= 70 && dx <= 450 && typeof this.animationController.chaseToX === 'function') {
+      if (e.clientY >= window.innerHeight - 360 && dx >= 60 && dx <= 800 && typeof this.animationController.chaseToX === 'function') {
         this.lastCuriosityTrigger = now;
         if (this.behaviorScheduler) {
           this.behaviorScheduler.interrupt(true);
@@ -334,7 +334,9 @@
         });
       } else if (dist <= 95 && dist >= 30 && (!this.behaviorScheduler || this.behaviorScheduler.state !== 'active')) {
         this.lastCuriosityTrigger = now;
-        const reaction = Math.random() < 0.65 ? 'look' : 'paw';
+        const reaction = this.animationController.character === 'white'
+          ? (Math.random() < 0.5 ? 'slow_blink' : 'double_blink')
+          : (Math.random() < 0.65 ? 'look' : 'paw');
         if (typeof this.animationController.playAutonomous === 'function') {
           this.animationController.playAutonomous(reaction);
         }

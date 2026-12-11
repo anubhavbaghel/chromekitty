@@ -684,20 +684,34 @@
 
         const diff = this.chaseTargetX - x;
         if (Math.abs(diff) <= 28 || now - startTs >= 2600) {
+          const catchFacing = this.currentFacing;
           this.clearAutonomousHandles(true);
+          this.currentFacing = catchFacing;
+          if (this.renderer && typeof this.renderer.setFacing === 'function') {
+            this.renderer.setFacing(catchFacing);
+          }
+          if (this.onPositionSync) {
+            this.onPositionSync({ x, y }, catchFacing);
+          }
           if (typeof this.renderer.showBubble === 'function') {
             this.renderer.showBubble('♥', 1100);
           }
-          this.spriteRenderer.play('paw', {
+          const finishCatch = () => {
+            if (this.running && !this.interacting) {
+              this.spriteRenderer.play('idle', { force: true });
+            }
+            if (typeof onCaught === 'function') {
+              onCaught();
+            }
+          };
+          const catchAnim = this.character === 'white' ? 'slow_blink' : 'paw';
+          void this.spriteRenderer.play(catchAnim, {
             loop: false,
             force: true,
-            onComplete: () => {
-              if (this.running && !this.interacting) {
-                this.spriteRenderer.play('idle', { force: true });
-              }
-              if (typeof onCaught === 'function') {
-                onCaught();
-              }
+            onComplete: finishCatch
+          }).then((playedCatch) => {
+            if (!playedCatch) {
+              finishCatch();
             }
           });
           return;

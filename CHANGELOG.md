@@ -6,6 +6,11 @@ All notable changes to Chrome Kitty will be documented in this file.
 ### Fixed
 - White Kitty `slow_blink` & `double_blink` frame cutouts re-aligned (ink bbox `minX`/`minY` normalized to frame 1) to stop the cat drifting on the x-axis during blink animations.
 
+## [0.2.89] - 2026-12-11
+### Fixed
+- `content/animation-controller.js`: Fixed `chaseToX()` getting stuck after catching the cursor for White Kitty (replaced removed `paw` with `slow_blink` + guaranteed `finishCatch()` fallback and `onPositionSync`).
+- `content/interaction-controller.js`: Made Cursor Proximity Chase more responsive and consistent (`2.5s` cooldown, `60–800px` horizontal range, bottom `360px` zone, and White-safe blink reactions).
+
 ## [0.2.88] - 2026-12-11
 ### Fixed
 - `content/content-script.js`: Testing `run` or `stalk` from the popup now moves the cat across the viewport floor (bouncing at edges) instead of running in place.
