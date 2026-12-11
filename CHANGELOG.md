@@ -2,6 +2,13 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [1.1.0] - 2026-12-11
+### Release
+- **White Kitty Only**: Removed the Orange Kitty coat option and locked character to White Kitty (`shared/storage.js`, `popup/popup.html`, `popup/popup.js`).
+- **Sound On by Default**: Enabled `sfxEnabled: true` by default in `shared/storage.js` with the popup Sound toggle to turn it off.
+- **Clean Release Popup**: Removed the Animation Status box and animation testing controls (`#test-animation-select`, `#btn-test-anim`) from `popup/popup.html` and `popup/popup.js`.
+- Includes all `beta` improvements through `0.2.104` (Play Mode, Laser Toy height/priority fixes, in-place Feed/Milk, continuous idle sleep with sustained-disturbance wake, prominent `lay`, energy balance, and instant master-image mount).
+
 ## [0.2.104] - 2026-12-11
 ### Fixed
 - `content/pet-renderer.js`: Hid `.kitty-svg` by default (`display: none`) and made `.kitty-sprite` visible by default (`display: block`), only showing the fallback SVG when `mode-svg` is explicitly activated.

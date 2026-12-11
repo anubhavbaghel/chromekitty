@@ -12,7 +12,7 @@
     happiness: 80,
     bondXp: 0,
     lastUpdatedAt: 0,
-    sfxEnabled: false,
+    sfxEnabled: true,
     facing: 'right',
     activity: null,
     laserEnabled: false,
@@ -73,7 +73,6 @@
             enabled: Boolean(result.enabled),
             visible: Boolean(result.visible),
             character: 'white',
-            laserEnabled: false,
             position: result.position && typeof result.position.x === 'number' && typeof result.position.y === 'number'
               ? { x: result.position.x, y: result.position.y }
               : null,

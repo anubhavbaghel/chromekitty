@@ -5,7 +5,6 @@
 
   const enabledToggle = document.getElementById('toggle-enabled');
   const visibleToggle = document.getElementById('toggle-visible');
-  const statusBadge = document.getElementById('animation-status');
   const resetPosBtn = document.getElementById('btn-reset-pos');
   const feedBtn = document.getElementById('btn-feed');
   const drinkBtn = document.getElementById('btn-drink');
@@ -13,9 +12,6 @@
   const laserToggle = document.getElementById('toggle-laser');
   const playModeToggle = document.getElementById('toggle-play-mode');
   const soundToggle = document.getElementById('toggle-sound');
-  const testSelect = document.getElementById('test-animation-select');
-  const testBtn = document.getElementById('btn-test-anim');
-  const catButtons = document.querySelectorAll('.cat-btn');
   const bondStatus = document.getElementById('bond-status');
   const barEnergy = document.getElementById('bar-energy');
   const barFullness = document.getElementById('bar-fullness');
@@ -58,24 +54,6 @@
       soundToggle.checked = Boolean(settings.sfxEnabled);
     }
 
-    const activeChar = settings.character === 'white' ? 'white' : 'orange';
-    catButtons.forEach((btn) => {
-      const isSelected = btn.dataset.character === activeChar;
-      btn.classList.toggle('is-active', isSelected);
-      btn.setAttribute('aria-pressed', String(isSelected));
-    });
-
-    if (!settings.enabled) {
-      statusBadge.textContent = 'Disabled';
-      statusBadge.classList.add('is-paused');
-    } else if (!settings.visible) {
-      statusBadge.textContent = 'Hidden';
-      statusBadge.classList.add('is-paused');
-    } else {
-      statusBadge.textContent = 'Idle & Blinking';
-      statusBadge.classList.remove('is-paused');
-    }
-
     const needs = settings.needs && typeof settings.needs === 'object' ? settings.needs : settings;
     setNeedBar(barEnergy, valEnergy, clampNeed(needs.energy ?? settings.energy, 100));
     setNeedBar(barFullness, valFullness, clampNeed(needs.fullness, 100));
@@ -107,15 +85,6 @@
       await Storage.saveSettings({ visible: visibleToggle.checked });
       const updated = await Storage.getSettings();
       updateUI(updated);
-    });
-
-    catButtons.forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const character = btn.dataset.character === 'white' ? 'white' : 'orange';
-        await Storage.saveSettings({ character });
-        const updated = await Storage.getSettings();
-        updateUI(updated);
-      });
     });
 
     if (laserToggle) {
@@ -172,12 +141,6 @@
         });
       }
     });
-
-    if (testBtn && testSelect) {
-      testBtn.addEventListener('click', () => {
-        sendAnimationToActiveTab(testSelect.value, { loop: true });
-      });
-    }
 
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
       chrome.storage.onChanged.addListener(async (_changes, areaName) => {
