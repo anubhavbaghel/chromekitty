@@ -2,6 +2,10 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [0.2.104] - 2026-12-11
+### Fixed
+- `content/pet-renderer.js`: Hid `.kitty-svg` by default (`display: none`) and made `.kitty-sprite` visible by default (`display: block`), only showing the fallback SVG when `mode-svg` is explicitly activated.
+
 ## [0.2.103] - 2026-12-11
 ### Fixed
 - `content/pet-renderer.js` & `content/content-script.js`: Pre-populated `.kitty-sprite` with the character's master image (`assets/sprites/white/character/master.png` / `assets/sprites/character/master-final.png`) and enabled `mode-sprite` immediately on `mount()` to eliminate the initial pixelated fallback SVG flash while `idle` frames preload.
