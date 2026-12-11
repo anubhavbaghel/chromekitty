@@ -213,7 +213,8 @@
           } else {
             this.playSound('meow');
           }
-          this.spriteRenderer.play(isRapid ? 'jump' : 'paw', {
+          const rapidAnim = this.character === 'white' ? 'hop' : 'jump';
+          this.spriteRenderer.play(isRapid ? rapidAnim : 'paw', {
             force: true,
             onComplete: () => {
               if (this.running) {
@@ -398,7 +399,8 @@
               }, 650);
               return;
             } else if (variation === 'prance') {
-              this.spriteRenderer.play('jump', {
+              const pranceAnim = this.character === 'white' ? 'hop' : 'jump';
+              this.spriteRenderer.play(pranceAnim, {
                 loop: false,
                 force: true,
                 onComplete: () => {
@@ -618,7 +620,7 @@
           if (typeof this.renderer.showBubble === 'function') {
             this.renderer.showBubble('!', 900);
           }
-          void this.playAutonomous('jump', { dir: jumpDir });
+          void this.playAutonomous(this.character === 'white' ? 'hop' : 'jump', { dir: jumpDir });
           if (typeof onLanded === 'function') {
             onLanded();
           }
@@ -800,7 +802,7 @@
       const floorY = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : pos.y;
       this.renderer.setPosition({ x: pos.x, y: floorY - 80 });
 
-      const played = await this.spriteRenderer.play('jump', {
+      const played = await this.spriteRenderer.play(this.character === 'white' ? 'hop' : 'jump', {
         loop: false,
         force: true,
         onComplete: () => {
@@ -845,7 +847,7 @@
       }
 
       if (this.usingSprites && this.spriteRenderer) {
-        this.spriteRenderer.play('jump', { loop: false, force: true });
+        this.spriteRenderer.play(this.character === 'white' ? 'hop' : 'jump', { loop: false, force: true });
       }
 
       let y = pos.y;

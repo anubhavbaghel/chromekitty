@@ -294,7 +294,6 @@
     idle: { frameCount: 16, fps: 8 },
     run: { frameCount: 12, fps: 20 },
     sleep: { frameCount: 12, fps: 6 },
-    jump: { frameCount: 12, fps: 16 },
     scratch: { frameCount: 12, fps: 12 },
     stalk: { frameCount: 12, fps: 12 },
     eat: { frameCount: 12, fps: 10 },

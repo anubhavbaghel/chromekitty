@@ -26,10 +26,9 @@ In [animation-controller.js](file:///c:/Users/anubh/Desktop/Chrome%20Kitty/conte
 - **Assets**: White `12` PNG frames @ `16` fps (dedicated `hop` PNGs) | Orange uses `jump` SVGs @ `10` fps (`loop: true`).
 - **Speed & Arc**: `115 px/s` with a `600ms`-period parabolic arc (`Math.sin(phase * Math.PI) * 34px` lift) and `'♪'` bubble.
 
-## `jump`
-- **Assets**: White `12` PNG frames @ `16` fps | Orange `6` SVG frames @ `12` fps (`loop: false`, `ANIMATION_PRIORITY.INTERACTION`).
-- **Direction**: Chooses `'left'` or `'right'` based on `options.dir` (e.g. from laser chase) or screen position (jumps toward the center when near an edge).
-- **Effects**: Shows `'!'` bubble; drains `18` `energy`, `6` `fullness`, `20` `playfulness`.
+## `jump` *(Orange Tabby only)*
+- **Assets**: `6` SVG frames @ `12` fps (`loop: false`, `ANIMATION_PRIORITY.INTERACTION`).
+- **Direction**: Chooses `'left'` or `'right'` based on `options.dir` or screen position. White Kitty uses `hop` instead.
 
 ## `walk` *(Orange Tabby)*
 - **Assets**: `8` SVG frames @ `12` fps (`loop: true`).

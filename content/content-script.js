@@ -58,7 +58,6 @@
             { name: 'stalk', isAvailable: isSpritesReady },
             { name: 'hop', isAvailable: isSpritesReady },
             { name: 'sleep', isAvailable: isSpritesReady },
-            { name: 'jump', isAvailable: isSpritesReady },
             { name: 'scratch', isAvailable: isSpritesReady },
             { name: 'eat', isAvailable: isSpritesReady },
             { name: 'lay', isAvailable: isSpritesReady },
