@@ -276,7 +276,7 @@
   };
 
   const BLACK_OVERRIDES = {
-    idle: { frameCount: 16, fps: 4, loop: true, priority: ANIMATION_PRIORITY.IDLE }
+    idle: { frameCount: 16, fps: 6, loop: true, loopDelayMs: 2500, priority: ANIMATION_PRIORITY.IDLE }
   };
 
   function getAnimation(name, character = 'orange') {
@@ -290,6 +290,7 @@
       const frameCount = override && typeof override.frameCount === 'number' ? override.frameCount : anim.frameCount;
       const fps = override && typeof override.fps === 'number' ? override.fps : anim.fps;
       const loop = override && typeof override.loop === 'boolean' ? override.loop : anim.loop;
+      const loopDelayMs = override && typeof override.loopDelayMs === 'number' ? override.loopDelayMs : 0;
       const priority = override && typeof override.priority === 'number' ? override.priority : anim.priority;
       return {
         ...anim,
@@ -297,6 +298,7 @@
         frameCount,
         fps,
         loop,
+        loopDelayMs,
         priority,
         frames: buildCharacterFrameList(character, name, frameCount, name)
       };

@@ -17,6 +17,7 @@
       this.onCompleteCallback = null;
 
       this.rafId = null;
+      this.loopDelayTimerId = null;
       this.lastTimestamp = 0;
       this.accumulator = 0;
       this.isPlaying = false;
@@ -131,6 +132,7 @@
       }
 
       this.isPlaying = true;
+      this.stopLoop();
       this.startLoop();
       return true;
     }
@@ -144,7 +146,7 @@
     }
 
     startLoop() {
-      if (this.rafId !== null || document.hidden || !this.isPlaying || this.isDestroyed) {
+      if (this.rafId !== null || this.loopDelayTimerId !== null || document.hidden || !this.isPlaying || this.isDestroyed) {
         return;
       }
       this.lastTimestamp = performance.now();
@@ -155,6 +157,10 @@
       if (this.rafId !== null) {
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
+      }
+      if (this.loopDelayTimerId !== null) {
+        clearTimeout(this.loopDelayTimerId);
+        this.loopDelayTimerId = null;
       }
     }
 
@@ -176,6 +182,18 @@
         const nextIndex = this.currentFrameIndex + steps;
         if (nextIndex >= this.currentFrames.length) {
           if (this.currentAnim.loop) {
+            const loopDelayMs = this.currentAnim.loopDelayMs || 0;
+            if (loopDelayMs > 0) {
+              this.applyFrame(0);
+              this.accumulator = 0;
+              this.loopDelayTimerId = setTimeout(() => {
+                this.loopDelayTimerId = null;
+                if (this.isPlaying && !this.isDestroyed && !document.hidden) {
+                  this.startLoop();
+                }
+              }, loopDelayMs);
+              return;
+            }
             this.applyFrame(nextIndex % this.currentFrames.length);
           } else {
             this.applyFrame(this.currentFrames.length - 1);
