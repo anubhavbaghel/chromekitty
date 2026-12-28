@@ -337,3 +337,11 @@ body {
 .cat-swatch-white {
   background-color: #ffffff;
 }
+
+.cat-swatch-black {
+  background-color: #1f1b24;
+}
+
+.cat-swatch-both {
+  background: linear-gradient(135deg, #ffffff 50%, #1f1b24 50%);
+}

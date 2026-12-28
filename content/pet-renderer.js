@@ -243,7 +243,8 @@
   `;
 
   class PetRenderer {
-    constructor() {
+    constructor(options = {}) {
+      this.hostId = options.hostId || HOST_ID;
       this.host = null;
       this.shadow = null;
       this.wrapper = null;
@@ -261,13 +262,13 @@
         return;
       }
 
-      const existing = document.getElementById(HOST_ID);
+      const existing = document.getElementById(this.hostId);
       if (existing) {
         existing.remove();
       }
 
       this.host = document.createElement('div');
-      this.host.id = HOST_ID;
+      this.host.id = this.hostId;
       this.host.style.cssText = 'all: initial; zoom: 1; position: fixed; inset: 0; pointer-events: none; z-index: 2147483647;';
 
       this.shadow = this.host.attachShadow({ mode: 'open' });
@@ -288,8 +289,8 @@
       this.spriteImg.draggable = false;
 
       if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getURL === 'function') {
-        const masterPath = character === 'white'
-          ? 'assets/sprites/white/character/master.png'
+        const masterPath = (character === 'white' || character === 'black')
+          ? `assets/sprites/${character}/character/master.png`
           : 'assets/sprites/character/master-final.png';
         this.spriteImg.src = chrome.runtime.getURL(masterPath);
         this.spriteImg.addEventListener('error', () => {

@@ -6,45 +6,73 @@
   const AnimationController = globalThis.ChromeKittyAnimationController;
   const BehaviorScheduler = globalThis.ChromeKittyBehaviorScheduler;
   const InteractionController = globalThis.ChromeKittyInteractionController;
+  const DuoCoordinator = globalThis.ChromeKittyDuoCoordinator;
 
-  let renderer = null;
-  let animationController = null;
-  let behaviorScheduler = null;
-  let interactionController = null;
+  let rigs = [];
+  let currentPetMode = null;
+  let duoCoordinator = null;
   let isMounted = false;
 
-  function mountPet(settings) {
-    if (isMounted) {
-      return;
+  function getCharactersForMode(petMode) {
+    if (petMode === 'both') return ['white', 'black'];
+    if (petMode === 'black') return ['black'];
+    return ['white'];
+  }
+
+  function saveRigPosition(character, pos, extra = {}) {
+    if (!pos) return;
+    Storage.getSettings().then((latest) => {
+      const nextPositions = {
+        ...(latest.positions || {}),
+        [character]: pos
+      };
+      Storage.saveSettings({
+        position: character === 'white' ? pos : latest.position,
+        positions: nextPositions,
+        ...extra
+      });
+    });
+  }
+
+  function createPetRig(character, settings, index, totalCount) {
+    const renderer = new PetRenderer({ hostId: `chrome-kitty-host-${character}` });
+    renderer.mount(character);
+
+    const savedPos = settings.positions && settings.positions[character];
+    let initialPos = savedPos
+      ? { x: savedPos.x, y: renderer.getFloorY() }
+      : null;
+
+    if (!initialPos && totalCount > 1 && index === 1) {
+      const defaultRightX = Math.max(24, window.innerWidth - 120 - 20);
+      initialPos = { x: Math.max(24, defaultRightX - 135), y: renderer.getFloorY() };
     }
 
-    renderer = new PetRenderer();
-    renderer.mount(settings.character);
-    const initialPos = settings.position
-      ? { x: settings.position.x, y: renderer.getFloorY() }
-      : null;
     renderer.setPosition(initialPos);
     renderer.setVisible(settings.visible);
 
     const petEl = renderer.getPetElement();
-    animationController = new AnimationController(petEl, {
+    const animationController = new AnimationController(petEl, {
       renderer,
       spriteElement: renderer.getSpriteElement(),
-      character: settings.character,
+      character,
       audio: globalThis.ChromeKittyAudio,
       onRenderModeChange: (mode) => renderer.setRenderMode(mode),
       onPositionSync: (pos, facing) => {
         if (pos) {
-          Storage.saveSettings({ position: pos, facing: facing || 'right' });
+          saveRigPosition(character, pos, { facing: facing || 'right' });
         }
       },
       onActivityChange: (activity) => {
-        Storage.saveSettings({ activity });
+        if (index === 0) {
+          Storage.saveSettings({ activity });
+        }
       }
     });
+
     const isSpritesReady = () => Boolean(animationController && animationController.usingSprites);
-    const isWhiteSpritesReady = () => Boolean(isSpritesReady() && animationController.character === 'white');
-    behaviorScheduler = BehaviorScheduler
+    const isModernSpritesReady = () => Boolean(isSpritesReady() && animationController.character !== 'orange');
+    const behaviorScheduler = BehaviorScheduler
       ? new BehaviorScheduler({
           animationController,
           initialEnergy: settings.energy,
@@ -52,7 +80,7 @@
           initialHygiene: settings.hygiene,
           initialHappiness: settings.happiness,
           initialBondXp: settings.bondXp,
-          onStatsChange: (stats) => Storage.saveSettings(stats),
+          onStatsChange: index === 0 ? (stats) => Storage.saveSettings(stats) : null,
           activities: [
             { name: 'run', isAvailable: isSpritesReady },
             { name: 'stalk', isAvailable: isSpritesReady },
@@ -60,26 +88,29 @@
             { name: 'scratch', isAvailable: isSpritesReady },
             { name: 'eat', isAvailable: isSpritesReady },
             { name: 'lay', isAvailable: isSpritesReady },
-            { name: 'loaf', isAvailable: isWhiteSpritesReady },
-            { name: 'drink', isAvailable: isWhiteSpritesReady }
+            { name: 'loaf', isAvailable: isModernSpritesReady },
+            { name: 'drink', isAvailable: isModernSpritesReady }
           ]
         })
       : null;
+
     if (behaviorScheduler) {
       behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
       behaviorScheduler.setPlayModeEnabled(Boolean(settings.playModeEnabled));
-      behaviorScheduler.setPlayModeEnabled(Boolean(settings.playModeEnabled));
     }
-    if (!settings.laserEnabled && renderer && typeof renderer.hideLaserDot === 'function') {
+    if (!settings.laserEnabled && typeof renderer.hideLaserDot === 'function') {
       renderer.hideLaserDot();
     }
-    interactionController = new InteractionController(
+
+    const interactionController = new InteractionController(
       renderer,
       animationController,
-      (pos) => {
-        Storage.saveSettings({ position: pos });
-      },
-      behaviorScheduler
+      (pos) => saveRigPosition(character, pos),
+      behaviorScheduler,
+      {
+        chaseOffsetX: totalCount > 1 && index === 1 ? -75 : 0,
+        showLaserDot: index === 0
+      }
     );
 
     interactionController.attach();
@@ -89,76 +120,107 @@
         behaviorScheduler.start();
       }
     }
-    isMounted = true;
+
+    return { character, renderer, animationController, behaviorScheduler, interactionController };
   }
 
-  function unmountPet() {
+  function mountPets(settings) {
+    if (isMounted) {
+      return;
+    }
+    const characters = getCharactersForMode(settings.petMode);
+    rigs = characters.map((char, idx) => createPetRig(char, settings, idx, characters.length));
+    currentPetMode = settings.petMode || 'white';
+    isMounted = true;
+
+    if (DuoCoordinator) {
+      duoCoordinator = new DuoCoordinator({ getRigs: () => rigs });
+      if (settings.visible && rigs.length >= 2) {
+        duoCoordinator.start();
+      }
+    }
+  }
+
+  function unmountPets() {
     if (!isMounted) {
       return;
     }
-    if (interactionController) {
-      interactionController.detach();
-      interactionController = null;
+    if (duoCoordinator) {
+      duoCoordinator.stop();
+      duoCoordinator = null;
     }
-    if (behaviorScheduler) {
-      behaviorScheduler.destroy();
-      behaviorScheduler = null;
-    }
-    if (animationController) {
-      animationController.destroy();
-      animationController = null;
-    }
-    if (renderer) {
-      renderer.unmount();
-      renderer = null;
-    }
+    rigs.forEach((rig) => {
+      if (rig.interactionController) rig.interactionController.detach();
+      if (rig.behaviorScheduler) rig.behaviorScheduler.destroy();
+      if (rig.animationController) rig.animationController.destroy();
+      if (rig.renderer) rig.renderer.unmount();
+    });
+    rigs = [];
+    currentPetMode = null;
     isMounted = false;
   }
 
   function applySettings(settings) {
     if (!settings.enabled) {
-      unmountPet();
+      unmountPets();
       return;
+    }
+
+    const nextMode = settings.petMode || (settings.character === 'black' ? 'black' : 'white');
+    if (isMounted && currentPetMode !== nextMode) {
+      unmountPets();
     }
 
     if (!isMounted) {
-      mountPet(settings);
+      mountPets(settings);
       return;
     }
 
-    renderer.setVisible(settings.visible);
-    if (settings.position === null) {
-      renderer.setPosition(null);
-    } else if (
-      (!interactionController || !interactionController.isDragging) &&
-      (!animationController || animationController.moveRafId === null)
-    ) {
-      renderer.setPosition({ x: settings.position.x, y: renderer.getFloorY() });
-    }
-    if (behaviorScheduler) {
-      behaviorScheduler.setEnergy(settings.energy);
-      behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
-      behaviorScheduler.setPlayModeEnabled(Boolean(settings.playModeEnabled));
-    }
-    if (!settings.laserEnabled && renderer && typeof renderer.hideLaserDot === 'function') {
-      renderer.hideLaserDot();
-    }
+    rigs.forEach((rig, idx) => {
+      rig.renderer.setVisible(settings.visible);
+      const savedPos = settings.positions && settings.positions[rig.character];
+      if (!savedPos && settings.position === null) {
+        if (rigs.length > 1 && idx === 1) {
+          const defaultRightX = Math.max(24, window.innerWidth - 120 - 20);
+          rig.renderer.setPosition({ x: Math.max(24, defaultRightX - 135), y: rig.renderer.getFloorY() });
+        } else {
+          rig.renderer.setPosition(null);
+        }
+      } else if (
+        savedPos &&
+        (!rig.interactionController || !rig.interactionController.isDragging) &&
+        (!rig.animationController || rig.animationController.moveRafId === null)
+      ) {
+        rig.renderer.setPosition({ x: savedPos.x, y: rig.renderer.getFloorY() });
+      }
+
+      if (rig.behaviorScheduler) {
+        rig.behaviorScheduler.setEnergy(settings.energy);
+        rig.behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
+        rig.behaviorScheduler.setPlayModeEnabled(Boolean(settings.playModeEnabled));
+      }
+      if (!settings.laserEnabled && typeof rig.renderer.hideLaserDot === 'function') {
+        rig.renderer.hideLaserDot();
+      }
+      if (settings.visible) {
+        rig.animationController.start();
+        if (rig.behaviorScheduler) rig.behaviorScheduler.start();
+      } else {
+        if (rig.behaviorScheduler) rig.behaviorScheduler.stop();
+        rig.animationController.stop();
+      }
+    });
+
     if (globalThis.ChromeKittyAudio) {
       globalThis.ChromeKittyAudio.setEnabled(Boolean(settings.sfxEnabled));
     }
-    if (animationController && animationController.setCharacter) {
-      animationController.setCharacter(settings.character);
-    }
-    if (settings.visible) {
-      animationController.start();
-      if (behaviorScheduler) {
-        behaviorScheduler.start();
+
+    if (duoCoordinator) {
+      if (settings.visible && rigs.length >= 2) {
+        duoCoordinator.start();
+      } else {
+        duoCoordinator.stop();
       }
-    } else {
-      if (behaviorScheduler) {
-        behaviorScheduler.stop();
-      }
-      animationController.stop();
     }
   }
 
@@ -174,6 +236,7 @@
         changes.enabled ||
         changes.visible ||
         changes.character ||
+        changes.petMode ||
         changes.laserEnabled ||
         changes.playModeEnabled ||
         changes.sfxEnabled ||
@@ -189,66 +252,75 @@
       if (!document.hidden) {
         Storage.getSettings().then((latest) => {
           applySettings(latest);
-          if (latest.enabled && latest.visible && renderer) {
-            renderer.setFacing(latest.facing || 'right');
-          }
-          if (latest.enabled && latest.visible && behaviorScheduler) {
-            behaviorScheduler.resumeActivity(latest.activity);
+          if (latest.enabled && latest.visible) {
+            rigs.forEach((rig, idx) => {
+              rig.renderer.setFacing(latest.facing || 'right');
+              if (idx === 0 && rig.behaviorScheduler) {
+                rig.behaviorScheduler.resumeActivity(latest.activity);
+              }
+            });
           }
         });
       }
     });
 
     chrome.runtime.onMessage.addListener((msg) => {
-      if (!msg || msg.type !== 'CHROME_KITTY_TEST_ANIMATION' || !isMounted || !animationController) {
+      if (!msg || msg.type !== 'CHROME_KITTY_TEST_ANIMATION' || !isMounted || rigs.length === 0) {
         return;
       }
-      if (msg.loop) {
-        if (behaviorScheduler) {
-          behaviorScheduler.interrupt(true);
-          behaviorScheduler.stop();
+      rigs.forEach((rig, idx) => {
+        const ac = rig.animationController;
+        const bs = rig.behaviorScheduler;
+        if (!ac) return;
+
+        if (msg.loop) {
+          if (bs) {
+            bs.interrupt(true);
+            bs.stop();
+          }
+          ac.cancelAutonomous(true);
+          ac.isTestLoop = true;
+          if (msg.animation === 'run' || msg.animation === 'stalk') {
+            void ac.playAutonomous(msg.animation, { durationMs: 600000 });
+          } else if (ac.spriteRenderer) {
+            void ac.spriteRenderer.play(msg.animation, { loop: true, force: true });
+          }
+          return;
         }
-        animationController.cancelAutonomous(true);
-        animationController.isTestLoop = true;
-        if (msg.animation === 'run' || msg.animation === 'stalk') {
-          void animationController.playAutonomous(msg.animation, { durationMs: 600000 });
-        } else if (animationController.spriteRenderer) {
-          void animationController.spriteRenderer.play(msg.animation, { loop: true, force: true });
+
+        ac.isTestLoop = false;
+        if (bs && !bs.running) {
+          bs.start();
         }
-        return;
-      }
-      animationController.isTestLoop = false;
-      if (behaviorScheduler && !behaviorScheduler.running) {
-        behaviorScheduler.start();
-      }
-      if (msg.animation === 'paw') {
-        animationController.triggerInteract();
-      } else {
-        if (behaviorScheduler && ['eat', 'drink', 'play'].includes(msg.animation)) {
-          if (typeof behaviorScheduler.onCare === 'function') {
-            behaviorScheduler.onCare(msg.animation);
+        if (msg.animation === 'paw') {
+          ac.triggerInteract();
+          return;
+        }
+        if (idx === 0 && bs && ['eat', 'drink', 'play'].includes(msg.animation)) {
+          if (typeof bs.onCare === 'function') {
+            bs.onCare(msg.animation);
           } else if (msg.animation === 'eat') {
-            behaviorScheduler.updateEnergy(behaviorScheduler.energy + 35);
+            bs.updateEnergy(bs.energy + 35);
           }
         }
         if (msg.animation === 'eat' || msg.animation === 'drink') {
-          if (behaviorScheduler) {
-            behaviorScheduler.interrupt(true);
+          if (bs) {
+            bs.interrupt(true);
           }
-          if (typeof animationController.playSound === 'function') {
-            animationController.playSound(msg.animation === 'eat' ? 'crunch' : 'chime');
+          if (idx === 0 && typeof ac.playSound === 'function') {
+            ac.playSound(msg.animation === 'eat' ? 'crunch' : 'chime');
           }
-          void animationController.playAutonomous(msg.animation, {
+          void ac.playAutonomous(msg.animation, {
             onComplete: () => {
-              if (behaviorScheduler) {
-                behaviorScheduler.scheduleNext();
+              if (bs) {
+                bs.scheduleNext();
               }
             }
           });
         } else {
-          animationController.playAutonomous(msg.animation);
+          ac.playAutonomous(msg.animation);
         }
-      }
+      });
     });
   }
 

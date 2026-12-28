@@ -3,6 +3,7 @@
 
   const SpriteRenderer = globalThis.ChromeKittySpriteRenderer;
   const KittyAudio = globalThis.ChromeKittyAudio;
+  const isModernCat = (c) => c === 'white' || c === 'black';
 
   class AnimationController {
     constructor(petElement, options = {}) {
@@ -24,7 +25,7 @@
       this.usingSprites = false;
       this.isChasing = false;
       this.chaseTargetX = 0;
-      this.character = options.character === 'white' ? 'white' : 'orange';
+      this.character = ['white', 'black'].includes(options.character) ? options.character : 'orange';
 
       if (SpriteRenderer && options.spriteElement) {
         this.spriteRenderer = new SpriteRenderer({
@@ -70,7 +71,7 @@
     }
 
     async setCharacter(character) {
-      const next = character === 'white' ? 'white' : 'orange';
+      const next = ['white', 'black'].includes(character) ? character : 'orange';
       if (this.character === next) {
         return;
       }
@@ -136,7 +137,7 @@
       if (!this.interacting && !this.isTestLoop) {
         if (this.usingSprites && this.spriteRenderer) {
           const currentName = this.spriteRenderer.currentAnim && this.spriteRenderer.currentAnim.name;
-          if (currentName !== 'idle' || this.character === 'white') {
+          if (currentName !== 'idle' || isModernCat(this.character)) {
             this.scheduleNextBlink();
             return;
           }
@@ -213,7 +214,7 @@
           } else {
             this.playSound('meow');
           }
-          const rapidAnim = this.character === 'white' ? 'idle' : 'jump';
+          const rapidAnim = isModernCat(this.character) ? 'idle' : 'jump';
           this.spriteRenderer.play(isRapid ? rapidAnim : 'paw', {
             force: true,
             onComplete: () => {
@@ -323,9 +324,9 @@
           prance: { fps: 14, speed: 82, bubble: '♪', anim: 'walk' },
           prowl: { fps: 8, speed: 36, bubble: '?', anim: 'walk' },
           patrol: { fps: 12, speed: 68, bubble: null, anim: 'walk' },
-          run: { fps: this.character === 'white' ? 20 : 12, speed: 145, bubble: null, anim: 'run' },
-          stalk: { fps: this.character === 'white' ? 12 : 8, speed: 34, bubble: '?', anim: 'stalk' },
-          hop: { fps: this.character === 'white' ? 16 : 10, speed: 115, bubble: '♪', anim: this.character === 'white' ? 'hop' : 'jump' }
+          run: { fps: isModernCat(this.character) ? 20 : 12, speed: 145, bubble: null, anim: 'run' },
+          stalk: { fps: isModernCat(this.character) ? 12 : 8, speed: 34, bubble: '?', anim: 'stalk' },
+          hop: { fps: isModernCat(this.character) ? 16 : 10, speed: 115, bubble: '♪', anim: isModernCat(this.character) ? 'hop' : 'jump' }
         }[variation];
 
         if (!options.isResume && varConfig.bubble && typeof this.renderer.showBubble === 'function') {
@@ -399,7 +400,7 @@
               }, 650);
               return;
             } else if (variation === 'prance') {
-              const pranceAnim = this.character === 'white' ? 'run' : 'jump';
+              const pranceAnim = isModernCat(this.character) ? 'run' : 'jump';
               this.spriteRenderer.play(pranceAnim, {
                 loop: false,
                 force: true,
@@ -547,7 +548,7 @@
         this.renderer.showBubble(action === 'drink' ? '💧' : '🐟', 1200);
       }
 
-      const moveAnim = this.character === 'white' ? 'run' : 'walk';
+      const moveAnim = isModernCat(this.character) ? 'run' : 'walk';
       const startedChase = await this.chaseToX(centerX, () => {
         if (typeof this.renderer.hideBowl === 'function') {
           this.renderer.hideBowl();
@@ -632,7 +633,7 @@
           if (typeof this.renderer.showBubble === 'function') {
             this.renderer.showBubble('!', 900);
           }
-          void this.playAutonomous(this.character === 'white' ? 'idle' : 'jump', { dir: jumpDir });
+          void this.playAutonomous(isModernCat(this.character) ? 'idle' : 'jump', { dir: jumpDir });
           if (typeof onLanded === 'function') {
             onLanded();
           }
@@ -718,7 +719,7 @@
               onCaught();
             }
           };
-          if (this.character === 'white') {
+          if (isModernCat(this.character)) {
             finishCatch();
           } else {
             void this.spriteRenderer.play('paw', {
@@ -833,7 +834,7 @@
       const floorY = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : pos.y;
       this.renderer.setPosition({ x: pos.x, y: floorY - 80 });
 
-      const played = await this.spriteRenderer.play(this.character === 'white' ? 'run' : 'jump', {
+      const played = await this.spriteRenderer.play(isModernCat(this.character) ? 'run' : 'jump', {
         loop: false,
         force: true,
         onComplete: () => {
@@ -878,7 +879,7 @@
       }
 
       if (this.usingSprites && this.spriteRenderer) {
-        this.spriteRenderer.play(this.character === 'white' ? 'idle' : 'jump', { loop: false, force: true });
+        this.spriteRenderer.play(isModernCat(this.character) ? 'idle' : 'jump', { loop: false, force: true });
       }
 
       let y = pos.y;

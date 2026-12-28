@@ -37,6 +37,7 @@
         "content/surface-scanner.js",
         "content/pet-renderer.js",
         "content/interaction-controller.js",
+        "content/duo-coordinator.js",
         "content/content-script.js"
       ],
       "run_at": "document_idle"

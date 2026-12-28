@@ -6,7 +6,7 @@
   class SpriteRenderer {
     constructor({ imgElement, character = 'orange', onSpriteReady, onFallback }) {
       this.imgElement = imgElement;
-      this.character = character === 'white' ? 'white' : 'orange';
+      this.character = ['white', 'black'].includes(character) ? character : 'orange';
       this.onSpriteReady = onSpriteReady;
       this.onFallback = onFallback;
 
@@ -62,7 +62,7 @@
     }
 
     async setCharacter(character) {
-      const next = character === 'white' ? 'white' : 'orange';
+      const next = ['white', 'black'].includes(character) ? character : 'orange';
       if (this.character === next) {
         return;
       }

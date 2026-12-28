@@ -254,16 +254,16 @@
     }
   };
 
-  function buildWhiteFrameList(folder, count, prefix = folder) {
+  function buildCharacterFrameList(character, folder, count, prefix = folder) {
     const frames = [];
     for (let i = 1; i <= count; i++) {
       const index = String(i).padStart(2, '0');
-      frames.push(`assets/sprites/white/${folder}/${prefix}_${index}.png`);
+      frames.push(`assets/sprites/${character}/${folder}/${prefix}_${index}.png`);
     }
     return frames;
   }
 
-  const WHITE_OVERRIDES = {
+  const SPRITE_PACK_OVERRIDES = {
     idle: { frameCount: 16, fps: 8 },
     run: { frameCount: 12, fps: 20 },
     sleep: { frameCount: 12, fps: 6 },
@@ -280,16 +280,16 @@
     if (!anim) {
       return null;
     }
-    if (character === 'white') {
-      const override = WHITE_OVERRIDES[name];
+    if (character === 'white' || character === 'black') {
+      const override = SPRITE_PACK_OVERRIDES[name];
       const frameCount = override ? override.frameCount : anim.frameCount;
       const fps = override ? override.fps : anim.fps;
       return {
         ...anim,
-        character: 'white',
+        character,
         frameCount,
         fps,
-        frames: buildWhiteFrameList(name, frameCount, name)
+        frames: buildCharacterFrameList(character, name, frameCount, name)
       };
     }
     return {

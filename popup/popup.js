@@ -58,9 +58,11 @@
       soundToggle.checked = Boolean(settings.sfxEnabled);
     }
 
-    const activeChar = settings.character === 'white' ? 'white' : 'orange';
+    const activeMode = ['white', 'black', 'both'].includes(settings.petMode)
+      ? settings.petMode
+      : (settings.character === 'black' ? 'black' : 'white');
     catButtons.forEach((btn) => {
-      const isSelected = btn.dataset.character === activeChar;
+      const isSelected = btn.dataset.petMode === activeMode;
       btn.classList.toggle('is-active', isSelected);
       btn.setAttribute('aria-pressed', String(isSelected));
     });
@@ -111,8 +113,11 @@
 
     catButtons.forEach((btn) => {
       btn.addEventListener('click', async () => {
-        const character = btn.dataset.character === 'white' ? 'white' : 'orange';
-        await Storage.saveSettings({ character });
+        const petMode = ['white', 'black', 'both'].includes(btn.dataset.petMode)
+          ? btn.dataset.petMode
+          : 'white';
+        const character = petMode === 'black' ? 'black' : 'white';
+        await Storage.saveSettings({ petMode, character });
         const updated = await Storage.getSettings();
         updateUI(updated);
       });
