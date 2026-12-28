@@ -75,6 +75,7 @@
     const behaviorScheduler = BehaviorScheduler
       ? new BehaviorScheduler({
           animationController,
+          character,
           initialEnergy: settings.energy,
           initialFullness: settings.fullness,
           initialHygiene: settings.hygiene,

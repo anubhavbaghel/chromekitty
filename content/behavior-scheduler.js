@@ -18,6 +18,7 @@
   class BehaviorScheduler {
     constructor({
       animationController,
+      character = 'white',
       activities = [],
       initialEnergy = 100,
       initialFullness = 80,
@@ -29,6 +30,7 @@
       surfaceScanner = null
     }) {
       this.animationController = animationController;
+      this.character = ['white', 'black'].includes(character) ? character : 'orange';
       this.activities = Array.isArray(activities) ? activities : [];
       this.onEnergyChange = typeof onEnergyChange === 'function' ? onEnergyChange : null;
       this.onStatsChange = typeof onStatsChange === 'function' ? onStatsChange : null;
@@ -376,6 +378,9 @@
     }
 
     pickRoutine(has) {
+      if (this.character === 'black' && typeof this.pickBlackRoutine === 'function') {
+        return this.pickBlackRoutine(has);
+      }
       const rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
       // 1. Tired: yawn, loaf, then take a long cozy nap
