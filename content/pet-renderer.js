@@ -245,6 +245,7 @@
   class PetRenderer {
     constructor(options = {}) {
       this.hostId = options.hostId || HOST_ID;
+      this.petSize = PET_SIZE;
       this.host = null;
       this.shadow = null;
       this.wrapper = null;
@@ -261,6 +262,7 @@
       if (this.host && document.documentElement.contains(this.host)) {
         return;
       }
+      this.petSize = character === 'black' ? 60 : PET_SIZE;
 
       const existing = document.getElementById(this.hostId);
       if (existing) {
@@ -278,14 +280,16 @@
 
       this.wrapper = document.createElement('div');
       this.wrapper.className = 'kitty-wrapper';
+      this.wrapper.style.width = `${this.petSize}px`;
+      this.wrapper.style.height = `${this.petSize}px`;
       this.wrapper.setAttribute('role', 'button');
       this.wrapper.setAttribute('aria-label', 'Chrome Kitty pet');
 
       this.spriteImg = document.createElement('img');
       this.spriteImg.className = 'kitty-sprite';
       this.spriteImg.alt = 'Chrome Kitty';
-      this.spriteImg.width = PET_SIZE;
-      this.spriteImg.height = PET_SIZE;
+      this.spriteImg.width = this.petSize;
+      this.spriteImg.height = this.petSize;
       this.spriteImg.draggable = false;
 
       if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getURL === 'function') {
@@ -494,18 +498,18 @@
     }
 
     getFloorY() {
-      return Math.max(0, window.innerHeight - PET_SIZE - FLOOR_MARGIN);
+      return Math.max(0, window.innerHeight - this.petSize - FLOOR_MARGIN);
     }
 
     getDefaultPosition() {
-      const x = Math.max(0, window.innerWidth - PET_SIZE - DEFAULT_MARGIN);
+      const x = Math.max(0, window.innerWidth - this.petSize - DEFAULT_MARGIN);
       const y = this.getFloorY();
       return { x, y };
     }
 
     clampToViewport(x, y) {
-      const maxX = Math.max(0, window.innerWidth - PET_SIZE);
-      const maxY = Math.max(0, window.innerHeight - PET_SIZE);
+      const maxX = Math.max(0, window.innerWidth - this.petSize);
+      const maxY = Math.max(0, window.innerHeight - this.petSize);
       return {
         x: Math.min(Math.max(0, Math.round(x)), maxX),
         y: Math.min(Math.max(0, Math.round(y)), maxY)
