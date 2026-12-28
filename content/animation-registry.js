@@ -276,7 +276,7 @@
   };
 
   const BLACK_OVERRIDES = {
-    idle: { frameCount: 16, fps: 8, loop: true, priority: ANIMATION_PRIORITY.IDLE }
+    idle: { frameCount: 16, fps: 6, loop: true, priority: ANIMATION_PRIORITY.IDLE }
   };
 
   function getAnimation(name, character = 'orange') {
