@@ -276,24 +276,33 @@
   };
 
   const BLACK_OVERRIDES = {
-    idle: { frameCount: 16, fps: 8, loop: true, priority: ANIMATION_PRIORITY.IDLE }
+    idle: { frameCount: 16, fps: 8, loop: true, priority: ANIMATION_PRIORITY.IDLE },
+    curious: { frameCount: 10, fps: 8, loop: false, priority: ANIMATION_PRIORITY.AMBIENT }
   };
 
   function getAnimation(name, character = 'orange') {
     const anim = REGISTRY[name];
-    if (!anim) {
-      return null;
-    }
     if (character === 'white' || character === 'black') {
       const overrides = character === 'black' ? BLACK_OVERRIDES : WHITE_OVERRIDES;
       const override = overrides[name];
-      const frameCount = override && typeof override.frameCount === 'number' ? override.frameCount : anim.frameCount;
-      const fps = override && typeof override.fps === 'number' ? override.fps : anim.fps;
-      const loop = override && typeof override.loop === 'boolean' ? override.loop : anim.loop;
+      if (!anim && !(character === 'black' && override)) {
+        return null;
+      }
+      const base = anim || {
+        name,
+        frameCount: override.frameCount,
+        fps: override.fps,
+        loop: Boolean(override.loop),
+        priority: override.priority || ANIMATION_PRIORITY.AMBIENT,
+        onComplete: null
+      };
+      const frameCount = override && typeof override.frameCount === 'number' ? override.frameCount : base.frameCount;
+      const fps = override && typeof override.fps === 'number' ? override.fps : base.fps;
+      const loop = override && typeof override.loop === 'boolean' ? override.loop : base.loop;
       const loopDelayMs = override && typeof override.loopDelayMs === 'number' ? override.loopDelayMs : 0;
-      const priority = override && typeof override.priority === 'number' ? override.priority : anim.priority;
+      const priority = override && typeof override.priority === 'number' ? override.priority : base.priority;
       return {
-        ...anim,
+        ...base,
         character,
         frameCount,
         fps,
@@ -302,6 +311,9 @@
         priority,
         frames: buildCharacterFrameList(character, name, frameCount, name)
       };
+    }
+    if (!anim) {
+      return null;
     }
     return {
       ...anim,
