@@ -279,7 +279,8 @@
     idle: { frameCount: 16, fps: 8, loop: true, priority: ANIMATION_PRIORITY.IDLE },
     curious: { frameCount: 10, fps: 8, loop: false, priority: ANIMATION_PRIORITY.AMBIENT },
     walk: { frameCount: 12, fps: 12, loop: true, priority: ANIMATION_PRIORITY.LOCOMOTION },
-    run: { frameCount: 12, fps: 16, loop: true, priority: ANIMATION_PRIORITY.LOCOMOTION }
+    run: { frameCount: 12, fps: 16, loop: true, priority: ANIMATION_PRIORITY.LOCOMOTION },
+    loaf: { frameCount: 12, fps: 8, loop: true, priority: ANIMATION_PRIORITY.IDLE }
   };
 
   function getAnimation(name, character = 'orange') {
