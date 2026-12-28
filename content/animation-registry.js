@@ -277,7 +277,8 @@
 
   const BLACK_OVERRIDES = {
     idle: { frameCount: 16, fps: 8, loop: true, priority: ANIMATION_PRIORITY.IDLE },
-    curious: { frameCount: 10, fps: 8, loop: false, priority: ANIMATION_PRIORITY.AMBIENT }
+    curious: { frameCount: 10, fps: 8, loop: false, priority: ANIMATION_PRIORITY.AMBIENT },
+    walk: { frameCount: 12, fps: 12, loop: true, priority: ANIMATION_PRIORITY.LOCOMOTION }
   };
 
   function getAnimation(name, character = 'orange') {

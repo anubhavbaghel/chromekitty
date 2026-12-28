@@ -316,7 +316,7 @@
       if ((name === 'walk' || name === 'run' || name === 'stalk' || name === 'hop') && this.renderer) {
         const walkVariations = ['stroll', 'prance', 'prowl', 'patrol'];
         const variation = name === 'walk'
-          ? walkVariations[Math.floor(Math.random() * walkVariations.length)]
+          ? (options.exactFps ? 'patrol' : walkVariations[Math.floor(Math.random() * walkVariations.length)])
           : name;
 
         const varConfig = {

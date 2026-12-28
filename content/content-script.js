@@ -281,8 +281,8 @@
           }
           ac.cancelAutonomous(true);
           ac.isTestLoop = true;
-          if (msg.animation === 'run' || msg.animation === 'stalk') {
-            void ac.playAutonomous(msg.animation, { durationMs: 600000 });
+          if (msg.animation === 'run' || msg.animation === 'stalk' || msg.animation === 'walk') {
+            void ac.playAutonomous(msg.animation, { durationMs: 600000, exactFps: true });
           } else if (ac.spriteRenderer) {
             void ac.spriteRenderer.play(msg.animation, { loop: true, force: true });
           }
