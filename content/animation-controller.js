@@ -324,7 +324,7 @@
           prance: { fps: 14, speed: 82, bubble: '♪', anim: 'walk' },
           prowl: { fps: 8, speed: 36, bubble: '?', anim: 'walk' },
           patrol: { fps: 12, speed: 68, bubble: null, anim: 'walk' },
-          run: { fps: isModernCat(this.character) ? 20 : 12, speed: 145, bubble: null, anim: 'run' },
+          run: { fps: this.character === 'black' ? 16 : (this.character === 'white' ? 20 : 12), speed: 145, bubble: null, anim: 'run' },
           stalk: { fps: isModernCat(this.character) ? 12 : 8, speed: 34, bubble: '?', anim: 'stalk' },
           hop: { fps: isModernCat(this.character) ? 16 : 10, speed: 115, bubble: '♪', anim: isModernCat(this.character) ? 'hop' : 'jump' }
         }[variation];
