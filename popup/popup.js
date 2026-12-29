@@ -16,6 +16,7 @@
   const laserToggle = document.getElementById('toggle-laser');
   const playModeToggle = document.getElementById('toggle-play-mode');
   const soundToggle = document.getElementById('toggle-sound');
+  const catButtons = document.querySelectorAll('.cat-btn');
   const bondStatus = document.getElementById('bond-status');
   const barEnergy = document.getElementById('bar-energy');
   const barFullness = document.getElementById('bar-fullness');
@@ -97,6 +98,15 @@
       soundToggle.checked = Boolean(settings.sfxEnabled);
     }
 
+    const activeMode = ['white', 'black', 'both'].includes(settings.petMode)
+      ? settings.petMode
+      : (settings.character === 'black' ? 'black' : 'white');
+    catButtons.forEach((btn) => {
+      const isSelected = btn.dataset.petMode === activeMode;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-pressed', String(isSelected));
+    });
+
     const needs = settings.needs && typeof settings.needs === 'object' ? settings.needs : settings;
     setNeedBar(barEnergy, valEnergy, clampNeed(needs.energy ?? settings.energy, 100));
     setNeedBar(barFullness, valFullness, clampNeed(needs.fullness, 100));
@@ -138,6 +148,18 @@
       await Storage.saveSettings({ visible: visibleToggle.checked });
       const updated = await Storage.getSettings();
       updateUI(updated);
+    });
+
+    catButtons.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const petMode = ['white', 'black', 'both'].includes(btn.dataset.petMode)
+          ? btn.dataset.petMode
+          : 'white';
+        const character = petMode === 'black' ? 'black' : 'white';
+        await Storage.saveSettings({ petMode, character });
+        const updated = await Storage.getSettings();
+        updateUI(updated);
+      });
     });
 
     if (laserToggle) {

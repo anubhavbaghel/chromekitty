@@ -243,7 +243,9 @@
   `;
 
   class PetRenderer {
-    constructor() {
+    constructor(options = {}) {
+      this.hostId = options.hostId || HOST_ID;
+      this.petSize = PET_SIZE;
       this.host = null;
       this.shadow = null;
       this.wrapper = null;
@@ -260,14 +262,15 @@
       if (this.host && document.documentElement.contains(this.host)) {
         return;
       }
+      this.petSize = PET_SIZE;
 
-      const existing = document.getElementById(HOST_ID);
+      const existing = document.getElementById(this.hostId);
       if (existing) {
         existing.remove();
       }
 
       this.host = document.createElement('div');
-      this.host.id = HOST_ID;
+      this.host.id = this.hostId;
       this.host.style.cssText = 'all: initial; zoom: 1; position: fixed; inset: 0; pointer-events: none; z-index: 2147483647;';
 
       this.shadow = this.host.attachShadow({ mode: 'open' });
@@ -277,19 +280,21 @@
 
       this.wrapper = document.createElement('div');
       this.wrapper.className = 'kitty-wrapper';
+      this.wrapper.style.width = `${this.petSize}px`;
+      this.wrapper.style.height = `${this.petSize}px`;
       this.wrapper.setAttribute('role', 'button');
       this.wrapper.setAttribute('aria-label', 'Chrome Kitty pet');
 
       this.spriteImg = document.createElement('img');
       this.spriteImg.className = 'kitty-sprite';
       this.spriteImg.alt = 'Chrome Kitty';
-      this.spriteImg.width = PET_SIZE;
-      this.spriteImg.height = PET_SIZE;
+      this.spriteImg.width = this.petSize;
+      this.spriteImg.height = this.petSize;
       this.spriteImg.draggable = false;
 
       if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getURL === 'function') {
-        const masterPath = character === 'white'
-          ? 'assets/sprites/white/character/master.png'
+        const masterPath = (character === 'white' || character === 'black')
+          ? `assets/sprites/${character}/character/master.png`
           : 'assets/sprites/character/master-final.png';
         this.spriteImg.src = chrome.runtime.getURL(masterPath);
         this.spriteImg.addEventListener('error', () => {
@@ -493,18 +498,18 @@
     }
 
     getFloorY() {
-      return Math.max(0, window.innerHeight - PET_SIZE - FLOOR_MARGIN);
+      return Math.max(0, window.innerHeight - this.petSize - FLOOR_MARGIN);
     }
 
     getDefaultPosition() {
-      const x = Math.max(0, window.innerWidth - PET_SIZE - DEFAULT_MARGIN);
+      const x = Math.max(0, window.innerWidth - this.petSize - DEFAULT_MARGIN);
       const y = this.getFloorY();
       return { x, y };
     }
 
     clampToViewport(x, y) {
-      const maxX = Math.max(0, window.innerWidth - PET_SIZE);
-      const maxY = Math.max(0, window.innerHeight - PET_SIZE);
+      const maxX = Math.max(0, window.innerWidth - this.petSize);
+      const maxY = Math.max(0, window.innerHeight - this.petSize);
       return {
         x: Math.min(Math.max(0, Math.round(x)), maxX),
         y: Math.min(Math.max(0, Math.round(y)), maxY)

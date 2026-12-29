@@ -296,6 +296,69 @@ body {
   pointer-events: none;
 }
 
+/* Companion segmented pill picker */
+.cat-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.cat-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cat-btn:hover {
+  color: var(--text);
+}
+
+.cat-btn.is-active {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--chip-active-border);
+}
+
+.cat-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cat-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.cat-swatch-white {
+  background-color: #ffffff;
+}
+
+.cat-swatch-black {
+  background-color: #242129;
+}
+
+.cat-swatch-both {
+  background: linear-gradient(135deg, #ffffff 50%, #242129 50%);
+}
+
 /* Care actions */
 .care-grid {
   display: grid;
@@ -527,4 +590,12 @@ body {
 
 .reset-btn:active {
   transform: scale(0.97);
+}
+
+.cat-swatch-black {
+  background-color: #1f1b24;
+}
+
+.cat-swatch-both {
+  background: linear-gradient(135deg, #ffffff 50%, #1f1b24 50%);
 }
