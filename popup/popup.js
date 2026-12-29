@@ -17,6 +17,7 @@
   const playModeToggle = document.getElementById('toggle-play-mode');
   const soundToggle = document.getElementById('toggle-sound');
   const catButtons = document.querySelectorAll('.cat-btn');
+  const duoFightBtn = document.getElementById('btn-duo-fight');
   const bondStatus = document.getElementById('bond-status');
   const barEnergy = document.getElementById('bar-energy');
   const barFullness = document.getElementById('bar-fullness');
@@ -106,6 +107,9 @@
       btn.classList.toggle('is-active', isSelected);
       btn.setAttribute('aria-pressed', String(isSelected));
     });
+    if (duoFightBtn) {
+      duoFightBtn.hidden = activeMode !== 'both' || !enabled;
+    }
 
     const needs = settings.needs && typeof settings.needs === 'object' ? settings.needs : settings;
     setNeedBar(barEnergy, valEnergy, clampNeed(needs.energy ?? settings.energy, 100));
@@ -216,6 +220,21 @@
         });
       }
     });
+
+    if (duoFightBtn) {
+      duoFightBtn.addEventListener('click', () => {
+        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+          if (tabs && tabs[0] && tabs[0].id !== undefined) {
+            chrome.tabs.sendMessage(tabs[0].id, {
+              type: 'CHROME_KITTY_DUO_ACTION',
+              action: 'fight'
+            }, () => {
+              void chrome.runtime.lastError;
+            });
+          }
+        });
+      });
+    }
 
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
       chrome.storage.onChanged.addListener(async (_changes, areaName) => {

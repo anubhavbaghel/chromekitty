@@ -45,6 +45,17 @@
       while (this.actionTimers.length > 0) {
         clearTimeout(this.actionTimers.pop());
       }
+      const rigs = this.getRigs();
+      if (Array.isArray(rigs) && rigs.length > 0) {
+        if (rigs[0] && rigs[0].renderer && typeof rigs[0].renderer.hideFightCloud === 'function') {
+          rigs[0].renderer.hideFightCloud(true);
+        }
+        rigs.forEach((rig) => {
+          if (rig && rig.renderer && typeof rig.renderer.setVisible === 'function') {
+            rig.renderer.setVisible(true);
+          }
+        });
+      }
     }
 
     scheduleNext() {
@@ -90,13 +101,15 @@
       }
       const [rigA, rigB] = rigs;
       const roll = Math.random();
-      if (roll < 0.18) {
+      if (roll < 0.16) {
         void this.sleepTogether(rigA, rigB);
-      } else if (roll < 0.34) {
+      } else if (roll < 0.30) {
         void this.eatTogether(rigA, rigB);
-      } else if (roll < 0.54) {
+      } else if (roll < 0.48) {
         void this.noseToNose(rigA, rigB);
-      } else if (roll < 0.76) {
+      } else if (roll < 0.66) {
+        void this.playTogether(rigA, rigB);
+      } else if (roll < 0.80) {
         void this.playFight(rigA, rigB);
       } else if (roll < 0.90) {
         void this.walkTogether(rigA, rigB);
@@ -129,7 +142,7 @@
       this.scheduleNext();
     }
 
-    moveCatToX(rig, targetX, animName = 'run') {
+    moveCatToX(rig, targetX, animName = 'run', options = {}) {
       return new Promise((resolve) => {
         const ac = rig.animationController;
         if (!ac || !ac.running || ac.interacting) {
@@ -142,12 +155,19 @@
           settled = true;
           resolve(true);
         };
-        const safetyId = setTimeout(done, animName === 'walk' ? 5200 : 3200);
+        const curX = rig.renderer ? rig.renderer.getPosition().x : 0;
+        const dist = Math.abs(clampX(targetX) - curX);
+        const speed = typeof options.speedPxPerSec === 'number'
+          ? options.speedPxPerSec
+          : (animName === 'walk' ? 115 : 175);
+        const computedMs = Math.max(2500, Math.ceil((dist / Math.max(60, speed)) * 1000) + 1600);
+        const safetyMs = typeof options.timeoutMs === 'number' ? options.timeoutMs : computedMs;
+        const safetyId = setTimeout(done, safetyMs);
         this.actionTimers.push(safetyId);
         void ac.chaseToX(clampX(targetX), () => {
           clearTimeout(safetyId);
           done();
-        }, { animName }).then((started) => {
+        }, { animName, ...options, timeoutMs: safetyMs }).then((started) => {
           if (!started) {
             clearTimeout(safetyId);
             done();
@@ -262,49 +282,115 @@
       this.actionTimers.push(endId);
     }
 
+    async playTogether(rigA, rigB) {
+      this.active = true;
+      this.interruptBoth(rigA, rigB);
+
+      const [leftRig, rightRig] = this.assignLeftRight(rigA, rigB);
+      const leftX = leftRig.renderer ? leftRig.renderer.getPosition().x : 120;
+      const rightX = rightRig.renderer ? rightRig.renderer.getPosition().x : 260;
+      const minMeet = 110;
+      const maxMeet = Math.max(minMeet, window.innerWidth - 230);
+      const meetX = Math.min(Math.max(minMeet, Math.round((leftX + rightX) / 2)), maxMeet);
+
+      await Promise.all([
+        this.moveCatToX(leftRig, meetX - 44, 'run', { speedPxPerSec: 230, stopDistance: 12, skipCatch: true, silent: true }),
+        this.moveCatToX(rightRig, meetX + 44, 'run', { speedPxPerSec: 230, stopDistance: 12, skipCatch: true, silent: true })
+      ]);
+      if (!this.running || !this.active) return;
+
+      leftRig.renderer.showBubble('♪', 1400);
+      rightRig.renderer.showBubble('♥', 1400);
+      void leftRig.animationController.playAutonomous('duo_play_fight', { durationMs: 1100, facing: 'right' });
+      void rightRig.animationController.playAutonomous('duo_play_fight', { durationMs: 1100, facing: 'left' });
+
+      const endId = setTimeout(() => {
+        if (this.running && this.active) {
+          [leftRig, rightRig].forEach((rig) => {
+            if (rig.behaviorScheduler && typeof rig.behaviorScheduler.onPlayActivity === 'function') {
+              rig.behaviorScheduler.onPlayActivity(10);
+            }
+          });
+        }
+        this.resumeBoth(leftRig, rightRig);
+      }, 1250);
+      this.actionTimers.push(endId);
+    }
+
     async playFight(rigA, rigB) {
       this.active = true;
       this.interruptBoth(rigA, rigB);
 
       const [leftRig, rightRig] = this.assignLeftRight(rigA, rigB);
-      const minMeet = 100;
-      const maxMeet = Math.max(minMeet, window.innerWidth - 220);
-      const meetX = rand(minMeet, maxMeet);
+      const leftX = leftRig.renderer ? leftRig.renderer.getPosition().x : 120;
+      const rightX = rightRig.renderer ? rightRig.renderer.getPosition().x : 260;
+      const minMeet = 110;
+      const maxMeet = Math.max(minMeet, window.innerWidth - 230);
+      // Meet right between the two cats so both run close to each other immediately
+      const meetX = Math.min(Math.max(minMeet, Math.round((leftX + rightX) / 2)), maxMeet);
 
-      // Safe separation so characters never merge during rolls/taps
+      // Stage 0: Sprint straight toward each other (no premature heart/paw_tap)
       await Promise.all([
-        this.moveCatToX(leftRig, meetX - 46),
-        this.moveCatToX(rightRig, meetX + 46)
+        this.moveCatToX(leftRig, meetX - 44, 'run', { speedPxPerSec: 290, stopDistance: 10, skipCatch: true, silent: true }),
+        this.moveCatToX(rightRig, meetX + 44, 'run', { speedPxPerSec: 290, stopDistance: 10, skipCatch: true, silent: true })
       ]);
       if (!this.running || !this.active) return;
 
-      leftRig.renderer.showBubble('!', 1100);
-      rightRig.renderer.showBubble('♪', 1100);
+      // Snap to crisp standoff distance facing each other
+      const floorY = leftRig.renderer.getFloorY();
+      leftRig.renderer.setPosition({ x: clampX(meetX - 44), y: floorY });
+      rightRig.renderer.setPosition({ x: clampX(meetX + 44), y: floorY });
 
-      // Coordinated 8-frame friendly wrestling sequence (1.33s per pass @ 6 FPS)
-      void leftRig.animationController.playAutonomous('duo_play_fight', { durationMs: 1450, facing: 'right' });
-      void rightRig.animationController.playAutonomous('duo_play_fight', { durationMs: 1450, facing: 'left' });
+      // Stage 1: Dedicated fierce-cute standoff (glare → crouch → arched back → hiss → coil → lunge!)
+      leftRig.renderer.showBubble('!', 1000);
+      rightRig.renderer.showBubble('💢', 1000);
+      void leftRig.animationController.playAutonomous('duo_fight_standoff', { durationMs: 1180, facing: 'right' });
+      void rightRig.animationController.playAutonomous('duo_fight_standoff', { durationMs: 1180, facing: 'left' });
 
-      const round2Id = setTimeout(() => {
+      // Stage 2: Collide straight into classic cartoon fight cloud!
+      const cloudStartId = setTimeout(() => {
         if (!this.running || !this.active) return;
-        leftRig.renderer.showBubble('♥', 1100);
-        rightRig.renderer.showBubble('✨', 1100);
-        void leftRig.animationController.playAutonomous('duo_play_fight', { durationMs: 1450, facing: 'right' });
-        void rightRig.animationController.playAutonomous('duo_play_fight', { durationMs: 1450, facing: 'left' });
-      }, 1550);
-      this.actionTimers.push(round2Id);
+        const curFloorY = leftRig.renderer.getFloorY();
+        leftRig.renderer.setPosition({ x: clampX(meetX - 6), y: curFloorY });
+        rightRig.renderer.setPosition({ x: clampX(meetX + 6), y: curFloorY });
+        leftRig.renderer.setVisible(false);
+        rightRig.renderer.setVisible(false);
 
+        const cloudCenterX = clampX(meetX) + 60;
+        const cloudCenterY = curFloorY + 62;
+        if (typeof leftRig.renderer.showFightCloud === 'function') {
+          leftRig.renderer.showFightCloud(cloudCenterX, cloudCenterY, 1950);
+        }
+      }, 1180);
+      this.actionTimers.push(cloudStartId);
+
+      // Stage 3: Cloud pops away — cats bounce apart & shake off dust!
       const endId = setTimeout(() => {
+        if (typeof leftRig.renderer.hideFightCloud === 'function') {
+          leftRig.renderer.hideFightCloud(true);
+        }
+        const curFloorY = leftRig.renderer.getFloorY();
+        leftRig.renderer.setVisible(true);
+        rightRig.renderer.setVisible(true);
+        leftRig.renderer.setPosition({ x: clampX(meetX - 64), y: curFloorY });
+        rightRig.renderer.setPosition({ x: clampX(meetX + 64), y: curFloorY });
+
         if (this.running && this.active) {
           leftRig.renderer.showBubble('✨', 1100);
-          rightRig.renderer.showBubble('✨', 1100);
+          rightRig.renderer.showBubble('♪', 1100);
+          void leftRig.animationController.playAutonomous('shake', { facing: 'right' });
+          void rightRig.animationController.playAutonomous('shake', { facing: 'left' });
           [leftRig, rightRig].forEach((rig) => {
             if (rig.behaviorScheduler && typeof rig.behaviorScheduler.onPlayActivity === 'function') {
-              rig.behaviorScheduler.onPlayActivity(8);
+              rig.behaviorScheduler.onPlayActivity(10);
             }
           });
         }
-        this.resumeBoth(leftRig, rightRig);
+
+        const resumeId = setTimeout(() => {
+          this.resumeBoth(leftRig, rightRig);
+        }, 900);
+        this.actionTimers.push(resumeId);
       }, 3150);
       this.actionTimers.push(endId);
     }

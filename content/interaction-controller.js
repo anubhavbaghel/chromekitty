@@ -235,7 +235,7 @@
         if (char === 'black') {
           this.animationController.playAutonomous(Math.random() < 0.6 ? 'curious' : 'vertical_jump');
         } else if (char === 'white') {
-          this.animationController.playAutonomous(Math.random() < 0.7 ? 'curious' : 'small_hop');
+          this.animationController.playAutonomous('curious');
         } else {
           this.animationController.playAutonomous(dy >= 320 && Math.random() < 0.3 ? 'startle' : 'look');
         }

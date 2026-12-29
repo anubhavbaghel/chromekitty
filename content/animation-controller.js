@@ -219,13 +219,6 @@
               this.renderer.showBubble('!', 1100);
             }
             this.spriteRenderer.play('paw_tap', { loop: false, force: true, onComplete: returnToIdle });
-          } else if (petIndex >= 1 && !isBlack && Math.random() < 0.4) {
-            // White Kitty (playful & happy): delighted little hop on pet streak
-            this.playSound('purr');
-            if (this.renderer && typeof this.renderer.showBubble === 'function') {
-              this.renderer.showBubble('♪', 1200);
-            }
-            this.spriteRenderer.play('small_hop', { loop: false, force: true, onComplete: returnToIdle });
           } else {
             this.playSound(petIndex >= 1 ? 'purr' : 'meow');
             this.spriteRenderer.play('petting', { loop: false, force: true, onComplete: returnToIdle });
@@ -813,7 +806,7 @@
       this.chaseTargetX = clampedTarget;
       this.chaseUpdatedTs = performance.now();
 
-      if (typeof this.renderer.showBubble === 'function') {
+      if (!options.silent && typeof this.renderer.showBubble === 'function') {
         this.renderer.showBubble('!', 900);
       }
 
@@ -826,7 +819,11 @@
       const startPos = this.renderer.getPosition();
       let x = startPos.x;
       const y = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : startPos.y;
-      const speedPxPerSec = 155;
+      const speedPxPerSec = typeof options.speedPxPerSec === 'number'
+        ? options.speedPxPerSec
+        : (options.animName === 'walk' ? 115 : 175);
+      const stopDistance = typeof options.stopDistance === 'number' ? options.stopDistance : 28;
+      const maxDurationMs = typeof options.timeoutMs === 'number' ? options.timeoutMs : 12000;
       const startTs = performance.now();
       let lastTs = startTs;
 
@@ -839,7 +836,11 @@
         lastTs = now;
 
         const diff = this.chaseTargetX - x;
-        if (Math.abs(diff) <= 28 || now - (this.chaseUpdatedTs || startTs) >= 8000) {
+        if (Math.abs(diff) <= stopDistance || now - (this.chaseUpdatedTs || startTs) >= maxDurationMs) {
+          if (Math.abs(diff) <= stopDistance) {
+            x = this.chaseTargetX;
+            this.renderer.setPosition({ x, y });
+          }
           const catchFacing = this.currentFacing;
           this.clearAutonomousHandles(true);
           this.currentFacing = catchFacing;
@@ -849,7 +850,13 @@
           if (this.onPositionSync) {
             this.onPositionSync({ x, y }, catchFacing);
           }
-          if (typeof this.renderer.showBubble === 'function') {
+          if (options.skipCatch) {
+            if (typeof onCaught === 'function') {
+              onCaught();
+            }
+            return;
+          }
+          if (!options.silent && typeof this.renderer.showBubble === 'function') {
             this.renderer.showBubble('♥', 1100);
           }
           const finishCatch = () => {
@@ -863,7 +870,7 @@
           if (isModernCat(this.character)) {
             const catchAnim = this.character === 'black'
               ? (Math.random() < 0.6 ? 'paw_tap' : 'pounce')
-              : (Math.random() < 0.6 ? 'paw_tap' : 'small_hop');
+              : 'paw_tap';
             void this.spriteRenderer.play(catchAnim, {
               loop: false,
               force: true,
