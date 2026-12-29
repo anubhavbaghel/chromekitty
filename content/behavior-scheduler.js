@@ -505,12 +505,12 @@
         this.lastRoutineType = 'roam';
         return [
           { name: 'walk', durationMs: rand(3200, 5200) },
-          ...(has('small_hop') && Math.random() < 0.45 ? [{ name: 'small_hop' }] : (has('curious') ? [{ name: 'curious' }] : []))
+          ...(has('curious') && Math.random() < 0.45 ? [{ name: 'curious' }] : [])
         ];
       }
-      if (roll < 0.58 && (has('small_hop') || has('vertical_jump'))) {
+      if (roll < 0.49 && has('small_hop')) {
         this.lastRoutineType = 'bounce';
-        return [{ name: Math.random() < 0.65 && has('small_hop') ? 'small_hop' : 'vertical_jump' }];
+        return [{ name: 'small_hop' }];
       }
       if (roll < 0.70 && (has('groom') || has('scratch'))) {
         this.lastRoutineType = 'groom';

@@ -194,6 +194,69 @@
       height: 24px;
     }
 
+    @keyframes kitty-cloud-shake {
+      0%   { transform: translate(-50%, -50%) scale(0.96) rotate(-4deg); }
+      25%  { transform: translate(-47%, -53%) scale(1.04) rotate(5deg); }
+      50%  { transform: translate(-53%, -48%) scale(0.98) rotate(-6deg); }
+      75%  { transform: translate(-49%, -52%) scale(1.06) rotate(4deg); }
+      100% { transform: translate(-50%, -50%) scale(0.96) rotate(-4deg); }
+    }
+
+    @keyframes kitty-cloud-spin {
+      0%   { transform: rotate(0deg) scale(1); }
+      50%  { transform: rotate(180deg) scale(1.06); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes kitty-cloud-pop {
+      0%   { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+      20%  { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+      85%  { transform: translate(-50%, -50%) scale(1.0); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.35); opacity: 0; }
+    }
+
+    @keyframes kitty-comic-burst {
+      0%, 100% { opacity: 0; transform: scale(0.5) rotate(-12deg); }
+      35%, 65% { opacity: 1; transform: scale(1.15) rotate(8deg); }
+    }
+
+    .kitty-fight-cloud {
+      position: fixed;
+      width: 170px;
+      height: 132px;
+      pointer-events: none;
+      z-index: 2147483646;
+      transform: translate(-50%, -50%);
+      animation: kitty-cloud-shake 0.16s linear infinite;
+    }
+
+    .kitty-fight-cloud.is-fading {
+      animation: kitty-cloud-pop 0.35s ease-out forwards;
+    }
+
+    .kitty-fight-cloud svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+    }
+
+    .kitty-cloud-spin {
+      transform-origin: 85px 68px;
+      animation: kitty-cloud-spin 0.65s linear infinite;
+    }
+
+    .kitty-comic-word {
+      position: absolute;
+      font-family: "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      color: #ff4757;
+      text-shadow: -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px 1.5px 0 #fff, 1.5px 1.5px 0 #fff;
+      animation: kitty-comic-burst 0.55s ease-in-out infinite;
+      user-select: none;
+    }
+
     .kitty-laser {
       position: absolute;
       width: 12px;
@@ -420,6 +483,111 @@
     hideLaserDot() {
       if (this.laserDot) {
         this.laserDot.style.display = 'none';
+      }
+    }
+
+    showFightCloud(centerX, centerY, durationMs = 1900) {
+      this.hideFightCloud();
+      if (!this.shadow) {
+        return;
+      }
+      const el = document.createElement('div');
+      el.className = 'kitty-fight-cloud';
+      el.style.left = `${Math.round(centerX)}px`;
+      el.style.top = `${Math.round(centerY)}px`;
+
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 170 132');
+
+      const g = document.createElementNS(SVG_NS, 'g');
+      g.setAttribute('class', 'kitty-cloud-spin');
+
+      const puffs = [
+        [85, 68, 42, '#f7f3ee'],
+        [48, 66, 30, '#ffffff'],
+        [122, 64, 31, '#fffaf2'],
+        [66, 40, 29, '#fffdf9'],
+        [106, 40, 28, '#f5efe6'],
+        [64, 92, 27, '#ede6dc'],
+        [108, 92, 28, '#f8f4ee'],
+        [85, 34, 24, '#ffffff']
+      ];
+      puffs.forEach(([cx, cy, r, fill]) => {
+        const c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('cx', String(cx));
+        c.setAttribute('cy', String(cy));
+        c.setAttribute('r', String(r));
+        c.setAttribute('fill', fill);
+        c.setAttribute('stroke', '#33283d');
+        c.setAttribute('stroke-width', '3');
+        g.appendChild(c);
+      });
+
+      const core = document.createElementNS(SVG_NS, 'ellipse');
+      core.setAttribute('cx', '85');
+      core.setAttribute('cy', '66');
+      core.setAttribute('rx', '52');
+      core.setAttribute('ry', '36');
+      core.setAttribute('fill', '#fffdf8');
+      g.appendChild(core);
+
+      const parts = [
+        ['polygon', { points: '34,42 22,18 52,32', fill: '#ffffff', stroke: '#33283d', 'stroke-width': '2.6', 'stroke-linejoin': 'round' }],
+        ['polygon', { points: '132,38 148,14 118,28', fill: '#2a2034', stroke: '#120b18', 'stroke-width': '2.6', 'stroke-linejoin': 'round' }],
+        ['ellipse', { cx: '20', cy: '76', rx: '13', ry: '9', fill: '#ffffff', stroke: '#33283d', 'stroke-width': '2.4' }],
+        ['ellipse', { cx: '150', cy: '78', rx: '13', ry: '9', fill: '#2a2034', stroke: '#120b18', 'stroke-width': '2.4' }],
+        ['path', { d: 'M55 62 Q72 48 92 64 T118 58', fill: 'none', stroke: '#d6c8bc', 'stroke-width': '3', 'stroke-linecap': 'round' }],
+        ['path', { d: 'M52 78 Q74 90 98 76 T120 82', fill: 'none', stroke: '#d6c8bc', 'stroke-width': '2.5', 'stroke-linecap': 'round' }]
+      ];
+      parts.forEach(([tag, attrs]) => {
+        const node = document.createElementNS(SVG_NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+        g.appendChild(node);
+      });
+
+      svg.appendChild(g);
+      el.appendChild(svg);
+
+      const bursts = [
+        ['POW!', '12px', '-6px', '0s', '#ff4757'],
+        ['✦', '128px', '4px', '0.18s', '#ffa502'],
+        ['BAP!', '108px', '96px', '0.32s', '#ff6b81'],
+        ['★', '8px', '94px', '0.42s', '#ffd32a']
+      ];
+      bursts.forEach(([text, left, top, delay, color]) => {
+        const span = document.createElement('span');
+        span.className = 'kitty-comic-word';
+        span.textContent = text;
+        span.style.left = left;
+        span.style.top = top;
+        span.style.color = color;
+        span.style.animationDelay = delay;
+        el.appendChild(span);
+      });
+
+      this.shadow.appendChild(el);
+      this.fightCloud = el;
+
+      this.fightCloudTimerId = setTimeout(() => {
+        this.hideFightCloud(true);
+      }, durationMs);
+    }
+
+    hideFightCloud(animate = false) {
+      if (this.fightCloudTimerId) {
+        clearTimeout(this.fightCloudTimerId);
+        this.fightCloudTimerId = null;
+      }
+      if (!this.fightCloud) {
+        return;
+      }
+      const el = this.fightCloud;
+      this.fightCloud = null;
+      if (animate) {
+        el.classList.add('is-fading');
+        setTimeout(() => el.remove(), 340);
+      } else {
+        el.remove();
       }
     }
 

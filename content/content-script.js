@@ -281,6 +281,15 @@
     });
 
     chrome.runtime.onMessage.addListener((msg) => {
+      if (msg && msg.type === 'CHROME_KITTY_DUO_ACTION' && isMounted && rigs.length >= 2 && duoCoordinator) {
+        if (msg.action === 'fight') {
+          duoCoordinator.clearTimers();
+          duoCoordinator.active = false;
+          duoCoordinator.running = true;
+          void duoCoordinator.playFight(rigs[0], rigs[1]);
+        }
+        return;
+      }
       if (!msg || msg.type !== 'CHROME_KITTY_TEST_ANIMATION' || !isMounted || rigs.length === 0) {
         return;
       }
@@ -299,7 +308,7 @@
           if (msg.animation === 'run' || msg.animation === 'stalk' || msg.animation === 'walk') {
             void ac.playAutonomous(msg.animation, { durationMs: 600000, exactFps: true });
           } else if (ac.spriteRenderer) {
-            if (rigs.length >= 2 && (msg.animation === 'duo_nose_lean' || msg.animation === 'duo_play_fight')) {
+            if (rigs.length >= 2 && (msg.animation === 'duo_nose_lean' || msg.animation === 'duo_play_fight' || msg.animation === 'duo_fight_standoff')) {
               const other = rigs[idx === 0 ? 1 : 0];
               const myX = rig.renderer ? rig.renderer.getPosition().x : 0;
               const otherX = other && other.renderer ? other.renderer.getPosition().x : 0;
