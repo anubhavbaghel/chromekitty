@@ -2,6 +2,29 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [1.2.0] - 2026-12-29
+### Added
+- **Redesigned Curvy Popup**: Rebuilt `popup/popup.html`, `popup/popup.css`, and `popup/popup.js` with a compact layout (`316px` wide), rounded cards, pill chips, inline SVG icons, care actions at the top (`Feed`, `Milk`, `Play`), a 2×2 needs grid, compact mode chips (`Laser`, `Chase`, `Sound`), header hide/power controls, and a live status footer with `Reset position`.
+- **Light & Dark Mode**: Added a sun/moon theme toggle in the popup header with persisted `popupTheme` preference (`shared/storage.js`) and automatic `prefers-color-scheme` default.
+
+### Fixed
+- **Initial Sound Sync**: Synced `ChromeKittyAudio.setEnabled(Boolean(settings.sfxEnabled))` during `mountPet()` in `content/content-script.js` and removed the duplicate `setPlayModeEnabled` call.
+- **Lazy AudioContext**: Deferred `AudioContext` creation in `content/audio-synth.js` until the first sound plays to avoid Chrome autoplay warnings.
+
+### Changed
+- **Chrome Web Store Prep**: Tightened `web_accessible_resources` in `manifest.json` to `assets/sprites/white/*` and removed unused `content/surface-scanner.js` from `content_scripts`.
+
+## [1.1.1] - 2026-12-12
+### Changed
+- Removed "pixel-art" / "Pixel Pet" wording from `manifest.json` description and `popup/popup.html` subtitle.
+
+## [1.1.0] - 2026-12-11
+### Release
+- **White Kitty Only**: Removed the Orange Kitty coat option and locked character to White Kitty (`shared/storage.js`, `popup/popup.html`, `popup/popup.js`).
+- **Sound On by Default**: Enabled `sfxEnabled: true` by default in `shared/storage.js` with the popup Sound toggle to turn it off.
+- **Clean Release Popup**: Removed the Animation Status box and animation testing controls (`#test-animation-select`, `#btn-test-anim`) from `popup/popup.html` and `popup/popup.js`.
+- Includes all `beta` improvements through `0.2.104` (Play Mode, Laser Toy height/priority fixes, in-place Feed/Milk, continuous idle sleep with sustained-disturbance wake, prominent `lay`, energy balance, and instant master-image mount).
+
 ## [0.2.104] - 2026-12-11
 ### Fixed
 - `content/pet-renderer.js`: Hid `.kitty-svg` by default (`display: none`) and made `.kitty-sprite` visible by default (`display: block`), only showing the fallback SVG when `mode-svg` is explicitly activated.

@@ -383,15 +383,14 @@
       }
       const rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
-      // 1. Tired: yawn, loaf, then take a long cozy nap
+      // Release build: static cozy White Kitty routines only
       if (this.energy <= 35 && has('sleep')) {
         this.lastRoutineType = 'nap';
         const steps = [];
-        if (has('yawn')) steps.push({ name: 'yawn' });
+        if (has('slow_blink')) steps.push({ name: 'slow_blink' });
         if (has('loaf')) steps.push({ name: 'loaf', durationMs: 4200 });
         steps.push({ name: 'sleep', durationMs: rand(12000, 18000) });
-        if (has('yawn')) steps.push({ name: 'yawn' });
-        if (has('stretch')) steps.push({ name: 'stretch' });
+        if (has('double_blink')) steps.push({ name: 'double_blink' });
         return steps;
       }
 
@@ -419,14 +418,9 @@
         return [{ name: 'sleep', durationMs: 0 }];
       }
 
-      // 4. Only playful right after user interaction (petting/playing)
-      if (this.playfulness >= 80 && this.energy >= 45 && (has('play') || has('stalk'))) {
-        this.lastRoutineType = 'hunt';
-        const steps = [];
-        if (has('play')) steps.push({ name: 'play', durationMs: rand(2600, 3400) });
-        else if (has('stalk')) steps.push({ name: 'stalk', durationMs: 2200 });
-        if (has('sit')) steps.push({ name: 'sit', durationMs: 3000 });
-        return steps;
+      if (this.hygiene <= 45 && has('groom')) {
+        this.lastRoutineType = 'groom';
+        return [{ name: 'groom', durationMs: rand(3500, 5000) }];
       }
 
       // 5. Lazy everyday cat routines: lay (sploot) is very prominent, alongside loafing and napping
@@ -444,7 +438,6 @@
         } else if (has('lay')) {
           steps.push({ name: 'lay', durationMs: rand(16000, 24000) });
         }
-        return steps;
       }
       if (roll < 0.88 && has('sleep')) {
         this.lastRoutineType = 'nap';

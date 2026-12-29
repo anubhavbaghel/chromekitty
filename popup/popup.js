@@ -3,9 +3,12 @@
 
   const Storage = globalThis.ChromeKittyStorage;
 
+  const popupRoot = document.getElementById('popup-root');
+  const themeBtn = document.getElementById('btn-theme');
   const enabledToggle = document.getElementById('toggle-enabled');
   const visibleToggle = document.getElementById('toggle-visible');
-  const statusBadge = document.getElementById('animation-status');
+  const statusPill = document.getElementById('status-pill');
+  const statusText = document.getElementById('status-text');
   const resetPosBtn = document.getElementById('btn-reset-pos');
   const feedBtn = document.getElementById('btn-feed');
   const drinkBtn = document.getElementById('btn-drink');
@@ -13,8 +16,6 @@
   const laserToggle = document.getElementById('toggle-laser');
   const playModeToggle = document.getElementById('toggle-play-mode');
   const soundToggle = document.getElementById('toggle-sound');
-  const testSelect = document.getElementById('test-animation-select');
-  const testBtn = document.getElementById('btn-test-anim');
   const catButtons = document.querySelectorAll('.cat-btn');
   const bondStatus = document.getElementById('bond-status');
   const barEnergy = document.getElementById('bar-energy');
@@ -44,10 +45,49 @@
     if (valEl) valEl.textContent = String(value);
   }
 
+  function resolveTheme(savedTheme) {
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      return savedTheme;
+    }
+    const prefersLight = typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: light)').matches;
+    return prefersLight ? 'light' : 'dark';
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    if (themeBtn) {
+      themeBtn.title = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+    }
+  }
+
   function updateUI(settings) {
-    enabledToggle.checked = settings.enabled;
-    visibleToggle.checked = settings.visible;
-    visibleToggle.disabled = !settings.enabled;
+    applyTheme(resolveTheme(settings.popupTheme));
+
+    const enabled = Boolean(settings.enabled);
+    const visible = Boolean(settings.visible);
+
+    enabledToggle.checked = enabled;
+    visibleToggle.checked = visible;
+    visibleToggle.disabled = !enabled;
+
+    if (popupRoot) {
+      popupRoot.classList.toggle('is-disabled', !enabled);
+    }
+
+    if (statusPill && statusText) {
+      statusPill.classList.toggle('is-off', !enabled);
+      statusPill.classList.toggle('is-hidden', enabled && !visible);
+      if (!enabled) {
+        statusText.textContent = 'Disabled';
+      } else if (!visible) {
+        statusText.textContent = 'Hidden';
+      } else {
+        statusText.textContent = 'Active';
+      }
+    }
+
     if (laserToggle) {
       laserToggle.checked = Boolean(settings.laserEnabled);
     }
@@ -67,17 +107,6 @@
       btn.setAttribute('aria-pressed', String(isSelected));
     });
 
-    if (!settings.enabled) {
-      statusBadge.textContent = 'Disabled';
-      statusBadge.classList.add('is-paused');
-    } else if (!settings.visible) {
-      statusBadge.textContent = 'Hidden';
-      statusBadge.classList.add('is-paused');
-    } else {
-      statusBadge.textContent = 'Idle & Blinking';
-      statusBadge.classList.remove('is-paused');
-    }
-
     const needs = settings.needs && typeof settings.needs === 'object' ? settings.needs : settings;
     setNeedBar(barEnergy, valEnergy, clampNeed(needs.energy ?? settings.energy, 100));
     setNeedBar(barFullness, valFullness, clampNeed(needs.fullness, 100));
@@ -91,13 +120,23 @@
       ? Math.max(0, Math.floor(settings.careStreak))
       : 0;
     if (bondStatus) {
-      bondStatus.textContent = `Bond: ${getBondLevel(bondXp)} (${bondXp} XP) · Streak: ${careStreak}`;
+      const streakText = careStreak > 0 ? ` · Streak ${careStreak}` : '';
+      bondStatus.textContent = `${getBondLevel(bondXp)} · ${bondXp} XP${streakText}`;
     }
   }
 
   async function init() {
     const settings = await Storage.getSettings();
     updateUI(settings);
+
+    if (themeBtn) {
+      themeBtn.addEventListener('click', async () => {
+        const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        const next = current === 'light' ? 'dark' : 'light';
+        applyTheme(next);
+        await Storage.saveSettings({ popupTheme: next });
+      });
+    }
 
     enabledToggle.addEventListener('change', async () => {
       await Storage.saveSettings({ enabled: enabledToggle.checked });
@@ -176,10 +215,6 @@
           sendAnimationToActiveTab(anim);
         });
       }
-    });
-
-    testBtn.addEventListener('click', () => {
-      sendAnimationToActiveTab(testSelect.value, { loop: true });
     });
 
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {

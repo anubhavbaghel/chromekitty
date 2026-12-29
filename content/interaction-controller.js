@@ -350,7 +350,7 @@
         this.lastCuriosityTrigger = now;
         const reaction = Math.random() < 0.65 ? 'look' : 'paw';
         if (typeof this.animationController.playAutonomous === 'function') {
-          this.animationController.playAutonomous(reaction);
+          this.animationController.playAutonomous(Math.random() < 0.5 ? 'slow_blink' : 'double_blink');
         }
       }
     }
