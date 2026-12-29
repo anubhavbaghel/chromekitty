@@ -414,6 +414,9 @@
         if (this.animationController && this.animationController.renderer && typeof this.animationController.renderer.showBubble === 'function') {
           const catFoods = ['🐟', '🍤', '🥛', '🥫', '🍗', '🐠'];
           this.animationController.renderer.showBubble(catFoods[Math.floor(Math.random() * catFoods.length)], 1600);
+          if (typeof this.animationController.playSound === 'function' && Math.random() < 0.7) {
+            this.animationController.playSound('meow_request');
+          }
         }
         const steps = [];
         if (has('curious')) steps.push({ name: 'curious' });

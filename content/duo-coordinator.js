@@ -228,7 +228,7 @@
       if (!this.running || !this.active) return;
 
       const action = forcedAction || (Math.random() < 0.4 ? 'drink' : 'eat');
-      leftRig.animationController.playSound(action === 'eat' ? 'crunch' : 'chime');
+      leftRig.animationController.playSound(action === 'eat' ? 'crunch' : 'lap');
       void leftRig.animationController.playAutonomous(action, { durationMs: 5000, facing: 'right' });
       void rightRig.animationController.playAutonomous(action, { durationMs: 5000, facing: 'left' });
 
@@ -264,6 +264,7 @@
 
       leftRig.renderer.showBubble('♥', 1500);
       rightRig.renderer.showBubble('♥', 1500);
+      leftRig.animationController.playSound('chirp');
 
       void leftRig.animationController.playAutonomous('duo_nose_lean', { durationMs: 1450, facing: 'right' });
       void rightRig.animationController.playAutonomous('duo_nose_lean', { durationMs: 1450, facing: 'left' });
@@ -344,6 +345,7 @@
       // Stage 1: Dedicated fierce-cute standoff (glare → crouch → arched back → hiss → coil → lunge!)
       leftRig.renderer.showBubble('!', 1000);
       rightRig.renderer.showBubble('💢', 1000);
+      rightRig.animationController.playSound('hiss');
       void leftRig.animationController.playAutonomous('duo_fight_standoff', { durationMs: 1180, facing: 'right' });
       void rightRig.animationController.playAutonomous('duo_fight_standoff', { durationMs: 1180, facing: 'left' });
 
@@ -360,6 +362,7 @@
         const cloudCenterY = curFloorY + 62;
         if (typeof leftRig.renderer.showFightCloud === 'function') {
           leftRig.renderer.showFightCloud(cloudCenterX, cloudCenterY, 1950);
+          leftRig.animationController.playSound('bell');
         }
       }, 1180);
       this.actionTimers.push(cloudStartId);

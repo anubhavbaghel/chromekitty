@@ -346,7 +346,7 @@
             bs.interrupt(true);
           }
           if (idx === 0 && typeof ac.playSound === 'function') {
-            ac.playSound(msg.animation === 'eat' ? 'crunch' : 'chime');
+            ac.playSound(msg.animation === 'eat' ? 'crunch' : 'lap');
           }
           void ac.playAutonomous(msg.animation, {
             onComplete: () => {
