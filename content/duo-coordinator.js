@@ -90,12 +90,14 @@
       }
       const [rigA, rigB] = rigs;
       const roll = Math.random();
-      if (roll < 0.28) {
+      if (roll < 0.22) {
         void this.sleepTogether(rigA, rigB);
-      } else if (roll < 0.52) {
+      } else if (roll < 0.42) {
         void this.eatTogether(rigA, rigB);
-      } else if (roll < 0.78) {
+      } else if (roll < 0.68) {
         void this.playFight(rigA, rigB);
+      } else if (roll < 0.85) {
+        void this.walkTogether(rigA, rigB);
       } else {
         void this.runTogether(rigA, rigB);
       }
@@ -226,13 +228,14 @@
       this.active = true;
       this.interruptBoth(rigA, rigB);
 
-      const minMeet = 90;
-      const maxMeet = Math.max(minMeet, window.innerWidth - 210);
+      const minMeet = 100;
+      const maxMeet = Math.max(minMeet, window.innerWidth - 220);
       const meetX = rand(minMeet, maxMeet);
 
+      // Safe separation so characters never merge during rolls/taps
       await Promise.all([
-        this.moveCatToX(rigA, meetX - 36),
-        this.moveCatToX(rigB, meetX + 36)
+        this.moveCatToX(rigA, meetX - 46),
+        this.moveCatToX(rigB, meetX + 46)
       ]);
       if (!this.running || !this.active) return;
 
@@ -240,19 +243,20 @@
       rigA.renderer.setFacing('right');
       rigB.animationController.currentFacing = 'left';
       rigB.renderer.setFacing('left');
-      rigA.renderer.showBubble('💢', 1200);
-      rigB.renderer.showBubble('!', 1200);
+      rigA.renderer.showBubble('!', 1100);
+      rigB.renderer.showBubble('♪', 1100);
 
-      void rigA.animationController.playAutonomous('scratch', { durationMs: 1800 });
-      void rigB.animationController.playAutonomous('stalk', { durationMs: 1800 });
+      // Coordinated 8-frame friendly wrestling sequence (1.33s per pass @ 6 FPS)
+      void rigA.animationController.playAutonomous('duo_play_fight', { durationMs: 1450 });
+      void rigB.animationController.playAutonomous('duo_play_fight', { durationMs: 1450 });
 
       const round2Id = setTimeout(() => {
         if (!this.running || !this.active) return;
-        rigA.renderer.showBubble('!', 1200);
-        rigB.renderer.showBubble('💢', 1200);
-        void rigA.animationController.playAutonomous('stalk', { durationMs: 1800 });
-        void rigB.animationController.playAutonomous('scratch', { durationMs: 1800 });
-      }, 1900);
+        rigA.renderer.showBubble('♥', 1100);
+        rigB.renderer.showBubble('✨', 1100);
+        void rigA.animationController.playAutonomous('duo_play_fight', { durationMs: 1450 });
+        void rigB.animationController.playAutonomous('duo_play_fight', { durationMs: 1450 });
+      }, 1550);
       this.actionTimers.push(round2Id);
 
       const endId = setTimeout(() => {
@@ -261,12 +265,49 @@
           rigB.renderer.showBubble('✨', 1100);
           [rigA, rigB].forEach((rig) => {
             if (rig.behaviorScheduler && typeof rig.behaviorScheduler.onPlayActivity === 'function') {
-              rig.behaviorScheduler.onPlayActivity(10);
+              rig.behaviorScheduler.onPlayActivity(8);
             }
           });
         }
         this.resumeBoth(rigA, rigB);
-      }, 3900);
+      }, 3150);
+      this.actionTimers.push(endId);
+    }
+
+    async walkTogether(rigA, rigB) {
+      this.active = true;
+      this.interruptBoth(rigA, rigB);
+
+      const goRight = Math.random() < 0.5;
+      const startA = goRight ? 40 : Math.max(140, window.innerWidth - 180);
+      const startB = goRight ? 128 : Math.max(228, window.innerWidth - 268);
+
+      await Promise.all([
+        this.moveCatToX(rigA, startA),
+        this.moveCatToX(rigB, startB)
+      ]);
+      if (!this.running || !this.active) return;
+
+      const facing = goRight ? 'right' : 'left';
+      rigA.animationController.currentFacing = facing;
+      rigA.renderer.setFacing(facing);
+      rigB.animationController.currentFacing = facing;
+      rigB.renderer.setFacing(facing);
+      rigA.renderer.showBubble('♪', 1200);
+
+      // Walk calmly together with a natural slight phase stagger
+      const walkMs = rand(3600, 5200);
+      const dir = goRight ? 1 : -1;
+      void rigA.animationController.playAutonomous('walk', { durationMs: walkMs, dir });
+      const staggerId = setTimeout(() => {
+        if (!this.running || !this.active) return;
+        void rigB.animationController.playAutonomous('walk', { durationMs: Math.max(1200, walkMs - 320), dir });
+      }, 320);
+      this.actionTimers.push(staggerId);
+
+      const endId = setTimeout(() => {
+        this.resumeBoth(rigA, rigB);
+      }, walkMs + 200);
       this.actionTimers.push(endId);
     }
 

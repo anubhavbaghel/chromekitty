@@ -83,6 +83,7 @@
           initialBondXp: settings.bondXp,
           onStatsChange: index === 0 ? (stats) => Storage.saveSettings(stats) : null,
           activities: [
+            { name: 'walk', isAvailable: isModernSpritesReady },
             { name: 'run', isAvailable: isSpritesReady },
             { name: 'stalk', isAvailable: isSpritesReady },
             { name: 'sleep', isAvailable: isSpritesReady },
@@ -90,7 +91,14 @@
             { name: 'eat', isAvailable: isSpritesReady },
             { name: 'lay', isAvailable: isSpritesReady },
             { name: 'loaf', isAvailable: isModernSpritesReady },
-            { name: 'drink', isAvailable: isModernSpritesReady }
+            { name: 'drink', isAvailable: isModernSpritesReady },
+            { name: 'groom', isAvailable: isModernSpritesReady },
+            { name: 'yawn', isAvailable: isModernSpritesReady },
+            { name: 'stretch', isAvailable: isModernSpritesReady },
+            { name: 'curious', isAvailable: isModernSpritesReady },
+            { name: 'shake', isAvailable: isModernSpritesReady },
+            { name: 'pounce', isAvailable: isModernSpritesReady },
+            { name: 'paw_tap', isAvailable: isModernSpritesReady }
           ]
         })
       : null;

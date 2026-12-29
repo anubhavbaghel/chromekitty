@@ -17,7 +17,40 @@
   const playModeToggle = document.getElementById('toggle-play-mode');
   const soundToggle = document.getElementById('toggle-sound');
   const catButtons = document.querySelectorAll('.cat-btn');
+  const testSelect = document.getElementById('test-animation-select');
+  const testBtn = document.getElementById('btn-test-anim');
+  const testStopBtn = document.getElementById('btn-test-stop');
   const bondStatus = document.getElementById('bond-status');
+
+  const ALL_SHARED_ANIMS = [
+    'idle', 'walk', 'run', 'loaf', 'lay', 'sleep',
+    'eat', 'drink', 'groom', 'yawn', 'stretch', 'curious',
+    'shake', 'petting', 'stalk', 'scratch', 'pounce', 'paw_tap', 'duo_play_fight'
+  ];
+
+  const TEST_ANIMATIONS = {
+    black: ALL_SHARED_ANIMS,
+    white: ALL_SHARED_ANIMS,
+    both: ALL_SHARED_ANIMS
+  };
+
+  function syncTestOptions(activeMode) {
+    if (!testSelect) return;
+    const list = TEST_ANIMATIONS[activeMode] || TEST_ANIMATIONS.white;
+    const prev = testSelect.value;
+    testSelect.replaceChildren();
+    list.forEach((name) => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      testSelect.appendChild(opt);
+    });
+    if (list.includes(prev)) {
+      testSelect.value = prev;
+    } else if (list.includes('loaf')) {
+      testSelect.value = 'loaf';
+    }
+  }
   const barEnergy = document.getElementById('bar-energy');
   const barFullness = document.getElementById('bar-fullness');
   const barHappiness = document.getElementById('bar-happiness');
@@ -106,6 +139,7 @@
       btn.classList.toggle('is-active', isSelected);
       btn.setAttribute('aria-pressed', String(isSelected));
     });
+    syncTestOptions(activeMode);
 
     const needs = settings.needs && typeof settings.needs === 'object' ? settings.needs : settings;
     setNeedBar(barEnergy, valEnergy, clampNeed(needs.energy ?? settings.energy, 100));
@@ -216,6 +250,18 @@
         });
       }
     });
+
+    if (testBtn && testSelect) {
+      testBtn.addEventListener('click', () => {
+        sendAnimationToActiveTab(testSelect.value, { loop: true });
+      });
+    }
+
+    if (testStopBtn) {
+      testStopBtn.addEventListener('click', () => {
+        sendAnimationToActiveTab('idle', { loop: false });
+      });
+    }
 
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
       chrome.storage.onChanged.addListener(async (_changes, areaName) => {

@@ -423,39 +423,107 @@
         return [{ name: 'groom', durationMs: rand(3500, 5000) }];
       }
 
-      // 5. Lazy everyday cat routines: lay (sploot) is very prominent, alongside loafing and napping
+      // 5. Everyday routines — distinct personality weights for White vs Pixel Kitty
       const roll = Math.random();
-      if (roll < 0.50 && has('lay')) {
-        this.lastRoutineType = 'lay';
-        return [{ name: 'lay', durationMs: rand(16000, 24000) }];
-      }
-      if (roll < 0.72 && (has('loaf') || has('lay'))) {
-        this.lastRoutineType = 'lounge';
-        const steps = [];
-        if (has('knead') && Math.random() < 0.3) steps.push({ name: 'knead', durationMs: 3800 });
-        if (has('loaf')) {
-          steps.push({ name: 'loaf', durationMs: rand(11000, 17000) });
-        } else if (has('lay')) {
-          steps.push({ name: 'lay', durationMs: rand(16000, 24000) });
+      if (this.character === 'black') {
+        // Pixel Kitty: calm, elegant, peaceful, independent, selectively playful
+        if (roll < 0.24 && has('lay')) {
+          this.lastRoutineType = 'lay';
+          return [{ name: 'lay', durationMs: rand(12000, 18000) }];
+        }
+        if (roll < 0.44 && has('loaf')) {
+          this.lastRoutineType = 'lounge';
+          return [{ name: 'loaf', durationMs: rand(10000, 16000) }];
+        }
+        if (roll < 0.56 && has('groom')) {
+          this.lastRoutineType = 'groom';
+          return [
+            { name: 'groom', durationMs: rand(2800, 4200) },
+            ...(has('shake') && Math.random() < 0.35 ? [{ name: 'shake' }] : [])
+          ];
+        }
+        if (roll < 0.68 && has('walk')) {
+          this.lastRoutineType = 'roam';
+          return [
+            { name: 'walk', durationMs: rand(3400, 5600) },
+            ...(has('curious') && Math.random() < 0.5 ? [{ name: 'curious' }] : [])
+          ];
+        }
+        if (roll < 0.78 && (has('stretch') || has('yawn'))) {
+          this.lastRoutineType = 'unwind';
+          const steps = [];
+          if (has('yawn')) steps.push({ name: 'yawn' });
+          if (has('stretch')) steps.push({ name: 'stretch' });
+          return steps;
+        }
+        if (roll < 0.88 && (has('curious') || has('paw_tap'))) {
+          this.lastRoutineType = 'observe';
+          return [{ name: has('curious') && Math.random() < 0.65 ? 'curious' : 'paw_tap' }];
+        }
+        if (roll < 0.94 && has('sleep')) {
+          this.lastRoutineType = 'nap';
+          return [{ name: 'sleep', durationMs: rand(10000, 15000) }];
+        }
+        if (has('shake')) {
+          this.lastRoutineType = 'shake';
+          return [{ name: 'shake' }];
         }
       }
-      if (roll < 0.88 && has('sleep')) {
+
+      // White Kitty: friendly, curious, playful, cozy
+      if (roll < 0.22 && has('lay')) {
+        this.lastRoutineType = 'lay';
+        return [{ name: 'lay', durationMs: rand(12000, 18000) }];
+      }
+      if (roll < 0.38 && (has('loaf') || has('lay'))) {
+        this.lastRoutineType = 'lounge';
+        const steps = [];
+        if (has('loaf')) {
+          steps.push({ name: 'loaf', durationMs: rand(9000, 14000) });
+        } else if (has('lay')) {
+          steps.push({ name: 'lay', durationMs: rand(12000, 18000) });
+        }
+        return steps;
+      }
+      if (roll < 0.52 && has('walk')) {
+        this.lastRoutineType = 'roam';
+        return [
+          { name: 'walk', durationMs: rand(3200, 5200) },
+          ...(has('curious') && Math.random() < 0.5 ? [{ name: 'curious' }] : [])
+        ];
+      }
+      if (roll < 0.64 && (has('groom') || has('scratch'))) {
+        this.lastRoutineType = 'groom';
+        return [
+          { name: has('groom') ? 'groom' : 'scratch', durationMs: rand(2600, 4200) },
+          ...(has('shake') && Math.random() < 0.4 ? [{ name: 'shake' }] : [])
+        ];
+      }
+      if (roll < 0.76 && (has('pounce') || has('paw_tap'))) {
+        this.lastRoutineType = 'play';
+        const steps = [];
+        if (has('stalk') && Math.random() < 0.45) steps.push({ name: 'stalk', durationMs: rand(1600, 2400) });
+        steps.push({ name: Math.random() < 0.5 && has('pounce') ? 'pounce' : 'paw_tap' });
+        return steps;
+      }
+      if (roll < 0.86 && (has('stretch') || has('yawn'))) {
+        this.lastRoutineType = 'unwind';
+        const steps = [];
+        if (has('stretch')) steps.push({ name: 'stretch' });
+        if (has('yawn') && Math.random() < 0.6) steps.push({ name: 'yawn' });
+        return steps;
+      }
+      if (roll < 0.94 && has('curious')) {
+        this.lastRoutineType = 'curious';
+        return [{ name: 'curious' }];
+      }
+      if (has('sleep')) {
         this.lastRoutineType = 'nap';
         return [{ name: 'sleep', durationMs: rand(10000, 15000) }];
       }
-      if (roll < 0.94 && has('sit')) {
-        this.lastRoutineType = 'sit';
-        const steps = [{ name: 'sit', durationMs: rand(5500, 8500) }];
-        if (has('notice') && Math.random() < 0.35) steps.push({ name: 'notice' });
-        else if (has('yawn') && Math.random() < 0.4) steps.push({ name: 'yawn' });
-        return steps;
-      }
       if (has('walk')) {
         this.lastRoutineType = 'roam';
-        return [
-          { name: 'walk', durationMs: rand(3500, 5800) },
-          ...(has('sit') ? [{ name: 'sit', durationMs: rand(4000, 6000) }] : [])
-        ];
+        return [{ name: 'walk', durationMs: rand(3500, 5500) }];
       }
 
       if (has('lay')) {

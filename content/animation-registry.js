@@ -265,6 +265,7 @@
 
   const WHITE_OVERRIDES = {
     idle: { frameCount: 16, fps: 8 },
+    walk: { frameCount: 8, fps: 10 },
     run: { frameCount: 12, fps: 20 },
     sleep: { frameCount: 12, fps: 6 },
     scratch: { frameCount: 12, fps: 12 },
@@ -272,15 +273,38 @@
     eat: { frameCount: 12, fps: 10 },
     lay: { frameCount: 12, fps: 8 },
     loaf: { frameCount: 12, fps: 8 },
-    drink: { frameCount: 12, fps: 10 }
+    drink: { frameCount: 12, fps: 10 },
+    groom: { frameCount: 8, fps: 6, loop: true, priority: ANIMATION_PRIORITY.AMBIENT },
+    yawn: { frameCount: 8, fps: 5, loop: false, priority: ANIMATION_PRIORITY.AMBIENT },
+    pounce: { frameCount: 8, fps: 10, loop: false, priority: ANIMATION_PRIORITY.INTERACTION },
+    paw_tap: { frameCount: 8, fps: 8, loop: false, priority: ANIMATION_PRIORITY.INTERACTION },
+    stretch: { frameCount: 8, fps: 5, loop: false, priority: ANIMATION_PRIORITY.AMBIENT },
+    curious: { frameCount: 8, fps: 6, loop: false, priority: ANIMATION_PRIORITY.AMBIENT },
+    duo_play_fight: { frameCount: 8, fps: 6, loop: false, priority: ANIMATION_PRIORITY.INTERACTION, prefix: 'pf' },
+    shake: { frameCount: 8, fps: 10, loop: false, priority: ANIMATION_PRIORITY.AMBIENT },
+    petting: { frameCount: 8, fps: 6, loop: false, priority: ANIMATION_PRIORITY.INTERACTION }
   };
 
   const BLACK_OVERRIDES = {
     idle: { frameCount: 16, fps: 8, loop: true, priority: ANIMATION_PRIORITY.IDLE },
     curious: { frameCount: 10, fps: 8, loop: false, priority: ANIMATION_PRIORITY.AMBIENT },
-    walk: { frameCount: 12, fps: 12, loop: true, priority: ANIMATION_PRIORITY.LOCOMOTION },
+    walk: { frameCount: 16, fps: 10, loop: true, reverse: true, priority: ANIMATION_PRIORITY.LOCOMOTION },
     run: { frameCount: 12, fps: 16, loop: true, priority: ANIMATION_PRIORITY.LOCOMOTION },
-    loaf: { frameCount: 12, fps: 8, loop: true, priority: ANIMATION_PRIORITY.IDLE }
+    loaf: { frameCount: 12, fps: 8, loop: true, priority: ANIMATION_PRIORITY.IDLE },
+    sleep: { frameCount: 8, fps: 4, loop: true, priority: ANIMATION_PRIORITY.IDLE },
+    lay: { frameCount: 8, fps: 4, loop: true, priority: ANIMATION_PRIORITY.IDLE },
+    groom: { frameCount: 8, fps: 6, loop: true, priority: ANIMATION_PRIORITY.AMBIENT },
+    eat: { frameCount: 8, fps: 6, loop: true, priority: ANIMATION_PRIORITY.INTERACTION },
+    yawn: { frameCount: 8, fps: 5, loop: false, priority: ANIMATION_PRIORITY.AMBIENT },
+    drink: { frameCount: 8, fps: 6, loop: true, priority: ANIMATION_PRIORITY.INTERACTION },
+    stretch: { frameCount: 8, fps: 5, loop: false, priority: ANIMATION_PRIORITY.AMBIENT },
+    stalk: { frameCount: 8, fps: 8, loop: true, priority: ANIMATION_PRIORITY.LOCOMOTION },
+    scratch: { frameCount: 8, fps: 8, loop: true, priority: ANIMATION_PRIORITY.INTERACTION },
+    pounce: { frameCount: 8, fps: 10, loop: false, priority: ANIMATION_PRIORITY.INTERACTION },
+    paw_tap: { frameCount: 8, fps: 8, loop: false, priority: ANIMATION_PRIORITY.INTERACTION },
+    duo_play_fight: { frameCount: 8, fps: 6, loop: false, priority: ANIMATION_PRIORITY.INTERACTION, prefix: 'pf' },
+    shake: { frameCount: 8, fps: 10, loop: false, priority: ANIMATION_PRIORITY.AMBIENT },
+    petting: { frameCount: 8, fps: 6, loop: false, priority: ANIMATION_PRIORITY.INTERACTION }
   };
 
   function getAnimation(name, character = 'orange') {
@@ -288,7 +312,7 @@
     if (character === 'white' || character === 'black') {
       const overrides = character === 'black' ? BLACK_OVERRIDES : WHITE_OVERRIDES;
       const override = overrides[name];
-      if (!anim && !(character === 'black' && override)) {
+      if (!anim && !override) {
         return null;
       }
       const base = anim || {
@@ -304,6 +328,11 @@
       const loop = override && typeof override.loop === 'boolean' ? override.loop : base.loop;
       const loopDelayMs = override && typeof override.loopDelayMs === 'number' ? override.loopDelayMs : 0;
       const priority = override && typeof override.priority === 'number' ? override.priority : base.priority;
+      const prefix = override && typeof override.prefix === 'string' ? override.prefix : name;
+      const frames = buildCharacterFrameList(character, name, frameCount, prefix);
+      if (override && override.reverse) {
+        frames.reverse();
+      }
       return {
         ...base,
         character,
@@ -312,7 +341,7 @@
         loop,
         loopDelayMs,
         priority,
-        frames: buildCharacterFrameList(character, name, frameCount, name)
+        frames
       };
     }
     if (!anim) {

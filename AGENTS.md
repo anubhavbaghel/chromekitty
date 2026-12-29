@@ -18,14 +18,16 @@ Keep this file **short (< 600 tokens)**. Overwrite **Current Handoff** in place 
 
 ## Current Handoff (Overwrite In Place)
 - **Updated:** 2026-12-29 (work laptop)
-- **Active Branch:** `black-kitty`
+- **Active Branch:** `beta` (synced to `black-kitty` @ `857667a`, now ahead with full animation library checkpoint)
 - **CWS Status:** `release` `v1.2.0` submitted for review (`dist/chrome-kitty-v1.2.0.zip`, `2.16 MB`). `PRIVACY.md` live at `https://github.com/anubhavbaghel/chromekitty/blob/release/PRIVACY.md`.
-- **Last Done (`black-kitty`):**
-  - Merged `origin/release` (`v1.2.0`) into `black-kitty`: brought in curvy Light/Dark popup, `popupTheme` persistence, lazy `AudioContext`, initial `sfxEnabled` sync, `PRIVACY.md`, `AGENTS.md`, and removed unused `content/surface-scanner.js` from manifest.
-  - Added compact `White | Black | Both` segmented pill picker inside the curvy popup; kept `positions: { white, black }` and `duo-coordinator.js`.
-  - Tightened `web_accessible_resources` to `["assets/sprites/white/*", "assets/sprites/black/*"]`.
-- **Next Up (`black-kitty`):**
-  - Add missing core Black Kitty sprites (`eat`, `drink`, `sleep`, `lay`, then optionally `stalk`, `scratch`).
-  - Smoke-test `White` / `Black` / `Both` + `duo-coordinator.js` + Light/Dark popup.
-  - When ready, release to `release` as `v1.3.0` or `v2.0.0`.
+- **Last Done (`beta`):**
+  - Updated Pixel Kitty `master.png` and integrated 16-frame `walk` (`walk_01..16.png` @ `10 FPS`, `reverse: true` pending live Chrome check).
+  - Built approved **Group 1 Static Poses** (`8` each in `assets/sprites/{white,black}/poses/`).
+  - Achieved **38/38 verified live animations (`19` White + `19` Black)**: `idle`, `walk`, `run`, `loaf`, `lay`, `sleep`, `eat`, `drink`, `groom`, `yawn`, `stretch`, `curious`, `shake`, `petting`, `stalk`, `scratch`, `pounce`, `paw_tap`, `duo_play_fight`.
+  - Fixed `getAnimation()` in `content/animation-registry.js` so custom overrides work for **both** `white` and `black`; added `override.prefix` support (`pf_01..08.png`) and `override.reverse`.
+  - Wired all new animations into `content/content-script.js`, personality-weighted routines in `content/behavior-scheduler.js`, `duo_play_fight` + `walkTogether` in `content/duo-coordinator.js`, and all 19 animations into the popup **Test mode** dropdown.
+- **Next Up (`beta`):**
+  - Finish playback QA in Chrome (especially Black Kitty `walk` direction & `walk_15.png` white triangle). **Strip dev Test mode panel before merging to `release`.**
+  - Add remaining priority animations: `vertical_jump`, `small_hop`, `wake_up`, `duo_nose_lean` (`nose_to_nose`), and remaining Laser Play/expression clips.
+  - When ready, merge `beta` → `black-kitty` / `release` (`v1.3.0` or `v2.0.0`).
 - **Sync Protocol:** Run `git pull` before starting; update this **Current Handoff** block (in place) and `git push` when handing off between machines.
