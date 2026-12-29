@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chrome Kitty",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "A lightweight animated desktop cat pet that lives on webpages.",
   "permissions": [
     "storage"
@@ -34,7 +34,6 @@
         "content/sprite-renderer.js",
         "content/animation-controller.js",
         "content/behavior-scheduler.js",
-        "content/surface-scanner.js",
         "content/pet-renderer.js",
         "content/interaction-controller.js",
         "content/content-script.js"
@@ -44,7 +43,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["assets/sprites/*"],
+      "resources": ["assets/sprites/white/*"],
       "matches": ["<all_urls>"]
     }
   ]

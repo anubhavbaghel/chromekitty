@@ -68,7 +68,9 @@
     if (behaviorScheduler) {
       behaviorScheduler.setLaserEnabled(Boolean(settings.laserEnabled));
       behaviorScheduler.setPlayModeEnabled(Boolean(settings.playModeEnabled));
-      behaviorScheduler.setPlayModeEnabled(Boolean(settings.playModeEnabled));
+    }
+    if (globalThis.ChromeKittyAudio) {
+      globalThis.ChromeKittyAudio.setEnabled(Boolean(settings.sfxEnabled));
     }
     if (!settings.laserEnabled && renderer && typeof renderer.hideLaserDot === 'function') {
       renderer.hideLaserDot();

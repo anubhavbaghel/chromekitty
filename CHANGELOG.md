@@ -2,6 +2,18 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [1.2.0] - 2026-12-29
+### Added
+- **Redesigned Curvy Popup**: Rebuilt `popup/popup.html`, `popup/popup.css`, and `popup/popup.js` with a compact layout (`316px` wide), rounded cards, pill chips, inline SVG icons, care actions at the top (`Feed`, `Milk`, `Play`), a 2×2 needs grid, compact mode chips (`Laser`, `Chase`, `Sound`), header hide/power controls, and a live status footer with `Reset position`.
+- **Light & Dark Mode**: Added a sun/moon theme toggle in the popup header with persisted `popupTheme` preference (`shared/storage.js`) and automatic `prefers-color-scheme` default.
+
+### Fixed
+- **Initial Sound Sync**: Synced `ChromeKittyAudio.setEnabled(Boolean(settings.sfxEnabled))` during `mountPet()` in `content/content-script.js` and removed the duplicate `setPlayModeEnabled` call.
+- **Lazy AudioContext**: Deferred `AudioContext` creation in `content/audio-synth.js` until the first sound plays to avoid Chrome autoplay warnings.
+
+### Changed
+- **Chrome Web Store Prep**: Tightened `web_accessible_resources` in `manifest.json` to `assets/sprites/white/*` and removed unused `content/surface-scanner.js` from `content_scripts`.
+
 ## [1.1.1] - 2026-12-12
 ### Changed
 - Removed "pixel-art" / "Pixel Pet" wording from `manifest.json` description and `popup/popup.html` subtitle.

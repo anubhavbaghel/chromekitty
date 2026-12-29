@@ -7,114 +7,172 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="popup-card">
-    <header class="brand-header">
-      <img src="../icons/icon48.png" alt="Chrome Kitty" class="brand-icon">
-      <div class="brand-text">
-        <h1 class="brand-title">Chrome Kitty</h1>
-        <p class="brand-subtitle">Animated Cat Pet for Your Browser</p>
+  <div class="popup" id="popup-root">
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon48.png" alt="Chrome Kitty" class="brand-icon">
+        <div class="brand-meta">
+          <h1 class="brand-title">Chrome Kitty</h1>
+          <span class="bond-pill" id="bond-status">Stray · 0 XP</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-theme" class="icon-btn" title="Switch light / dark mode" aria-label="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <label class="icon-toggle" title="Hide or show kitty on webpages">
+          <input type="checkbox" id="toggle-visible" aria-label="Show kitty">
+          <span class="icon-toggle-btn" aria-hidden="true">
+            <svg class="icon-eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+              <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+              <path d="M6.61 6.61A13.52 13.52 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+              <line x1="2" x2="22" y1="2" y2="22"/>
+            </svg>
+          </span>
+        </label>
+
+        <label class="switch" title="Enable or disable pet">
+          <input type="checkbox" id="toggle-enabled" aria-label="Enable pet">
+          <span class="switch-track"></span>
+        </label>
       </div>
     </header>
 
-    <main class="controls">
-      <div class="control-row">
-        <div class="control-info">
-          <span class="control-label">Enable Pet</span>
-          <span class="control-desc">Show kitty on webpages</span>
+    <main class="body">
+      <section class="section" aria-label="Care actions">
+        <div class="care-grid">
+          <button type="button" id="btn-feed" class="care-btn care-feed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
+              <path d="M18 12v.5"/>
+              <path d="M6.5 12 2 8.5v7L6.5 12Z"/>
+            </svg>
+            <span>Feed</span>
+          </button>
+          <button type="button" id="btn-drink" class="care-btn care-milk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 2h8"/>
+              <path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/>
+              <path d="M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/>
+            </svg>
+            <span>Milk</span>
+          </button>
+          <button type="button" id="btn-play" class="care-btn care-play">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2 14.5 9.5 22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/>
+            </svg>
+            <span>Play</span>
+          </button>
         </div>
-        <label class="pixel-toggle">
-          <input type="checkbox" id="toggle-enabled">
-          <span class="toggle-track"></span>
-        </label>
-      </div>
+      </section>
 
-      <div class="control-row">
-        <div class="control-info">
-          <span class="control-label">Visibility</span>
-          <span class="control-desc">Hide without disabling</span>
-        </div>
-        <label class="pixel-toggle">
-          <input type="checkbox" id="toggle-visible">
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-
-      <div class="control-row">
-        <div class="control-info">
-          <span class="control-label">Laser Toy</span>
-          <span class="control-desc">Cat hunts the cursor</span>
-        </div>
-        <label class="pixel-toggle">
-          <input type="checkbox" id="toggle-laser">
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-
-      <div class="control-row">
-        <div class="control-info">
-          <span class="control-label">Play Mode</span>
-          <span class="control-desc">Cat chases your cursor</span>
-        </div>
-        <label class="pixel-toggle">
-          <input type="checkbox" id="toggle-play-mode">
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-
-      <div class="control-row">
-        <div class="control-info">
-          <span class="control-label">Sound</span>
-          <span class="control-desc">Meow, purr &amp; chimes</span>
-        </div>
-        <label class="pixel-toggle">
-          <input type="checkbox" id="toggle-sound">
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-
-      <div class="needs-box">
-        <div class="needs-header">
-          <span class="needs-title">Needs &amp; Bond</span>
-          <span class="bond-badge" id="bond-status">Bond: Stray (0 XP)</span>
-        </div>
-        <div class="need-row">
-          <span class="need-label">Energy</span>
-          <div class="need-track">
-            <div class="need-fill need-energy" id="bar-energy" style="width: 100%;"></div>
+      <section class="section card" aria-label="Pet stats">
+        <div class="needs-grid">
+          <div class="need-item">
+            <div class="need-top">
+              <span class="need-label">Energy</span>
+              <span class="need-val" id="val-energy">100</span>
+            </div>
+            <div class="need-track">
+              <div class="need-fill need-energy" id="bar-energy" style="width: 100%;"></div>
+            </div>
           </div>
-          <span class="need-val" id="val-energy">100</span>
-        </div>
-        <div class="need-row">
-          <span class="need-label">Fullness</span>
-          <div class="need-track">
-            <div class="need-fill need-fullness" id="bar-fullness" style="width: 100%;"></div>
+
+          <div class="need-item">
+            <div class="need-top">
+              <span class="need-label">Fullness</span>
+              <span class="need-val" id="val-fullness">100</span>
+            </div>
+            <div class="need-track">
+              <div class="need-fill need-fullness" id="bar-fullness" style="width: 100%;"></div>
+            </div>
           </div>
-          <span class="need-val" id="val-fullness">100</span>
-        </div>
-        <div class="need-row">
-          <span class="need-label">Happiness</span>
-          <div class="need-track">
-            <div class="need-fill need-happiness" id="bar-happiness" style="width: 100%;"></div>
+
+          <div class="need-item">
+            <div class="need-top">
+              <span class="need-label">Happy</span>
+              <span class="need-val" id="val-happiness">100</span>
+            </div>
+            <div class="need-track">
+              <div class="need-fill need-happiness" id="bar-happiness" style="width: 100%;"></div>
+            </div>
           </div>
-          <span class="need-val" id="val-happiness">100</span>
-        </div>
-        <div class="need-row">
-          <span class="need-label">Clean</span>
-          <div class="need-track">
-            <div class="need-fill need-hygiene" id="bar-hygiene" style="width: 100%;"></div>
+
+          <div class="need-item">
+            <div class="need-top">
+              <span class="need-label">Clean</span>
+              <span class="need-val" id="val-hygiene">100</span>
+            </div>
+            <div class="need-track">
+              <div class="need-fill need-hygiene" id="bar-hygiene" style="width: 100%;"></div>
+            </div>
           </div>
-          <span class="need-val" id="val-hygiene">100</span>
         </div>
-      </div>
+      </section>
+
+      <section class="section" aria-label="Modes">
+        <div class="modes-grid">
+          <label class="mode-chip" title="Kitty hunts a red laser dot near your cursor">
+            <input type="checkbox" id="toggle-laser">
+            <span class="mode-chip-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="8"/>
+                <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>Laser</span>
+            </span>
+          </label>
+
+          <label class="mode-chip" title="Kitty playfully chases your cursor">
+            <input type="checkbox" id="toggle-play-mode">
+            <span class="mode-chip-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 3l14 9-6 1.5L10.5 20Z"/>
+              </svg>
+              <span>Chase</span>
+            </span>
+          </label>
+
+          <label class="mode-chip" title="Meow, purr and chime sound effects">
+            <input type="checkbox" id="toggle-sound">
+            <span class="mode-chip-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <span>Sound</span>
+            </span>
+          </label>
+        </div>
+      </section>
     </main>
 
-    <footer class="popup-footer">
-      <div class="care-grid">
-        <button type="button" id="btn-feed" class="pixel-btn pixel-btn-care">Feed</button>
-        <button type="button" id="btn-drink" class="pixel-btn pixel-btn-care">Milk</button>
-        <button type="button" id="btn-play" class="pixel-btn pixel-btn-care">Play</button>
+    <footer class="footer">
+      <div class="status-pill" id="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-text">Active</span>
       </div>
-      <button type="button" id="btn-reset-pos" class="pixel-btn pixel-btn-alt">Reset Pos</button>
+      <button type="button" id="btn-reset-pos" class="reset-btn" title="Move kitty back to bottom-right corner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span>Reset position</span>
+      </button>
     </footer>
   </div>
 

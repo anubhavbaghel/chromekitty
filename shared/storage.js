@@ -17,6 +17,7 @@
     activity: null,
     laserEnabled: false,
     playModeEnabled: false,
+    popupTheme: null, // null = follow system, 'light' | 'dark'
     careStreak: 0
   };
 
@@ -91,6 +92,9 @@
               : null,
             laserEnabled: Boolean(result.laserEnabled),
             playModeEnabled: Boolean(result.playModeEnabled),
+            popupTheme: result.popupTheme === 'light' || result.popupTheme === 'dark'
+              ? result.popupTheme
+              : null,
             careStreak: typeof result.careStreak === 'number' && !Number.isNaN(result.careStreak)
               ? Math.max(0, Math.floor(result.careStreak))
               : 0
