@@ -5,6 +5,8 @@
   const MAX_INTERVAL_MS = 28000;
   const ROUTINE_STEP_GAP_MS = 1200;
   const USER_IDLE_THRESHOLD_MS = 18000;
+  const SLEEP_DISTURB_DURATION_MS = 5000;
+  const SLEEP_DISTURB_GAP_MS = 1500;
   const MOOD_THOUGHT_COOLDOWN_MS = 25000;
 
   function clampStat(val, fallback) {
@@ -16,6 +18,7 @@
   class BehaviorScheduler {
     constructor({
       animationController,
+      character = 'white',
       activities = [],
       initialEnergy = 100,
       initialFullness = 80,
@@ -27,6 +30,7 @@
       surfaceScanner = null
     }) {
       this.animationController = animationController;
+      this.character = ['white', 'black'].includes(character) ? character : 'orange';
       this.activities = Array.isArray(activities) ? activities : [];
       this.onEnergyChange = typeof onEnergyChange === 'function' ? onEnergyChange : null;
       this.onStatsChange = typeof onStatsChange === 'function' ? onStatsChange : null;
@@ -48,9 +52,13 @@
       this.currentPosture = 'sit'; // 'sit' | 'stand' | 'loaf' | 'lay' | 'sleep'
       this.surfaces = [];
       this.lastUserActivityTs = Date.now();
+      this.isDeepSleeping = false;
+      this.disturbStreakStartTs = 0;
+      this.lastDisturbTs = 0;
       this.lastRoutineType = null;
       this.lastThoughtTs = 0;
       this.laserEnabled = false;
+      this.playModeEnabled = false;
       this.surfaceScanner = surfaceScanner && typeof surfaceScanner.scan === 'function' ? surfaceScanner : null;
       this.careStreak = 0;
       this.lastCareAt = 0;
@@ -59,8 +67,48 @@
       this.handleScroll = this.handleScroll.bind(this);
     }
 
-    noteUserActivity() {
-      this.lastUserActivityTs = Date.now();
+    noteUserActivity(weight = 1) {
+      const now = Date.now();
+      this.lastUserActivityTs = now;
+
+      if (this.state === 'active' && this.activeActivity === 'sleep' && this.isDeepSleeping) {
+        if (this.lastDisturbTs === 0 || now - this.lastDisturbTs > SLEEP_DISTURB_GAP_MS) {
+          this.disturbStreakStartTs = now;
+        }
+        this.lastDisturbTs = now;
+        const effectiveElapsed = (now - this.disturbStreakStartTs) * weight;
+        if (effectiveElapsed >= SLEEP_DISTURB_DURATION_MS) {
+          this.wakeFromSleep();
+        }
+      } else {
+        this.disturbStreakStartTs = 0;
+        this.lastDisturbTs = 0;
+      }
+    }
+
+    wakeFromSleep() {
+      if (this.activeActivity !== 'sleep') {
+        return;
+      }
+      this.isDeepSleeping = false;
+      this.disturbStreakStartTs = 0;
+      this.lastDisturbTs = 0;
+      this.updateEnergy(100);
+      this.syncStats();
+      this.interrupt(true);
+      if (this.animationController && typeof this.animationController.playAutonomous === 'function') {
+        const followUp = this.character === 'black' ? 'stretch' : 'shake';
+        this.animationController.playAutonomous('wake_up', {
+          onComplete: () => {
+            if (this.running && this.state === 'idle' && Math.random() < 0.5) {
+              this.animationController.playAutonomous(followUp);
+            }
+            this.scheduleNext();
+          }
+        });
+        return;
+      }
+      this.scheduleNext();
     }
 
     isUserIdle() {
@@ -108,7 +156,9 @@
         return { symbol: 'zZ', durationMs: 2200 };
       }
       if (this.fullness <= 25) {
-        return { symbol: '🐟', durationMs: 1800 };
+        const catFoods = ['🐟', '🍤', '🥛', '🥫', '🍗', '🐠'];
+        const pick = catFoods[Math.floor(Math.random() * catFoods.length)];
+        return { symbol: pick, durationMs: 1900 };
       }
       if (this.playfulness <= 12) {
         return { symbol: '♪', durationMs: 1500 };
@@ -170,16 +220,22 @@
         if (action === 'eat') {
           this.updateEnergy(this.energy + 20);
         }
-      } else if (action === 'groom') {
-        this.hygiene = 100;
-        this.happiness = Math.min(100, this.happiness + 6);
-        this.bondXp += 4;
       } else if (action === 'play') {
         this.happiness = Math.min(100, this.happiness + 15);
         this.bondXp += 8;
         this.playfulness = Math.min(100, this.playfulness + 20);
-        this.updateEnergy(this.energy - 10);
+        this.updateEnergy(this.energy - 18);
       }
+      this.syncStats();
+    }
+
+    onPlayActivity(energyCost = 8) {
+      if (this.state === 'destroyed') {
+        return;
+      }
+      this.happiness = Math.min(100, this.happiness + 4);
+      this.playfulness = Math.max(0, this.playfulness - 8);
+      this.updateEnergy(this.energy - energyCost);
       this.syncStats();
     }
 
@@ -191,6 +247,10 @@
 
     setLaserEnabled(enabled) {
       this.laserEnabled = enabled === true;
+    }
+
+    setPlayModeEnabled(enabled) {
+      this.playModeEnabled = enabled === true;
     }
 
     updateEnergy(nextVal) {
@@ -305,7 +365,7 @@
       // If we have queued steps from an active routine, execute the next step
       if (this.routineQueue.length > 0) {
         const nextStep = this.routineQueue.shift();
-        if (nextStep.isTransition || has(nextStep.name)) {
+        if (has(nextStep.name)) {
           this.runStep(nextStep, available);
           return;
         }
@@ -313,6 +373,7 @@
       }
 
       // Natural slow decay between routines (lazy cat builds boredom slowly)
+      this.updateEnergy(this.energy - 2);
       this.fullness = Math.max(0, this.fullness - 4);
       this.hygiene = Math.max(0, this.hygiene - 2);
       this.happiness = Math.max(0, this.happiness - 1);
@@ -331,194 +392,174 @@
     }
 
     pickRoutine(has) {
+      if (this.character === 'black' && typeof this.pickBlackRoutine === 'function') {
+        return this.pickBlackRoutine(has);
+      }
       const rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
-      // 1. Tired: yawn, loaf, then take a long cozy nap
+      // 1. Tired: yawn -> loaf -> sleep -> wake_up
       if (this.energy <= 35 && has('sleep')) {
         this.lastRoutineType = 'nap';
         const steps = [];
         if (has('yawn')) steps.push({ name: 'yawn' });
         if (has('loaf')) steps.push({ name: 'loaf', durationMs: 4200 });
         steps.push({ name: 'sleep', durationMs: rand(12000, 18000) });
-        if (has('yawn')) steps.push({ name: 'yawn' });
-        if (has('stretch')) steps.push({ name: 'stretch' });
+        if (has('wake_up')) steps.push({ name: 'wake_up' });
         return steps;
       }
 
-      // 2. Hungry / Thirsty: walk over, eat or drink, then groom & sit
+      // 2. Hungry / Thirsty: curious -> approach -> eat or drink
       if (this.fullness <= 30 && (has('eat') || has('drink'))) {
         this.lastRoutineType = 'meal';
         if (this.animationController && this.animationController.renderer && typeof this.animationController.renderer.showBubble === 'function') {
-          this.animationController.renderer.showBubble('🐟', 1400);
+          const catFoods = ['🐟', '🍤', '🥛', '🥫', '🍗', '🐠'];
+          this.animationController.renderer.showBubble(catFoods[Math.floor(Math.random() * catFoods.length)], 1600);
         }
         const steps = [];
-        if (has('notice')) steps.push({ name: 'notice' });
+        if (has('curious')) steps.push({ name: 'curious' });
         if (has('walk')) steps.push({ name: 'walk', durationMs: rand(2200, 3200) });
         if (has('drink') && Math.random() < 0.4) {
-          steps.push({ name: 'drink', durationMs: rand(3800, 4800) });
+          steps.push({ name: 'drink', durationMs: 5000 });
         } else if (has('eat')) {
-          steps.push({ name: 'eat', durationMs: rand(4000, 5000) });
+          steps.push({ name: 'eat', durationMs: 5000 });
         }
-        if (has('groom')) steps.push({ name: 'groom', durationMs: 4000 });
         return steps;
       }
 
-      // 3. User is idle / reading: curl up for a long cozy rest
-      if (this.isUserIdle() && this.lastRoutineType !== 'cozy' && (has('loaf') || has('lay') || has('sleep'))) {
+      // 3. User is idle / reading: curl up and sleep until disturbed for quite some time
+      if (this.isUserIdle() && has('sleep')) {
         this.lastRoutineType = 'cozy';
-        const steps = [];
-        if (has('knead') && Math.random() < 0.4) steps.push({ name: 'knead', durationMs: 4000 });
-        if (has('loaf') && Math.random() < 0.45) {
-          steps.push({ name: 'loaf', durationMs: rand(9000, 14000) });
-        } else if (has('lay') && Math.random() < 0.55) {
-          steps.push({ name: 'lay', durationMs: rand(8000, 13000) });
-        } else if (has('sleep')) {
-          steps.push({ name: 'sleep', durationMs: rand(11000, 16000) });
-        }
-        return steps;
+        this.isDeepSleeping = true;
+        return [{ name: 'sleep', durationMs: 0 }];
       }
 
-      // 4. Only playful right after user interaction (petting/playing)
-      if (this.playfulness >= 80 && this.energy >= 45 && (has('play') || has('stalk'))) {
-        this.lastRoutineType = 'hunt';
-        const steps = [];
-        if (has('play')) steps.push({ name: 'play', durationMs: rand(2600, 3400) });
-        else if (has('stalk')) steps.push({ name: 'stalk', durationMs: 2200 });
-        if (has('sit')) steps.push({ name: 'sit', durationMs: 3000 });
-        return steps;
-      }
-
-      // 5. Lazy everyday cat routines: mostly loafing, splooting, sleeping, grooming, and calm sitting
-      const roll = Math.random();
-      if (roll < 0.35 && (has('loaf') || has('lay'))) {
-        this.lastRoutineType = 'lounge';
-        const steps = [];
-        if (has('knead') && Math.random() < 0.3) steps.push({ name: 'knead', durationMs: 3800 });
-        if (has('loaf') && Math.random() < 0.55) {
-          steps.push({ name: 'loaf', durationMs: rand(9000, 14000) });
-        } else if (has('lay')) {
-          steps.push({ name: 'lay', durationMs: rand(8000, 13000) });
-        }
-        return steps;
-      }
-      if (roll < 0.55 && has('sleep')) {
-        this.lastRoutineType = 'nap';
-        return [{ name: 'sleep', durationMs: rand(10000, 15000) }];
-      }
       if (this.hygiene <= 45 && has('groom')) {
         this.lastRoutineType = 'groom';
-        return [
-          { name: 'groom', durationMs: rand(4200, 5600) },
-          ...(has('sit') ? [{ name: 'sit', durationMs: rand(3500, 5500) }] : [])
-        ];
+        return [{ name: 'groom', durationMs: rand(3500, 5000) }];
       }
 
-      if (roll < 0.72 && has('groom')) {
-        this.lastRoutineType = 'groom';
-        return [
-          { name: 'groom', durationMs: rand(4200, 5600) },
-          ...(has('sit') ? [{ name: 'sit', durationMs: rand(4000, 6500) }] : [])
-        ];
+      // 5. Everyday routines — distinct, non-overlapping personality weights for White vs Pixel Kitty
+      const roll = Math.random();
+      if (this.character === 'black') {
+        // Pixel Kitty: calm, elegant, peaceful, independent, with sharp fierce hunting bursts
+        if (roll < 0.22 && has('lay')) {
+          this.lastRoutineType = 'lay';
+          return [{ name: 'lay', durationMs: rand(12000, 18000) }];
+        }
+        if (roll < 0.40 && has('loaf')) {
+          this.lastRoutineType = 'lounge';
+          return [{ name: 'loaf', durationMs: rand(10000, 16000) }];
+        }
+        if (roll < 0.52 && has('groom')) {
+          this.lastRoutineType = 'groom';
+          return [
+            { name: 'groom', durationMs: rand(2800, 4200) },
+            ...(has('shake') && Math.random() < 0.4 ? [{ name: 'shake' }] : [])
+          ];
+        }
+        if (roll < 0.64 && has('walk')) {
+          this.lastRoutineType = 'roam';
+          return [
+            { name: 'walk', durationMs: rand(3400, 5600) },
+            ...(has('curious') && Math.random() < 0.5 ? [{ name: 'curious' }] : [])
+          ];
+        }
+        if (roll < 0.76 && (has('stalk') || has('pounce') || has('vertical_jump'))) {
+          this.lastRoutineType = 'hunt';
+          const steps = [];
+          if (has('stalk')) steps.push({ name: 'stalk', durationMs: rand(1800, 2600) });
+          const strike = Math.random() < 0.65 && has('pounce') ? 'pounce' : (has('vertical_jump') ? 'vertical_jump' : 'paw_tap');
+          if (has(strike)) steps.push({ name: strike });
+          return steps;
+        }
+        if (roll < 0.85 && (has('stretch') || has('yawn'))) {
+          this.lastRoutineType = 'unwind';
+          const steps = [];
+          if (has('yawn')) steps.push({ name: 'yawn' });
+          if (has('stretch')) steps.push({ name: 'stretch' });
+          return steps;
+        }
+        if (roll < 0.92 && (has('curious') || has('paw_tap'))) {
+          this.lastRoutineType = 'observe';
+          return [{ name: has('curious') && Math.random() < 0.65 ? 'curious' : 'paw_tap' }];
+        }
+        if (has('sleep')) {
+          this.lastRoutineType = 'nap';
+          return [
+            { name: 'sleep', durationMs: rand(10000, 15000) },
+            ...(has('wake_up') ? [{ name: 'wake_up' }] : [])
+          ];
+        }
       }
-      if (roll < 0.86 && has('sit')) {
-        this.lastRoutineType = 'sit';
-        const steps = [{ name: 'sit', durationMs: rand(5500, 8500) }];
-        if (has('notice') && Math.random() < 0.35) steps.push({ name: 'notice' });
-        else if (has('yawn') && Math.random() < 0.4) steps.push({ name: 'yawn' });
-        return steps;
+
+      // White Kitty: playful, happy, affectionate, bouncy
+      if (roll < 0.16 && has('lay')) {
+        this.lastRoutineType = 'lay';
+        return [{ name: 'lay', durationMs: rand(10000, 15000) }];
       }
-      if (has('walk')) {
+      if (roll < 0.28 && (has('loaf') || has('lay'))) {
+        this.lastRoutineType = 'lounge';
+        return [{ name: has('loaf') ? 'loaf' : 'lay', durationMs: rand(8000, 13000) }];
+      }
+      if (roll < 0.44 && has('walk')) {
         this.lastRoutineType = 'roam';
         return [
-          { name: 'walk', durationMs: rand(3500, 5800) },
-          ...(has('sit') ? [{ name: 'sit', durationMs: rand(4000, 6000) }] : [])
+          { name: 'walk', durationMs: rand(3200, 5200) },
+          ...(has('small_hop') && Math.random() < 0.45 ? [{ name: 'small_hop' }] : (has('curious') ? [{ name: 'curious' }] : []))
+        ];
+      }
+      if (roll < 0.58 && (has('small_hop') || has('vertical_jump'))) {
+        this.lastRoutineType = 'bounce';
+        return [{ name: Math.random() < 0.65 && has('small_hop') ? 'small_hop' : 'vertical_jump' }];
+      }
+      if (roll < 0.70 && (has('groom') || has('scratch'))) {
+        this.lastRoutineType = 'groom';
+        return [
+          { name: has('groom') ? 'groom' : 'scratch', durationMs: rand(2600, 4200) },
+          ...(has('shake') && Math.random() < 0.45 ? [{ name: 'shake' }] : [])
+        ];
+      }
+      if (roll < 0.82 && (has('pounce') || has('paw_tap'))) {
+        this.lastRoutineType = 'play';
+        const steps = [];
+        if (has('stalk') && Math.random() < 0.4) steps.push({ name: 'stalk', durationMs: rand(1500, 2200) });
+        steps.push({ name: Math.random() < 0.5 && has('pounce') ? 'pounce' : 'paw_tap' });
+        return steps;
+      }
+      if (roll < 0.90 && (has('stretch') || has('yawn'))) {
+        this.lastRoutineType = 'unwind';
+        const steps = [];
+        if (has('stretch')) steps.push({ name: 'stretch' });
+        if (has('yawn') && Math.random() < 0.6) steps.push({ name: 'yawn' });
+        return steps;
+      }
+      if (roll < 0.95 && has('curious')) {
+        this.lastRoutineType = 'curious';
+        return [{ name: 'curious' }];
+      }
+      if (has('sleep')) {
+        this.lastRoutineType = 'nap';
+        return [
+          { name: 'sleep', durationMs: rand(9000, 14000) },
+          ...(has('wake_up') ? [{ name: 'wake_up' }] : [])
         ];
       }
 
+      if (has('lay')) {
+        this.lastRoutineType = 'lay';
+        return [{ name: 'lay', durationMs: rand(16000, 24000) }];
+      }
       this.lastRoutineType = 'sit';
       return has('sit') ? [{ name: 'sit', durationMs: rand(5000, 8000) }] : [];
     }
 
-    getPostureForActivity(name) {
-      if (['walk', 'run', 'stalk', 'hop', 'jump', 'scratch', 'stretch', 'eat', 'drink'].includes(name)) {
-        return 'stand';
-      }
-      if (name === 'loaf' || name === 'knead') {
-        return 'loaf';
-      }
-      if (name === 'lay') {
-        return 'lay';
-      }
-      if (name === 'sleep') {
-        return 'sleep';
-      }
-      return 'sit';
-    }
-
-    getTransitionChain(fromPosture, toPosture) {
-      if (fromPosture === toPosture) {
-        return [];
-      }
-      if (fromPosture === 'sit' && toPosture === 'stand') {
-        return [{ name: 'sit_to_stand', isTransition: true, endPosture: 'stand' }];
-      }
-      if (fromPosture === 'stand' && toPosture === 'sit') {
-        return [{ name: 'stand_to_sit', isTransition: true, endPosture: 'sit' }];
-      }
-      if (fromPosture === 'sit' && (toPosture === 'loaf' || toPosture === 'sleep')) {
-        return [{ name: 'sit_to_loaf', isTransition: true, endPosture: 'loaf' }];
-      }
-      if (fromPosture === 'stand' && (toPosture === 'loaf' || toPosture === 'sleep')) {
-        return [
-          { name: 'stand_to_sit', isTransition: true, endPosture: 'sit' },
-          { name: 'sit_to_loaf', isTransition: true, endPosture: 'loaf' }
-        ];
-      }
-      if (fromPosture === 'lay' && toPosture === 'sit') {
-        return [{ name: 'lay_to_sit', isTransition: true, endPosture: 'sit' }];
-      }
-      if (fromPosture === 'lay' && toPosture === 'stand') {
-        return [
-          { name: 'lay_to_sit', isTransition: true, endPosture: 'sit' },
-          { name: 'sit_to_stand', isTransition: true, endPosture: 'stand' }
-        ];
-      }
-      if (fromPosture === 'lay' && (toPosture === 'loaf' || toPosture === 'sleep')) {
-        return [
-          { name: 'lay_to_sit', isTransition: true, endPosture: 'sit' },
-          { name: 'sit_to_loaf', isTransition: true, endPosture: 'loaf' }
-        ];
-      }
-      return [];
-    }
-
     async runStep(step, available) {
-      const targetPosture = step.endPosture || this.getPostureForActivity(step.name);
-      if (
-        !step.isTransition &&
-        this.animationController &&
-        this.animationController.character === 'white'
-      ) {
-        const bridges = this.getTransitionChain(this.currentPosture, targetPosture);
-        if (bridges.length > 0) {
-          this.routineQueue.unshift(step);
-          const firstBridge = bridges.shift();
-          for (let i = bridges.length - 1; i >= 0; i--) {
-            this.routineQueue.unshift(bridges[i]);
-          }
-          step = firstBridge;
-        }
-      }
-
       const name = step.name;
       // Update needs per activity
-      if (step.isTransition || name === 'sleep') {
-        // No extra drain during transitions; sleep restores on completion
-      } else if (name === 'lay' || name === 'sit' || name === 'loaf' || name === 'knead' || name === 'groom') {
-        this.updateEnergy(this.energy + (name === 'lay' || name === 'loaf' ? 14 : 8));
-        if (name === 'groom') {
-          this.hygiene = 100;
-        }
+      if (name === 'sleep') {
+        // Sleep restores on completion
+      } else if (name === 'lay' || name === 'sit' || name === 'loaf' || name === 'knead') {
+        this.updateEnergy(this.energy + (name === 'lay' || name === 'loaf' ? 4 : 2));
         if (name === 'knead') {
           this.happiness = Math.min(100, this.happiness + 10);
         }
@@ -529,14 +570,35 @@
         this.updateEnergy(this.energy - 18);
         this.fullness = Math.max(0, this.fullness - 6);
         this.playfulness = Math.max(0, this.playfulness - 20);
-      } else if (name === 'play' || name === 'stalk' || name === 'scratch' || name === 'hop' || name === 'paw') {
+      } else if (name === 'play' || name === 'stalk') {
+        this.updateEnergy(this.energy - 18);
+        this.playfulness = Math.max(0, this.playfulness - 15);
+        if (name === 'play') {
+          this.happiness = Math.min(100, this.happiness + 10);
+        }
+      } else if (name === 'groom') {
+        this.hygiene = Math.min(100, this.hygiene + 18);
+        this.happiness = Math.min(100, this.happiness + 4);
+      } else if (name === 'petting') {
+        this.happiness = Math.min(100, this.happiness + 12);
+      } else if (name === 'yawn' || name === 'stretch' || name === 'wake_up' || name === 'shake') {
+        this.updateEnergy(this.energy + 3);
+      } else if (name === 'pounce' || name === 'vertical_jump' || name === 'small_hop') {
+        this.updateEnergy(this.energy - 10);
+        this.playfulness = Math.max(0, this.playfulness - 16);
+        this.happiness = Math.min(100, this.happiness + 8);
+      } else if (name === 'paw_tap' || name === 'curious') {
+        this.updateEnergy(this.energy - 3);
+        this.playfulness = Math.max(0, this.playfulness - 6);
+        this.happiness = Math.min(100, this.happiness + 4);
+      } else if (name === 'scratch' || name === 'hop' || name === 'paw') {
         this.updateEnergy(this.energy - 10);
         this.playfulness = Math.max(0, this.playfulness - 15);
-        if (name === 'play' || name === 'paw') {
+        if (name === 'paw') {
           this.happiness = Math.min(100, this.happiness + 10);
         }
       } else if (name === 'walk') {
-        this.updateEnergy(this.energy - 8);
+        this.updateEnergy(this.energy - 5);
       }
       this.syncStats();
 
@@ -572,11 +634,10 @@
               this.state = 'idle';
               if (this.routineQueue.length > 0 && this.canRun()) {
                 this.clearTimer();
-                const gapMs = step.isTransition ? 0 : ROUTINE_STEP_GAP_MS;
                 this.timerId = setTimeout(() => {
                   this.timerId = null;
                   this.tick();
-                }, gapMs);
+                }, ROUTINE_STEP_GAP_MS);
               } else {
                 this.scheduleNext();
               }
@@ -594,9 +655,9 @@
     interrupt(clearActivity = true) {
       this.clearTimer();
       this.routineQueue = [];
-      if (clearActivity) {
-        this.currentPosture = 'sit';
-      }
+      this.isDeepSleeping = false;
+      this.disturbStreakStartTs = 0;
+      this.lastDisturbTs = 0;
       if (this.state === 'active') {
         this.activeActivity = null;
         this.state = 'idle';
@@ -626,10 +687,13 @@
         return;
       }
       const elapsed = Date.now() - (activity.startedAt || 0);
-      const remainingMs = (activity.durationMs || 0) - elapsed;
-      if (remainingMs < 450) {
+      const remainingMs = activity.durationMs === 0 ? 0 : (activity.durationMs || 0) - elapsed;
+      if (activity.durationMs !== 0 && remainingMs < 450) {
         this.triggerNow();
         return;
+      }
+      if (activity.name === 'sleep' && activity.durationMs === 0) {
+        this.isDeepSleeping = true;
       }
       const match = this.activities.find((a) => a.name === activity.name && (typeof a.isAvailable !== 'function' || a.isAvailable()));
       if (!match) {

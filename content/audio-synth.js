@@ -6,7 +6,6 @@
       this.enabled = false;
       this.context = null;
       this.masterGain = null;
-      this.ensureContext();
     }
 
     ensureContext() {

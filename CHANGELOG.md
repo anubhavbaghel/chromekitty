@@ -2,9 +2,124 @@
 
 All notable changes to Chrome Kitty will be documented in this file.
 
+## [1.2.0] - 2026-12-29
+### Added
+- **Redesigned Curvy Popup**: Rebuilt `popup/popup.html`, `popup/popup.css`, and `popup/popup.js` with a compact layout (`316px` wide), rounded cards, pill chips, inline SVG icons, care actions at the top (`Feed`, `Milk`, `Play`), a 2×2 needs grid, compact mode chips (`Laser`, `Chase`, `Sound`), header hide/power controls, and a live status footer with `Reset position`.
+- **Light & Dark Mode**: Added a sun/moon theme toggle in the popup header with persisted `popupTheme` preference (`shared/storage.js`) and automatic `prefers-color-scheme` default.
+
+### Fixed
+- **Initial Sound Sync**: Synced `ChromeKittyAudio.setEnabled(Boolean(settings.sfxEnabled))` during `mountPet()` in `content/content-script.js` and removed the duplicate `setPlayModeEnabled` call.
+- **Lazy AudioContext**: Deferred `AudioContext` creation in `content/audio-synth.js` until the first sound plays to avoid Chrome autoplay warnings.
+
+### Changed
+- **Chrome Web Store Prep**: Tightened `web_accessible_resources` in `manifest.json` to `assets/sprites/white/*` and removed unused `content/surface-scanner.js` from `content_scripts`.
+
+## [1.1.1] - 2026-12-12
+### Changed
+- Removed "pixel-art" / "Pixel Pet" wording from `manifest.json` description and `popup/popup.html` subtitle.
+
+## [1.1.0] - 2026-12-11
+### Release
+- **White Kitty Only**: Removed the Orange Kitty coat option and locked character to White Kitty (`shared/storage.js`, `popup/popup.html`, `popup/popup.js`).
+- **Sound On by Default**: Enabled `sfxEnabled: true` by default in `shared/storage.js` with the popup Sound toggle to turn it off.
+- **Clean Release Popup**: Removed the Animation Status box and animation testing controls (`#test-animation-select`, `#btn-test-anim`) from `popup/popup.html` and `popup/popup.js`.
+- Includes all `beta` improvements through `0.2.104` (Play Mode, Laser Toy height/priority fixes, in-place Feed/Milk, continuous idle sleep with sustained-disturbance wake, prominent `lay`, energy balance, and instant master-image mount).
+
+## [0.2.104] - 2026-12-11
+### Fixed
+- `content/pet-renderer.js`: Hid `.kitty-svg` by default (`display: none`) and made `.kitty-sprite` visible by default (`display: block`), only showing the fallback SVG when `mode-svg` is explicitly activated.
+
+## [0.2.103] - 2026-12-11
+### Fixed
+- `content/pet-renderer.js` & `content/content-script.js`: Pre-populated `.kitty-sprite` with the character's master image (`assets/sprites/white/character/master.png` / `assets/sprites/character/master-final.png`) and enabled `mode-sprite` immediately on `mount()` to eliminate the initial pixelated fallback SVG flash while `idle` frames preload.
+
+## [0.2.102] - 2026-12-11
+### Changed
+- `content/animation-controller.js` & `content/behavior-scheduler.js`: Set both **Feed** (`eat`) and **Milk** (`drink`) animation durations to `5000ms` (`5s`).
+
+## [0.2.101] - 2026-12-11
+### Changed
+- `content/animation-controller.js` & `content/behavior-scheduler.js`: Set both **Feed** (`eat`) and **Milk** (`drink`) animation durations to `7000ms` (`7s`).
+
+## [0.2.100] - 2026-12-11
+### Changed
+- `content/animation-controller.js` & `content/behavior-scheduler.js`: Increased **Milk** (`drink`) animation duration to `10000ms` (`10s`) on popup click and `9500–11000ms` in autonomous routines.
+
+## [0.2.99] - 2026-12-11
+### Balanced
+- `content/behavior-scheduler.js`: Made `lay` (sploot) much more prominent (`50%` primary routine roll + White Kitty fallback, `16–24s` duration) so the cat spends at least as much or more time laying down as in `idle`.
+
+## [0.2.98] - 2026-12-11
+### Balanced
+- `content/behavior-scheduler.js` & `content/interaction-controller.js`: Added slow general energy depletion (`-2` per routine, smaller `+4`/`+2` loaf/sit restores) and faster energy drain while playing (`-18` for `play`/`stalk` and **Play** button, plus `-8` per **Play Mode** cursor chase or **Laser Toy** chase via `onPlayActivity()`).
+
+## [0.2.97] - 2026-12-11
+### Fixed
+- `content/animation-controller.js`: Fixed the cat becoming `idle` mid-chase before reaching the cursor/laser by tracking `chaseUpdatedTs` whenever `chaseTargetX` updates and raising the safety timeout from `2600ms` to `8000ms` in `chaseToX()` (and `4000ms` to `10000ms` in `chaseToLaser()`).
+
+## [0.2.96] - 2026-12-11
+### Improved
+- `content/behavior-scheduler.js`, `content/animation-controller.js`, `content/interaction-controller.js`: When the user is idle for `18s+`, the cat now enters continuous deep sleep (`durationMs: 0`) and stays asleep until directly interacted with or continuously disturbed for `5s` (activity gaps `< 1.5s`; close cursor proximity within `110px` counts at `2x` speed).
+
+## [0.2.95] - 2026-12-11
+### Removed
+- Removed `slow_blink` and `double_blink` sprites (`assets/sprites/white/slow_blink/`, `assets/sprites/white/double_blink/`) and all references from `animation-registry.js`, `animation-controller.js`, `interaction-controller.js`, `popup/popup.html`, and `behaviours/`.
+
+## [0.2.94] - 2026-12-11
+### Changed
+- `content/content-script.js`: Clicking **Feed** (`eat`) or **Milk** (`drink`) in the popup now plays the animation immediately at the cat's current position without spawning the independent bowl.
+
+## [0.2.93] - 2026-12-11
+### Fixed
+- `content/interaction-controller.js`: Fixed Play Mode ignoring the cursor while or right after showing expressions (such as `'♥'` on catch/loaf) by reducing the Play Mode re-trigger cooldown from `2500ms` to `400ms` and allowing Play Mode to wake/interrupt resting states (`sleep`, `lay`, `loaf`).
+
+## [0.2.92] - 2026-12-11
+### Removed
+- Removed the `groom` animation sprites (`assets/sprites/white/groom/`) and all `groom` references from `animation-registry.js`, `animation-controller.js`, `behavior-scheduler.js`, `content-script.js`, `popup/popup.html` (test option & **Brush** button), `popup/popup.js`, `popup/popup.css`, and `behaviours/`.
+
 ## [0.2.82] - 2026-12-05
 ### Fixed
 - White Kitty `slow_blink` & `double_blink` frame cutouts re-aligned (ink bbox `minX`/`minY` normalized to frame 1) to stop the cat drifting on the x-axis during blink animations.
+
+## [0.2.91] - 2026-12-11
+### Fixed
+- `content/animation-controller.js` & `content/content-script.js`: Fixed **Feed** (`eat`) and **Milk** (`drink`) buttons (`chaseToBowl`) for White Kitty by removing the dependency on removed `look` and `walk` animations, using `run` to approach the spawned bowl, playing `eat`/`drink` → `groom`, and cleanly rescheduling `BehaviorScheduler`.
+
+## [0.2.90] - 2026-12-11
+### Added
+- **Play Mode Toggle** (`shared/storage.js`, `popup/popup.html`, `popup/popup.js`, `content/behavior-scheduler.js`, `content/content-script.js`, `content/interaction-controller.js`, `behaviours/interactions-and-toys.md`):
+  - Added a **Play Mode** toggle (`playModeEnabled`, default `false`) in the popup so cursor proximity chasing (`chaseToX`) activates intentionally when Play Mode is enabled instead of interrupting normal browsing.
+
+## [0.2.89] - 2026-12-11
+### Fixed
+- `content/animation-controller.js`: Fixed `chaseToX()` getting stuck after catching the cursor for White Kitty (replaced removed `paw` with `slow_blink` + guaranteed `finishCatch()` fallback and `onPositionSync`).
+- `content/interaction-controller.js`: Made Cursor Proximity Chase more responsive and consistent (`2.5s` cooldown, `60–800px` horizontal range, bottom `360px` zone, and White-safe blink reactions).
+
+## [0.2.88] - 2026-12-11
+### Fixed
+- `content/content-script.js`: Testing `run` or `stalk` from the popup now moves the cat across the viewport floor (bouncing at edges) instead of running in place.
+
+## [0.2.87] - 2026-12-11
+### Fixed
+- `content/content-script.js`: Added `changes.laserEnabled` and `changes.sfxEnabled` to `chrome.storage.onChanged` lifecycle handling, synced `setLaserEnabled` in `applySettings()`, and hid the laser dot when disabled.
+- `content/interaction-controller.js`: Made Laser Toy work anywhere on the viewport (at the cat's floor height `getLaserY()`), kept the laser dot visible continuously while enabled, and replaced the 8s lockout with a responsive `1.2s` post-pounce cooldown.
+
+## [0.2.86] - 2026-12-11
+### Removed
+- Removed White Kitty `hop` animation (`assets/sprites/white/hop/`, `WHITE_OVERRIDES`, `popup/popup.html`, `content/content-script.js`) and updated White Kitty fallbacks in `content/animation-controller.js` and `behaviours/locomotion-and-perching.md`.
+
+## [0.2.85] - 2026-12-11
+### Removed
+- Removed White Kitty `jump` animation (`assets/sprites/white/jump/`, `WHITE_OVERRIDES`, `popup/popup.html`, `content/content-script.js`) and switched White Kitty leap/pounce/drop fallbacks in `content/animation-controller.js` to `hop`.
+
+## [0.2.84] - 2026-12-11
+### Removed
+- Removed posture transition animations (`sit_to_stand`, `stand_to_sit`, `sit_to_loaf`, `lay_to_sit`) from `assets/sprites/white/`, `content/animation-registry.js`, `content/behavior-scheduler.js`, and `behaviours/`.
+
+## [0.2.83] - 2026-12-11
+### Fixed
+- `content/animation-controller.js`: Allowed `jump` to face both `left` and `right` (based on `options.dir`, laser chase direction, or screen position) instead of resetting to right.
+- `content/interaction-controller.js`: Locked the Laser Toy dot's Y position to the cat's height (`floorY + 96`) and kept it tracking `e.clientX` during laser chases.
 
 ## [0.2.81] - 2026-12-05
 ### Added

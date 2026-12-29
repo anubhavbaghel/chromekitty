@@ -4,18 +4,22 @@
   const DEFAULT_SETTINGS = {
     enabled: true,
     visible: true,
-    character: 'orange', // 'orange' | 'white'
+    character: 'white', // 'white' | 'black' | 'orange'
+    petMode: 'white', // 'white' | 'black' | 'both'
     position: null, // null means default bottom-right corner
+    positions: { white: null, black: null },
     energy: 100,
     fullness: 80,
     hygiene: 90,
     happiness: 80,
     bondXp: 0,
     lastUpdatedAt: 0,
-    sfxEnabled: false,
+    sfxEnabled: true,
     facing: 'right',
     activity: null,
     laserEnabled: false,
+    playModeEnabled: false,
+    popupTheme: null, // null = follow system, 'light' | 'dark'
     careStreak: 0
   };
 
@@ -68,13 +72,26 @@
             }
           }
 
+          const petMode = ['white', 'black', 'both'].includes(result.petMode)
+            ? result.petMode
+            : (result.character === 'black' ? 'black' : 'white');
+          const rawPositions = result.positions && typeof result.positions === 'object' ? result.positions : {};
+          const parsePos = (p) => (
+            p && typeof p.x === 'number' && typeof p.y === 'number'
+              ? { x: p.x, y: p.y }
+              : null
+          );
+
           resolve({
             enabled: Boolean(result.enabled),
             visible: Boolean(result.visible),
-            character: result.character === 'white' ? 'white' : 'orange',
-            position: result.position && typeof result.position.x === 'number' && typeof result.position.y === 'number'
-              ? { x: result.position.x, y: result.position.y }
-              : null,
+            character: petMode === 'black' ? 'black' : 'white',
+            petMode,
+            position: parsePos(result.position),
+            positions: {
+              white: parsePos(rawPositions.white) || parsePos(result.position),
+              black: parsePos(rawPositions.black)
+            },
             energy: clampStat(result.energy, DEFAULT_SETTINGS.energy),
             fullness,
             hygiene,
@@ -89,6 +106,10 @@
               ? result.activity
               : null,
             laserEnabled: Boolean(result.laserEnabled),
+            playModeEnabled: Boolean(result.playModeEnabled),
+            popupTheme: result.popupTheme === 'light' || result.popupTheme === 'dark'
+              ? result.popupTheme
+              : null,
             careStreak: typeof result.careStreak === 'number' && !Number.isNaN(result.careStreak)
               ? Math.max(0, Math.floor(result.careStreak))
               : 0
@@ -125,7 +146,7 @@
   }
 
   function resetPosition() {
-    return saveSettings({ position: null });
+    return saveSettings({ position: null, positions: { white: null, black: null } });
   }
 
   globalThis.ChromeKittyStorage = {
