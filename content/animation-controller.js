@@ -196,33 +196,46 @@
       }, 700);
 
       if (this.usingSprites && this.spriteRenderer) {
-        if (petIndex >= 1) {
-          // Petting combo: 2nd+ consecutive pet within the window → knead ("making biscuits")
-          this.playSound('purr');
-          this.spriteRenderer.play('knead', {
-            loop: false,
-            force: true,
-            onComplete: () => {
-              if (this.running) {
-                this.spriteRenderer.play('idle', { force: true });
-              }
-            }
-          });
-        } else {
+        const isBlack = this.character === 'black';
+        const modern = isModernCat(this.character);
+        const returnToIdle = () => {
+          if (this.running) {
+            this.spriteRenderer.play('idle', { force: true });
+          }
+        };
+
+        if (modern) {
           if (isRapid) {
             this.playSound('chime');
-          } else {
+            // Rapid tap: White bounces happily; Black gives a poised shake or fierce pounce
+            const rapidAnim = isBlack
+              ? (Math.random() < 0.55 ? 'shake' : 'pounce')
+              : 'small_hop';
+            this.spriteRenderer.play(rapidAnim, { loop: false, force: true, onComplete: returnToIdle });
+          } else if (petIndex >= 2 && isBlack && Math.random() < 0.45) {
+            // Black Kitty (calm & fierce): occasionally asserts boundary with a playful swat
             this.playSound('meow');
-          }
-          const rapidAnim = isModernCat(this.character) ? 'idle' : 'jump';
-          this.spriteRenderer.play(isRapid ? rapidAnim : 'paw', {
-            force: true,
-            onComplete: () => {
-              if (this.running) {
-                this.spriteRenderer.play('idle', { force: true });
-              }
+            if (this.renderer && typeof this.renderer.showBubble === 'function') {
+              this.renderer.showBubble('!', 1100);
             }
-          });
+            this.spriteRenderer.play('paw_tap', { loop: false, force: true, onComplete: returnToIdle });
+          } else if (petIndex >= 1 && !isBlack && Math.random() < 0.4) {
+            // White Kitty (playful & happy): delighted little hop on pet streak
+            this.playSound('purr');
+            if (this.renderer && typeof this.renderer.showBubble === 'function') {
+              this.renderer.showBubble('♪', 1200);
+            }
+            this.spriteRenderer.play('small_hop', { loop: false, force: true, onComplete: returnToIdle });
+          } else {
+            this.playSound(petIndex >= 1 ? 'purr' : 'meow');
+            this.spriteRenderer.play('petting', { loop: false, force: true, onComplete: returnToIdle });
+          }
+        } else if (petIndex >= 1) {
+          this.playSound('purr');
+          this.spriteRenderer.play('knead', { loop: false, force: true, onComplete: returnToIdle });
+        } else {
+          this.playSound(isRapid ? 'chime' : 'meow');
+          this.spriteRenderer.play(isRapid ? 'jump' : 'paw', { force: true, onComplete: returnToIdle });
         }
       }
     }
@@ -247,6 +260,34 @@
       }
     }
 
+    startSleepDreams() {
+      this.stopSleepDreams();
+      if (!this.renderer || typeof this.renderer.showBubble !== 'function') {
+        return;
+      }
+      const dreamSymbols = this.character === 'black'
+        ? ['zZ 🐟', '🐟', 'zZ', '🥛', '🧶', '🐟']
+        : ['zZ ♥', '🐟', 'zZ', '🥛', '🍤', '🧶'];
+      let dreamIdx = 0;
+      this.renderer.showBubble(dreamSymbols[0], 1700);
+      dreamIdx = 1;
+      this.dreamIntervalId = setInterval(() => {
+        if (!this.running || this.interacting || !this.renderer) {
+          this.stopSleepDreams();
+          return;
+        }
+        this.renderer.showBubble(dreamSymbols[dreamIdx % dreamSymbols.length], 1700);
+        dreamIdx++;
+      }, 3600);
+    }
+
+    stopSleepDreams() {
+      if (this.dreamIntervalId !== null && this.dreamIntervalId !== undefined) {
+        clearInterval(this.dreamIntervalId);
+        this.dreamIntervalId = null;
+      }
+    }
+
     clearAutonomousHandles(clearActivity = true) {
       const wasMoving = this.moveRafId !== null;
       const savedFacing = this.currentFacing;
@@ -259,6 +300,7 @@
         clearTimeout(this.autonomousTimerId);
         this.autonomousTimerId = null;
       }
+      this.stopSleepDreams();
       if (wasMoving && this.renderer) {
         const curPos = this.renderer.getPosition();
         const floorY = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : curPos.y;
@@ -290,17 +332,27 @@
 
       this.clearAutonomousHandles(false);
 
+      if (options.facing === 'left' || options.facing === 'right') {
+        this.currentFacing = options.facing;
+        if (this.renderer && typeof this.renderer.setFacing === 'function') {
+          this.renderer.setFacing(options.facing);
+        }
+      }
+
       const moodBubbles = {
         play: '♪',
         scratch: '✨',
         look: '?',
         jump: '!',
-        sleep: 'zZ',
         eat: '♥',
         drink: '💧'
       };
       if (!options.isResume && moodBubbles[name] && this.renderer && typeof this.renderer.showBubble === 'function') {
-        this.renderer.showBubble(moodBubbles[name], 1300);
+        this.renderer.showBubble(moodBubbles[name], 1600);
+      }
+      // Both cats dream about fish, milk & toys while sleeping
+      if (name === 'sleep') {
+        this.startSleepDreams();
       }
 
       const finish = () => {
@@ -314,19 +366,22 @@
       };
 
       if ((name === 'walk' || name === 'run' || name === 'stalk' || name === 'hop') && this.renderer) {
-        const walkVariations = ['stroll', 'prance', 'prowl', 'patrol'];
+        const isBlack = this.character === 'black';
+        const walkVariations = isBlack ? ['regal', 'prowl', 'patrol'] : ['bouncy', 'prance', 'stroll'];
         const variation = name === 'walk'
-          ? (options.exactFps ? 'patrol' : walkVariations[Math.floor(Math.random() * walkVariations.length)])
+          ? (options.exactFps ? (isBlack ? 'regal' : 'stroll') : walkVariations[Math.floor(Math.random() * walkVariations.length)])
           : name;
 
         const varConfig = {
-          stroll: { fps: 10, speed: 54, bubble: null, anim: 'walk' },
-          prance: { fps: 14, speed: 82, bubble: '♪', anim: 'walk' },
-          prowl: { fps: 8, speed: 36, bubble: '?', anim: 'walk' },
-          patrol: { fps: 12, speed: 68, bubble: null, anim: 'walk' },
-          run: { fps: this.character === 'black' ? 16 : (this.character === 'white' ? 20 : 12), speed: 145, bubble: null, anim: 'run' },
-          stalk: { fps: isModernCat(this.character) ? 12 : 8, speed: 34, bubble: '?', anim: 'stalk' },
-          hop: { fps: isModernCat(this.character) ? 16 : 10, speed: 115, bubble: '♪', anim: isModernCat(this.character) ? 'hop' : 'jump' }
+          regal: { fps: 10, speed: 46, bubble: null, anim: 'walk' },
+          prowl: { fps: 9, speed: 42, bubble: null, anim: 'walk' },
+          patrol: { fps: 10, speed: 56, bubble: null, anim: 'walk' },
+          stroll: { fps: 10, speed: 58, bubble: null, anim: 'walk' },
+          bouncy: { fps: 11, speed: 66, bubble: '♪', anim: 'walk' },
+          prance: { fps: 12, speed: 74, bubble: '♪', anim: 'walk' },
+          run: { fps: isBlack ? 16 : (this.character === 'white' ? 20 : 12), speed: isBlack ? 140 : 155, bubble: null, anim: 'run' },
+          stalk: { fps: isModernCat(this.character) ? (isBlack ? 10 : 12) : 8, speed: isBlack ? 40 : 50, bubble: isBlack ? null : '?', anim: 'stalk' },
+          hop: { fps: isModernCat(this.character) ? 10 : 10, speed: 115, bubble: '♪', anim: isModernCat(this.character) ? 'small_hop' : 'jump' }
         }[variation];
 
         if (!options.isResume && varConfig.bubble && typeof this.renderer.showBubble === 'function') {
@@ -548,7 +603,8 @@
         this.renderer.showBubble(action === 'drink' ? '💧' : '🐟', 1200);
       }
 
-      const moveAnim = isModernCat(this.character) ? 'run' : 'walk';
+      // White runs happily to her bowl; Black walks calmly and purposefully
+      const moveAnim = this.character === 'black' ? 'walk' : (isModernCat(this.character) ? 'run' : 'walk');
       const startedChase = await this.chaseToX(centerX, () => {
         if (typeof this.renderer.hideBowl === 'function') {
           this.renderer.hideBowl();
@@ -573,7 +629,7 @@
       return true;
     }
 
-    async chaseToLaser(targetX, onLanded) {
+    async chaseToLaser(targetX, onLanded, laserY = null) {
       if (!this.running || this.interacting || !this.usingSprites || !this.spriteRenderer || !this.renderer) {
         if (typeof onLanded === 'function') {
           onLanded();
@@ -584,9 +640,16 @@
       const margin = 24;
       const maxX = Math.max(margin, window.innerWidth - 120 - margin);
       const clampedTarget = Math.min(Math.max(margin, targetX), maxX);
+      const floorY = typeof this.renderer.getFloorY === 'function'
+        ? this.renderer.getFloorY()
+        : this.renderer.getPosition().y;
+      const targetLaserY = typeof laserY === 'number' && !Number.isNaN(laserY)
+        ? laserY
+        : floorY + 104;
 
       if (this.isChasing) {
         this.chaseTargetX = clampedTarget;
+        this.chaseLaserY = targetLaserY;
         this.chaseUpdatedTs = performance.now();
         return true;
       }
@@ -594,13 +657,26 @@
       this.clearAutonomousHandles(true);
       this.isChasing = true;
       this.chaseTargetX = clampedTarget;
+      this.chaseLaserY = targetLaserY;
       this.chaseUpdatedTs = performance.now();
+
+      const startPos = this.renderer.getPosition();
+      let x = startPos.x;
+      const isBlack = this.character === 'black';
+      const STALK_THRESHOLD_PX = 150;
+      const LOW_LASER_MAX_HEIGHT_PX = 36;
+      const runSpeedPxPerSec = isBlack ? 155 : 165;
+      const stalkSpeedPxPerSec = isBlack ? 42 : 52;
+
+      const initHeightAboveFloor = Math.max(0, (floorY + 104) - targetLaserY);
+      const shouldStalk = (absX, height) => absX <= STALK_THRESHOLD_PX && height < LOW_LASER_MAX_HEIGHT_PX;
+      let currentMoveAnim = shouldStalk(Math.abs(clampedTarget - x), initHeightAboveFloor) ? 'stalk' : 'run';
 
       if (typeof this.renderer.showBubble === 'function') {
         this.renderer.showBubble('!', 900);
       }
 
-      const played = await this.spriteRenderer.play('stalk', { loop: true, force: true });
+      const played = await this.spriteRenderer.play(currentMoveAnim, { loop: true, force: true });
       if (!played || !this.isChasing) {
         this.isChasing = false;
         if (typeof onLanded === 'function') {
@@ -609,12 +685,39 @@
         return false;
       }
 
-      const startPos = this.renderer.getPosition();
-      let x = startPos.x;
-      const floorY = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : startPos.y;
-      const stalkSpeedPxPerSec = 34;
       const startTs = performance.now();
       let lastTs = startTs;
+
+      const performLaserJump = (heightAboveFloor, onComplete) => {
+        const apexLift = Math.min(90, Math.max(18, heightAboveFloor - 18));
+        const jumpStart = performance.now();
+        const durationMs = 760;
+        const stepJump = (now) => {
+          this.moveRafId = null;
+          if (!this.running || this.interacting) {
+            this.renderer.setPosition({ x, y: floorY });
+            if (typeof onComplete === 'function') onComplete();
+            return;
+          }
+          const t = Math.min(1, (now - jumpStart) / durationMs);
+          // Smooth parabolic jump arc: 0 -> apexLift -> 0
+          const arc = 4 * t * (1 - t);
+          this.renderer.setPosition({ x, y: floorY - apexLift * arc });
+          if (t < 1) {
+            this.moveRafId = requestAnimationFrame(stepJump);
+          } else {
+            this.renderer.setPosition({ x, y: floorY });
+            if (typeof onComplete === 'function') onComplete();
+          }
+        };
+        if (apexLift > 4) {
+          this.moveRafId = requestAnimationFrame(stepJump);
+        } else {
+          setTimeout(() => {
+            if (typeof onComplete === 'function') onComplete();
+          }, durationMs);
+        }
+      };
 
       const stepLaser = (now) => {
         this.moveRafId = null;
@@ -624,26 +727,64 @@
         const dt = Math.min(now - lastTs, 100) / 1000;
         lastTs = now;
         const diff = this.chaseTargetX - x;
+        const absDiff = Math.abs(diff);
         const elapsed = now - (this.chaseUpdatedTs || startTs);
 
-        if (Math.abs(diff) <= 28 || elapsed >= 10000) {
+        if (absDiff <= 36 || elapsed >= 10000) {
           const jumpDir = diff === 0 ? (this.currentFacing === 'left' ? -1 : 1) : (diff < 0 ? -1 : 1);
+          const heightAboveFloor = Math.max(0, (floorY + 104) - (this.chaseLaserY ?? (floorY + 104)));
+          const isHighLaser = heightAboveFloor >= 28;
           this.isChasing = false;
           this.clearAutonomousHandles(true);
+          this.currentFacing = jumpDir < 0 ? 'left' : 'right';
+          this.renderer.setFacing(this.currentFacing);
           if (typeof this.renderer.showBubble === 'function') {
-            this.renderer.showBubble('!', 900);
+            this.renderer.showBubble(isHighLaser ? '!' : '✨', 900);
           }
-          void this.playAutonomous(isModernCat(this.character) ? 'idle' : 'jump', { dir: jumpDir });
+
+          if (isModernCat(this.character)) {
+            if (isHighLaser) {
+              void this.spriteRenderer.play('vertical_jump', {
+                loop: false,
+                force: true,
+                onComplete: () => {
+                  if (this.running && !this.interacting) {
+                    this.spriteRenderer.play('idle', { force: true });
+                  }
+                }
+              });
+              performLaserJump(heightAboveFloor, () => {
+                if (typeof onLanded === 'function') onLanded();
+              });
+              return;
+            }
+            const lowCatch = isBlack
+              ? (Math.random() < 0.55 ? 'pounce' : 'paw_tap')
+              : (Math.random() < 0.65 ? 'pounce' : 'paw_tap');
+            void this.playAutonomous(lowCatch, { dir: jumpDir, onComplete: onLanded });
+            return;
+          }
+
+          void this.playAutonomous('jump', { dir: jumpDir });
           if (typeof onLanded === 'function') {
             onLanded();
           }
           return;
         }
 
+        // Only stalk when laser is BOTH near horizontally AND low/at cat level; otherwise run
+        const curHeightAboveFloor = Math.max(0, (floorY + 104) - (this.chaseLaserY ?? (floorY + 104)));
+        const desiredMoveAnim = shouldStalk(absDiff, curHeightAboveFloor) ? 'stalk' : 'run';
+        if (desiredMoveAnim !== currentMoveAnim) {
+          currentMoveAnim = desiredMoveAnim;
+          void this.spriteRenderer.play(currentMoveAnim, { loop: true, force: true });
+        }
+
+        const speed = currentMoveAnim === 'run' ? runSpeedPxPerSec : stalkSpeedPxPerSec;
         const dir = diff > 0 ? 1 : -1;
         this.currentFacing = dir < 0 ? 'left' : 'right';
         this.renderer.setFacing(this.currentFacing);
-        x = Math.min(Math.max(margin, x + dir * stalkSpeedPxPerSec * dt), maxX);
+        x = Math.min(Math.max(margin, x + dir * speed * dt), maxX);
         this.renderer.setPosition({ x, y: floorY });
         this.moveRafId = requestAnimationFrame(stepLaser);
       };
@@ -720,7 +861,18 @@
             }
           };
           if (isModernCat(this.character)) {
-            finishCatch();
+            const catchAnim = this.character === 'black'
+              ? (Math.random() < 0.6 ? 'paw_tap' : 'pounce')
+              : (Math.random() < 0.6 ? 'paw_tap' : 'small_hop');
+            void this.spriteRenderer.play(catchAnim, {
+              loop: false,
+              force: true,
+              onComplete: finishCatch
+            }).then((playedCatch) => {
+              if (!playedCatch) {
+                finishCatch();
+              }
+            });
           } else {
             void this.spriteRenderer.play('paw', {
               loop: false,
@@ -802,9 +954,12 @@
         if (Math.abs(diff) <= 30 || now - startTs >= 1800) {
           this.isChasing = false;
           if (typeof this.renderer.showBubble === 'function') {
-            this.renderer.showBubble('HISSS!', 1200);
+            this.renderer.showBubble(this.character === 'black' ? 'HISSS!' : '!', 1200);
           }
-          this.spriteRenderer.play('scratch', { loop: true, force: true });
+          const angryAnim = this.character === 'black'
+            ? (Math.random() < 0.5 ? 'pounce' : 'scratch')
+            : 'shake';
+          this.spriteRenderer.play(angryAnim, { loop: angryAnim === 'scratch', force: true });
           this.autonomousTimerId = setTimeout(finishRage, 1200);
           return;
         }
@@ -879,7 +1034,7 @@
       }
 
       if (this.usingSprites && this.spriteRenderer) {
-        this.spriteRenderer.play(isModernCat(this.character) ? 'idle' : 'jump', { loop: false, force: true });
+        this.spriteRenderer.play(isModernCat(this.character) ? 'shake' : 'jump', { loop: false, force: true });
       }
 
       let y = pos.y;

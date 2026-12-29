@@ -90,13 +90,15 @@
       }
       const [rigA, rigB] = rigs;
       const roll = Math.random();
-      if (roll < 0.22) {
+      if (roll < 0.18) {
         void this.sleepTogether(rigA, rigB);
-      } else if (roll < 0.42) {
+      } else if (roll < 0.34) {
         void this.eatTogether(rigA, rigB);
-      } else if (roll < 0.68) {
+      } else if (roll < 0.54) {
+        void this.noseToNose(rigA, rigB);
+      } else if (roll < 0.76) {
         void this.playFight(rigA, rigB);
-      } else if (roll < 0.85) {
+      } else if (roll < 0.90) {
         void this.walkTogether(rigA, rigB);
       } else {
         void this.runTogether(rigA, rigB);
@@ -127,7 +129,7 @@
       this.scheduleNext();
     }
 
-    moveCatToX(rig, targetX) {
+    moveCatToX(rig, targetX, animName = 'run') {
       return new Promise((resolve) => {
         const ac = rig.animationController;
         if (!ac || !ac.running || ac.interacting) {
@@ -140,12 +142,12 @@
           settled = true;
           resolve(true);
         };
-        const safetyId = setTimeout(done, 3200);
+        const safetyId = setTimeout(done, animName === 'walk' ? 5200 : 3200);
         this.actionTimers.push(safetyId);
         void ac.chaseToX(clampX(targetX), () => {
           clearTimeout(safetyId);
           done();
-        }, { animName: 'run' }).then((started) => {
+        }, { animName }).then((started) => {
           if (!started) {
             clearTimeout(safetyId);
             done();
@@ -154,35 +156,38 @@
       });
     }
 
+    assignLeftRight(rigA, rigB) {
+      const xA = rigA && rigA.renderer ? rigA.renderer.getPosition().x : 0;
+      const xB = rigB && rigB.renderer ? rigB.renderer.getPosition().x : 0;
+      return xA <= xB ? [rigA, rigB] : [rigB, rigA];
+    }
+
     async sleepTogether(rigA, rigB) {
       this.active = true;
       this.interruptBoth(rigA, rigB);
 
+      const [leftRig, rightRig] = this.assignLeftRight(rigA, rigB);
       const minMeet = 90;
       const maxMeet = Math.max(minMeet, window.innerWidth - 210);
       const meetX = rand(minMeet, maxMeet);
 
       await Promise.all([
-        this.moveCatToX(rigA, meetX - 42),
-        this.moveCatToX(rigB, meetX + 42)
+        this.moveCatToX(leftRig, meetX - 42, 'walk'),
+        this.moveCatToX(rightRig, meetX + 42, 'walk')
       ]);
       if (!this.running || !this.active) return;
 
-      rigA.animationController.currentFacing = 'right';
-      rigA.renderer.setFacing('right');
-      rigB.animationController.currentFacing = 'left';
-      rigB.renderer.setFacing('left');
-      rigA.renderer.showBubble('♥', 1400);
-      rigB.renderer.showBubble('zZ', 1400);
+      leftRig.renderer.showBubble('zZ 🐟', 1600);
+      rightRig.renderer.showBubble('zZ ♥', 1600);
 
       const sleepMs = rand(10000, 14000);
-      void rigA.animationController.playAutonomous('sleep', { durationMs: sleepMs });
-      void rigB.animationController.playAutonomous('sleep', { durationMs: sleepMs });
+      void leftRig.animationController.playAutonomous('sleep', { durationMs: sleepMs, facing: 'right' });
+      void rightRig.animationController.playAutonomous('sleep', { durationMs: sleepMs, facing: 'left' });
 
       const endId = setTimeout(() => {
-        if (rigA.behaviorScheduler) rigA.behaviorScheduler.updateEnergy(100);
-        if (rigB.behaviorScheduler) rigB.behaviorScheduler.updateEnergy(100);
-        this.resumeBoth(rigA, rigB);
+        if (leftRig.behaviorScheduler) leftRig.behaviorScheduler.updateEnergy(100);
+        if (rightRig.behaviorScheduler) rightRig.behaviorScheduler.updateEnergy(100);
+        this.resumeBoth(leftRig, rightRig);
       }, sleepMs + 200);
       this.actionTimers.push(endId);
     }
@@ -191,36 +196,69 @@
       this.active = true;
       this.interruptBoth(rigA, rigB);
 
+      const [leftRig, rightRig] = this.assignLeftRight(rigA, rigB);
       const minMeet = 95;
       const maxMeet = Math.max(minMeet, window.innerWidth - 215);
       const meetX = rand(minMeet, maxMeet);
 
       await Promise.all([
-        this.moveCatToX(rigA, meetX - 48),
-        this.moveCatToX(rigB, meetX + 48)
+        this.moveCatToX(leftRig, meetX - 48, 'walk'),
+        this.moveCatToX(rightRig, meetX + 48, 'walk')
       ]);
       if (!this.running || !this.active) return;
 
       const action = forcedAction || (Math.random() < 0.4 ? 'drink' : 'eat');
-      rigA.animationController.currentFacing = 'right';
-      rigA.renderer.setFacing('right');
-      rigB.animationController.currentFacing = 'left';
-      rigB.renderer.setFacing('left');
-
-      rigA.animationController.playSound(action === 'eat' ? 'crunch' : 'chime');
-      void rigA.animationController.playAutonomous(action, { durationMs: 5000 });
-      void rigB.animationController.playAutonomous(action, { durationMs: 5000 });
+      leftRig.animationController.playSound(action === 'eat' ? 'crunch' : 'chime');
+      void leftRig.animationController.playAutonomous(action, { durationMs: 5000, facing: 'right' });
+      void rightRig.animationController.playAutonomous(action, { durationMs: 5000, facing: 'left' });
 
       const endId = setTimeout(() => {
-        [rigA, rigB].forEach((rig) => {
+        [leftRig, rightRig].forEach((rig) => {
           if (rig.behaviorScheduler) {
             rig.behaviorScheduler.fullness = 100;
             rig.behaviorScheduler.happiness = Math.min(100, rig.behaviorScheduler.happiness + 8);
             rig.behaviorScheduler.syncStats();
           }
         });
-        this.resumeBoth(rigA, rigB);
+        this.resumeBoth(leftRig, rightRig);
       }, 5200);
+      this.actionTimers.push(endId);
+    }
+
+    async noseToNose(rigA, rigB) {
+      this.active = true;
+      this.interruptBoth(rigA, rigB);
+
+      // Direction-aware: whichever cat is currently on the left faces right; right cat faces left
+      const [leftRig, rightRig] = this.assignLeftRight(rigA, rigB);
+      const minMeet = 100;
+      const maxMeet = Math.max(minMeet, window.innerWidth - 220);
+      const meetX = rand(minMeet, maxMeet);
+
+      // Tight greeting distance so noses gently touch on the forward lean frame
+      await Promise.all([
+        this.moveCatToX(leftRig, meetX - 34, 'walk'),
+        this.moveCatToX(rightRig, meetX + 34, 'walk')
+      ]);
+      if (!this.running || !this.active) return;
+
+      leftRig.renderer.showBubble('♥', 1500);
+      rightRig.renderer.showBubble('♥', 1500);
+
+      void leftRig.animationController.playAutonomous('duo_nose_lean', { durationMs: 1450, facing: 'right' });
+      void rightRig.animationController.playAutonomous('duo_nose_lean', { durationMs: 1450, facing: 'left' });
+
+      const endId = setTimeout(() => {
+        if (this.running && this.active) {
+          [leftRig, rightRig].forEach((rig) => {
+            if (rig.behaviorScheduler) {
+              rig.behaviorScheduler.happiness = Math.min(100, rig.behaviorScheduler.happiness + 8);
+              rig.behaviorScheduler.syncStats();
+            }
+          });
+        }
+        this.resumeBoth(leftRig, rightRig);
+      }, 1600);
       this.actionTimers.push(endId);
     }
 
@@ -228,48 +266,45 @@
       this.active = true;
       this.interruptBoth(rigA, rigB);
 
+      const [leftRig, rightRig] = this.assignLeftRight(rigA, rigB);
       const minMeet = 100;
       const maxMeet = Math.max(minMeet, window.innerWidth - 220);
       const meetX = rand(minMeet, maxMeet);
 
       // Safe separation so characters never merge during rolls/taps
       await Promise.all([
-        this.moveCatToX(rigA, meetX - 46),
-        this.moveCatToX(rigB, meetX + 46)
+        this.moveCatToX(leftRig, meetX - 46),
+        this.moveCatToX(rightRig, meetX + 46)
       ]);
       if (!this.running || !this.active) return;
 
-      rigA.animationController.currentFacing = 'right';
-      rigA.renderer.setFacing('right');
-      rigB.animationController.currentFacing = 'left';
-      rigB.renderer.setFacing('left');
-      rigA.renderer.showBubble('!', 1100);
-      rigB.renderer.showBubble('♪', 1100);
+      leftRig.renderer.showBubble('!', 1100);
+      rightRig.renderer.showBubble('♪', 1100);
 
       // Coordinated 8-frame friendly wrestling sequence (1.33s per pass @ 6 FPS)
-      void rigA.animationController.playAutonomous('duo_play_fight', { durationMs: 1450 });
-      void rigB.animationController.playAutonomous('duo_play_fight', { durationMs: 1450 });
+      void leftRig.animationController.playAutonomous('duo_play_fight', { durationMs: 1450, facing: 'right' });
+      void rightRig.animationController.playAutonomous('duo_play_fight', { durationMs: 1450, facing: 'left' });
 
       const round2Id = setTimeout(() => {
         if (!this.running || !this.active) return;
-        rigA.renderer.showBubble('♥', 1100);
-        rigB.renderer.showBubble('✨', 1100);
-        void rigA.animationController.playAutonomous('duo_play_fight', { durationMs: 1450 });
-        void rigB.animationController.playAutonomous('duo_play_fight', { durationMs: 1450 });
+        leftRig.renderer.showBubble('♥', 1100);
+        rightRig.renderer.showBubble('✨', 1100);
+        void leftRig.animationController.playAutonomous('duo_play_fight', { durationMs: 1450, facing: 'right' });
+        void rightRig.animationController.playAutonomous('duo_play_fight', { durationMs: 1450, facing: 'left' });
       }, 1550);
       this.actionTimers.push(round2Id);
 
       const endId = setTimeout(() => {
         if (this.running && this.active) {
-          rigA.renderer.showBubble('✨', 1100);
-          rigB.renderer.showBubble('✨', 1100);
-          [rigA, rigB].forEach((rig) => {
+          leftRig.renderer.showBubble('✨', 1100);
+          rightRig.renderer.showBubble('✨', 1100);
+          [leftRig, rightRig].forEach((rig) => {
             if (rig.behaviorScheduler && typeof rig.behaviorScheduler.onPlayActivity === 'function') {
               rig.behaviorScheduler.onPlayActivity(8);
             }
           });
         }
-        this.resumeBoth(rigA, rigB);
+        this.resumeBoth(leftRig, rightRig);
       }, 3150);
       this.actionTimers.push(endId);
     }
@@ -283,8 +318,8 @@
       const startB = goRight ? 128 : Math.max(228, window.innerWidth - 268);
 
       await Promise.all([
-        this.moveCatToX(rigA, startA),
-        this.moveCatToX(rigB, startB)
+        this.moveCatToX(rigA, startA, 'walk'),
+        this.moveCatToX(rigB, startB, 'walk')
       ]);
       if (!this.running || !this.active) return;
 
@@ -320,8 +355,8 @@
       const startB = goRight ? 120 : Math.max(220, window.innerWidth - 260);
 
       await Promise.all([
-        this.moveCatToX(rigA, startA),
-        this.moveCatToX(rigB, startB)
+        this.moveCatToX(rigA, startA, 'walk'),
+        this.moveCatToX(rigB, startB, 'walk')
       ]);
       if (!this.running || !this.active) return;
 

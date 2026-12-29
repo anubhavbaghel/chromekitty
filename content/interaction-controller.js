@@ -231,16 +231,27 @@
       }
       this.lastScrollReaction = now;
       if (typeof this.animationController.playAutonomous === 'function') {
-        const useStartle = this.animationController.character !== 'orange' && dy >= 320 && Math.random() < 0.3;
-        this.animationController.playAutonomous(useStartle ? 'startle' : 'look');
+        const char = this.animationController.character;
+        if (char === 'black') {
+          this.animationController.playAutonomous(Math.random() < 0.6 ? 'curious' : 'vertical_jump');
+        } else if (char === 'white') {
+          this.animationController.playAutonomous(Math.random() < 0.7 ? 'curious' : 'small_hop');
+        } else {
+          this.animationController.playAutonomous(dy >= 320 && Math.random() < 0.3 ? 'startle' : 'look');
+        }
       }
     }
 
-    getLaserY() {
+    getLaserY(clientY = null) {
       const floorY = typeof this.renderer.getFloorY === 'function'
         ? this.renderer.getFloorY()
         : this.renderer.getPosition().y;
-      return floorY + 96;
+      const floorDotY = floorY + 104;
+      const minDotY = 16;
+      if (typeof clientY !== 'number' || Number.isNaN(clientY)) {
+        return floorDotY;
+      }
+      return Math.min(Math.max(minDotY, clientY), floorDotY);
     }
 
     handleCursorProximity(e) {
@@ -255,16 +266,17 @@
       const now = performance.now();
       const isLaserOn = Boolean(this.behaviorScheduler && this.behaviorScheduler.laserEnabled);
       const isPlayModeOn = Boolean(this.behaviorScheduler && this.behaviorScheduler.playModeEnabled);
+      const laserY = isLaserOn ? this.getLaserY(e.clientY) : null;
 
       if (isLaserOn && this.showLaserDot && typeof this.renderer.showLaserDot === 'function') {
-        this.renderer.showLaserDot(e.clientX, this.getLaserY());
+        this.renderer.showLaserDot(e.clientX, laserY);
       }
 
       if (this.animationController.isChasing) {
         if (now - this.lastProximityCheck >= 100 && (isLaserOn || (isPlayModeOn && e.clientY >= window.innerHeight - 380))) {
           this.lastProximityCheck = now;
           if (isLaserOn) {
-            this.animationController.chaseToLaser(e.clientX - 60 + this.chaseOffsetX);
+            this.animationController.chaseToLaser(e.clientX - 60 + this.chaseOffsetX, undefined, laserY);
           } else {
             this.animationController.chaseToX(e.clientX - 60 + this.chaseOffsetX);
           }
@@ -278,7 +290,10 @@
         }
         this.lastProximityCheck = now;
         const pos = this.renderer.getPosition();
-        if (Math.abs(e.clientX - (pos.x + 60)) > 36 && typeof this.animationController.chaseToLaser === 'function') {
+        const floorY = typeof this.renderer.getFloorY === 'function' ? this.renderer.getFloorY() : pos.y;
+        const isHighLaser = laserY < floorY + 72;
+        const dx = Math.abs(e.clientX - (pos.x + 60));
+        if ((dx > 36 || isHighLaser) && typeof this.animationController.chaseToLaser === 'function') {
           this.behaviorScheduler.interrupt(true);
           this.lastCuriosityTrigger = now;
           void this.animationController.chaseToLaser(e.clientX - 60 + this.chaseOffsetX, () => {
@@ -289,7 +304,7 @@
               }
               this.behaviorScheduler.scheduleNext();
             }
-          });
+          }, laserY);
         }
         return;
       }
@@ -313,7 +328,9 @@
             return;
           }
           this.lastCuriosityTrigger = now;
-          if (Math.random() < 0.25 && typeof this.animationController.triggerAngryAtCursor === 'function') {
+          const isBlack = this.animationController.character === 'black';
+          const angryChance = isBlack ? 0.40 : 0.10;
+          if (Math.random() < angryChance && typeof this.animationController.triggerAngryAtCursor === 'function') {
             this.behaviorScheduler.interrupt(true);
             this.animationController.triggerAngryAtCursor(e.clientX - 60, () => {
               this.lastCuriosityTrigger = performance.now();
@@ -321,6 +338,9 @@
                 this.behaviorScheduler.scheduleNext();
               }
             });
+          } else if (!isBlack && Math.random() < 0.35 && typeof this.behaviorScheduler.wakeFromSleep === 'function') {
+            // White Kitty usually wakes up gently instead of getting angry
+            this.behaviorScheduler.wakeFromSleep();
           }
         }
         return;

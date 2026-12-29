@@ -262,7 +262,7 @@
       if (this.host && document.documentElement.contains(this.host)) {
         return;
       }
-      this.petSize = character === 'black' ? 88 : PET_SIZE;
+      this.petSize = PET_SIZE;
 
       const existing = document.getElementById(this.hostId);
       if (existing) {

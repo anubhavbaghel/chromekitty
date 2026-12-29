@@ -18,16 +18,16 @@ Keep this file **short (< 600 tokens)**. Overwrite **Current Handoff** in place 
 
 ## Current Handoff (Overwrite In Place)
 - **Updated:** 2026-12-29 (work laptop)
-- **Active Branch:** `beta` (synced to `black-kitty` @ `857667a`, now ahead with full animation library checkpoint)
+- **Active Branch:** `beta` (ahead of `black-kitty` @ `857667a` with 46-animation library, scale normalization, personality behaviors & laser height)
 - **CWS Status:** `release` `v1.2.0` submitted for review (`dist/chrome-kitty-v1.2.0.zip`, `2.16 MB`). `PRIVACY.md` live at `https://github.com/anubhavbaghel/chromekitty/blob/release/PRIVACY.md`.
 - **Last Done (`beta`):**
-  - Updated Pixel Kitty `master.png` and integrated 16-frame `walk` (`walk_01..16.png` @ `10 FPS`, `reverse: true` pending live Chrome check).
-  - Built approved **Group 1 Static Poses** (`8` each in `assets/sprites/{white,black}/poses/`).
-  - Achieved **38/38 verified live animations (`19` White + `19` Black)**: `idle`, `walk`, `run`, `loaf`, `lay`, `sleep`, `eat`, `drink`, `groom`, `yawn`, `stretch`, `curious`, `shake`, `petting`, `stalk`, `scratch`, `pounce`, `paw_tap`, `duo_play_fight`.
-  - Fixed `getAnimation()` in `content/animation-registry.js` so custom overrides work for **both** `white` and `black`; added `override.prefix` support (`pf_01..08.png`) and `override.reverse`.
-  - Wired all new animations into `content/content-script.js`, personality-weighted routines in `content/behavior-scheduler.js`, `duo_play_fight` + `walkTogether` in `content/duo-coordinator.js`, and all 19 animations into the popup **Test mode** dropdown.
+  - Reached **46/46 verified live animations (`23` White + `23` Black) + `16` static poses (`8` each)**: added `vertical_jump`, `wake_up`, `small_hop`, `duo_nose_lean`; recreated spotless `black/walk` (8f @ 10 FPS, no `reverse`) and `black/paw_tap` (8f @ 8 FPS, flipped right, tail loops cleaned).
+  - Normalized both cats to identical **`120 × 120 px`** box in `content/pet-renderer.js` and aligned all animation ground baselines to **`bottom = 113`**.
+  - Upgraded personality behaviors (isolated across `White`, `Black`, `Both`): White playful/happy/bouncy, Black calm/regal/fierce; replaced legacy dead orange cues (`paw`/`knead`/`look`/`startle`/`slow_blink`/`notice`).
+  - Upgraded **Laser Mode**: full viewport vertical height (`16 px` to `floorY + 104`), `run` far / `stalk` only when near & low (`<= 150 px`, `height < 36 px`), `vertical_jump` with parabolic `18–90 px` arc when overhead.
+  - Fixed direction-aware facing via `options.facing` in `playAutonomous()` and `assignLeftRight()` in `content/duo-coordinator.js` (so `noseToNose`, `playFight`, `sleepTogether`, `eatTogether` always face each other).
+  - Added sleep dream bubbles for both cats (`startSleepDreams()`, also active in Test mode) and varied cat-food hunger bubbles (`🐟`, `🍤`, `🥛`, `🥫`, `🍗`, `🐠`).
 - **Next Up (`beta`):**
-  - Finish playback QA in Chrome (especially Black Kitty `walk` direction & `walk_15.png` white triangle). **Strip dev Test mode panel before merging to `release`.**
-  - Add remaining priority animations: `vertical_jump`, `small_hop`, `wake_up`, `duo_nose_lean` (`nose_to_nose`), and remaining Laser Play/expression clips.
-  - When ready, merge `beta` → `black-kitty` / `release` (`v1.3.0` or `v2.0.0`).
+  - Final live smoke test of `White` / `Black` / `Both`, laser vertical jump, sleep dreams, and new `black/walk` & `black/paw_tap`.
+  - When ready for release: **strip dev Test mode panel** from `popup/`, bump version in `manifest.json`, build POSIX zip in `dist/`, merge `beta` → `black-kitty` / `release`.
 - **Sync Protocol:** Run `git pull` before starting; update this **Current Handoff** block (in place) and `git push` when handing off between machines.

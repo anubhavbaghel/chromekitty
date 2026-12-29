@@ -97,8 +97,12 @@
             { name: 'stretch', isAvailable: isModernSpritesReady },
             { name: 'curious', isAvailable: isModernSpritesReady },
             { name: 'shake', isAvailable: isModernSpritesReady },
+            { name: 'petting', isAvailable: isModernSpritesReady },
+            { name: 'wake_up', isAvailable: isModernSpritesReady },
+            { name: 'small_hop', isAvailable: isModernSpritesReady },
             { name: 'pounce', isAvailable: isModernSpritesReady },
-            { name: 'paw_tap', isAvailable: isModernSpritesReady }
+            { name: 'paw_tap', isAvailable: isModernSpritesReady },
+            { name: 'vertical_jump', isAvailable: isModernSpritesReady }
           ]
         })
       : null;
@@ -295,7 +299,20 @@
           if (msg.animation === 'run' || msg.animation === 'stalk' || msg.animation === 'walk') {
             void ac.playAutonomous(msg.animation, { durationMs: 600000, exactFps: true });
           } else if (ac.spriteRenderer) {
+            if (rigs.length >= 2 && (msg.animation === 'duo_nose_lean' || msg.animation === 'duo_play_fight')) {
+              const other = rigs[idx === 0 ? 1 : 0];
+              const myX = rig.renderer ? rig.renderer.getPosition().x : 0;
+              const otherX = other && other.renderer ? other.renderer.getPosition().x : 0;
+              const facing = myX <= otherX ? 'right' : 'left';
+              ac.currentFacing = facing;
+              if (rig.renderer && typeof rig.renderer.setFacing === 'function') {
+                rig.renderer.setFacing(facing);
+              }
+            }
             void ac.spriteRenderer.play(msg.animation, { loop: true, force: true });
+            if (msg.animation === 'sleep' && typeof ac.startSleepDreams === 'function') {
+              ac.startSleepDreams();
+            }
           }
           return;
         }

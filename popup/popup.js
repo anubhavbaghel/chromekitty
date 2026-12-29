@@ -25,7 +25,7 @@
   const ALL_SHARED_ANIMS = [
     'idle', 'walk', 'run', 'loaf', 'lay', 'sleep',
     'eat', 'drink', 'groom', 'yawn', 'stretch', 'curious',
-    'shake', 'petting', 'stalk', 'scratch', 'pounce', 'paw_tap', 'duo_play_fight'
+    'shake', 'petting', 'wake_up', 'small_hop', 'stalk', 'scratch', 'pounce', 'paw_tap', 'vertical_jump', 'duo_nose_lean', 'duo_play_fight'
   ];
 
   const TEST_ANIMATIONS = {

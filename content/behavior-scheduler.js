@@ -96,6 +96,18 @@
       this.updateEnergy(100);
       this.syncStats();
       this.interrupt(true);
+      if (this.animationController && typeof this.animationController.playAutonomous === 'function') {
+        const followUp = this.character === 'black' ? 'stretch' : 'shake';
+        this.animationController.playAutonomous('wake_up', {
+          onComplete: () => {
+            if (this.running && this.state === 'idle' && Math.random() < 0.5) {
+              this.animationController.playAutonomous(followUp);
+            }
+            this.scheduleNext();
+          }
+        });
+        return;
+      }
       this.scheduleNext();
     }
 
@@ -144,7 +156,9 @@
         return { symbol: 'zZ', durationMs: 2200 };
       }
       if (this.fullness <= 25) {
-        return { symbol: '🐟', durationMs: 1800 };
+        const catFoods = ['🐟', '🍤', '🥛', '🥫', '🍗', '🐠'];
+        const pick = catFoods[Math.floor(Math.random() * catFoods.length)];
+        return { symbol: pick, durationMs: 1900 };
       }
       if (this.playfulness <= 12) {
         return { symbol: '♪', durationMs: 1500 };
@@ -383,25 +397,26 @@
       }
       const rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
-      // Release build: static cozy White Kitty routines only
+      // 1. Tired: yawn -> loaf -> sleep -> wake_up
       if (this.energy <= 35 && has('sleep')) {
         this.lastRoutineType = 'nap';
         const steps = [];
-        if (has('slow_blink')) steps.push({ name: 'slow_blink' });
+        if (has('yawn')) steps.push({ name: 'yawn' });
         if (has('loaf')) steps.push({ name: 'loaf', durationMs: 4200 });
         steps.push({ name: 'sleep', durationMs: rand(12000, 18000) });
-        if (has('double_blink')) steps.push({ name: 'double_blink' });
+        if (has('wake_up')) steps.push({ name: 'wake_up' });
         return steps;
       }
 
-      // 2. Hungry / Thirsty: walk over, eat or drink, then sit
+      // 2. Hungry / Thirsty: curious -> approach -> eat or drink
       if (this.fullness <= 30 && (has('eat') || has('drink'))) {
         this.lastRoutineType = 'meal';
         if (this.animationController && this.animationController.renderer && typeof this.animationController.renderer.showBubble === 'function') {
-          this.animationController.renderer.showBubble('🐟', 1400);
+          const catFoods = ['🐟', '🍤', '🥛', '🥫', '🍗', '🐠'];
+          this.animationController.renderer.showBubble(catFoods[Math.floor(Math.random() * catFoods.length)], 1600);
         }
         const steps = [];
-        if (has('notice')) steps.push({ name: 'notice' });
+        if (has('curious')) steps.push({ name: 'curious' });
         if (has('walk')) steps.push({ name: 'walk', durationMs: rand(2200, 3200) });
         if (has('drink') && Math.random() < 0.4) {
           steps.push({ name: 'drink', durationMs: 5000 });
@@ -423,107 +438,111 @@
         return [{ name: 'groom', durationMs: rand(3500, 5000) }];
       }
 
-      // 5. Everyday routines — distinct personality weights for White vs Pixel Kitty
+      // 5. Everyday routines — distinct, non-overlapping personality weights for White vs Pixel Kitty
       const roll = Math.random();
       if (this.character === 'black') {
-        // Pixel Kitty: calm, elegant, peaceful, independent, selectively playful
-        if (roll < 0.24 && has('lay')) {
+        // Pixel Kitty: calm, elegant, peaceful, independent, with sharp fierce hunting bursts
+        if (roll < 0.22 && has('lay')) {
           this.lastRoutineType = 'lay';
           return [{ name: 'lay', durationMs: rand(12000, 18000) }];
         }
-        if (roll < 0.44 && has('loaf')) {
+        if (roll < 0.40 && has('loaf')) {
           this.lastRoutineType = 'lounge';
           return [{ name: 'loaf', durationMs: rand(10000, 16000) }];
         }
-        if (roll < 0.56 && has('groom')) {
+        if (roll < 0.52 && has('groom')) {
           this.lastRoutineType = 'groom';
           return [
             { name: 'groom', durationMs: rand(2800, 4200) },
-            ...(has('shake') && Math.random() < 0.35 ? [{ name: 'shake' }] : [])
+            ...(has('shake') && Math.random() < 0.4 ? [{ name: 'shake' }] : [])
           ];
         }
-        if (roll < 0.68 && has('walk')) {
+        if (roll < 0.64 && has('walk')) {
           this.lastRoutineType = 'roam';
           return [
             { name: 'walk', durationMs: rand(3400, 5600) },
             ...(has('curious') && Math.random() < 0.5 ? [{ name: 'curious' }] : [])
           ];
         }
-        if (roll < 0.78 && (has('stretch') || has('yawn'))) {
+        if (roll < 0.76 && (has('stalk') || has('pounce') || has('vertical_jump'))) {
+          this.lastRoutineType = 'hunt';
+          const steps = [];
+          if (has('stalk')) steps.push({ name: 'stalk', durationMs: rand(1800, 2600) });
+          const strike = Math.random() < 0.65 && has('pounce') ? 'pounce' : (has('vertical_jump') ? 'vertical_jump' : 'paw_tap');
+          if (has(strike)) steps.push({ name: strike });
+          return steps;
+        }
+        if (roll < 0.85 && (has('stretch') || has('yawn'))) {
           this.lastRoutineType = 'unwind';
           const steps = [];
           if (has('yawn')) steps.push({ name: 'yawn' });
           if (has('stretch')) steps.push({ name: 'stretch' });
           return steps;
         }
-        if (roll < 0.88 && (has('curious') || has('paw_tap'))) {
+        if (roll < 0.92 && (has('curious') || has('paw_tap'))) {
           this.lastRoutineType = 'observe';
           return [{ name: has('curious') && Math.random() < 0.65 ? 'curious' : 'paw_tap' }];
         }
-        if (roll < 0.94 && has('sleep')) {
+        if (has('sleep')) {
           this.lastRoutineType = 'nap';
-          return [{ name: 'sleep', durationMs: rand(10000, 15000) }];
-        }
-        if (has('shake')) {
-          this.lastRoutineType = 'shake';
-          return [{ name: 'shake' }];
+          return [
+            { name: 'sleep', durationMs: rand(10000, 15000) },
+            ...(has('wake_up') ? [{ name: 'wake_up' }] : [])
+          ];
         }
       }
 
-      // White Kitty: friendly, curious, playful, cozy
-      if (roll < 0.22 && has('lay')) {
+      // White Kitty: playful, happy, affectionate, bouncy
+      if (roll < 0.16 && has('lay')) {
         this.lastRoutineType = 'lay';
-        return [{ name: 'lay', durationMs: rand(12000, 18000) }];
+        return [{ name: 'lay', durationMs: rand(10000, 15000) }];
       }
-      if (roll < 0.38 && (has('loaf') || has('lay'))) {
+      if (roll < 0.28 && (has('loaf') || has('lay'))) {
         this.lastRoutineType = 'lounge';
-        const steps = [];
-        if (has('loaf')) {
-          steps.push({ name: 'loaf', durationMs: rand(9000, 14000) });
-        } else if (has('lay')) {
-          steps.push({ name: 'lay', durationMs: rand(12000, 18000) });
-        }
-        return steps;
+        return [{ name: has('loaf') ? 'loaf' : 'lay', durationMs: rand(8000, 13000) }];
       }
-      if (roll < 0.52 && has('walk')) {
+      if (roll < 0.44 && has('walk')) {
         this.lastRoutineType = 'roam';
         return [
           { name: 'walk', durationMs: rand(3200, 5200) },
-          ...(has('curious') && Math.random() < 0.5 ? [{ name: 'curious' }] : [])
+          ...(has('small_hop') && Math.random() < 0.45 ? [{ name: 'small_hop' }] : (has('curious') ? [{ name: 'curious' }] : []))
         ];
       }
-      if (roll < 0.64 && (has('groom') || has('scratch'))) {
+      if (roll < 0.58 && (has('small_hop') || has('vertical_jump'))) {
+        this.lastRoutineType = 'bounce';
+        return [{ name: Math.random() < 0.65 && has('small_hop') ? 'small_hop' : 'vertical_jump' }];
+      }
+      if (roll < 0.70 && (has('groom') || has('scratch'))) {
         this.lastRoutineType = 'groom';
         return [
           { name: has('groom') ? 'groom' : 'scratch', durationMs: rand(2600, 4200) },
-          ...(has('shake') && Math.random() < 0.4 ? [{ name: 'shake' }] : [])
+          ...(has('shake') && Math.random() < 0.45 ? [{ name: 'shake' }] : [])
         ];
       }
-      if (roll < 0.76 && (has('pounce') || has('paw_tap'))) {
+      if (roll < 0.82 && (has('pounce') || has('paw_tap'))) {
         this.lastRoutineType = 'play';
         const steps = [];
-        if (has('stalk') && Math.random() < 0.45) steps.push({ name: 'stalk', durationMs: rand(1600, 2400) });
+        if (has('stalk') && Math.random() < 0.4) steps.push({ name: 'stalk', durationMs: rand(1500, 2200) });
         steps.push({ name: Math.random() < 0.5 && has('pounce') ? 'pounce' : 'paw_tap' });
         return steps;
       }
-      if (roll < 0.86 && (has('stretch') || has('yawn'))) {
+      if (roll < 0.90 && (has('stretch') || has('yawn'))) {
         this.lastRoutineType = 'unwind';
         const steps = [];
         if (has('stretch')) steps.push({ name: 'stretch' });
         if (has('yawn') && Math.random() < 0.6) steps.push({ name: 'yawn' });
         return steps;
       }
-      if (roll < 0.94 && has('curious')) {
+      if (roll < 0.95 && has('curious')) {
         this.lastRoutineType = 'curious';
         return [{ name: 'curious' }];
       }
       if (has('sleep')) {
         this.lastRoutineType = 'nap';
-        return [{ name: 'sleep', durationMs: rand(10000, 15000) }];
-      }
-      if (has('walk')) {
-        this.lastRoutineType = 'roam';
-        return [{ name: 'walk', durationMs: rand(3500, 5500) }];
+        return [
+          { name: 'sleep', durationMs: rand(9000, 14000) },
+          ...(has('wake_up') ? [{ name: 'wake_up' }] : [])
+        ];
       }
 
       if (has('lay')) {
@@ -557,6 +576,21 @@
         if (name === 'play') {
           this.happiness = Math.min(100, this.happiness + 10);
         }
+      } else if (name === 'groom') {
+        this.hygiene = Math.min(100, this.hygiene + 18);
+        this.happiness = Math.min(100, this.happiness + 4);
+      } else if (name === 'petting') {
+        this.happiness = Math.min(100, this.happiness + 12);
+      } else if (name === 'yawn' || name === 'stretch' || name === 'wake_up' || name === 'shake') {
+        this.updateEnergy(this.energy + 3);
+      } else if (name === 'pounce' || name === 'vertical_jump' || name === 'small_hop') {
+        this.updateEnergy(this.energy - 10);
+        this.playfulness = Math.max(0, this.playfulness - 16);
+        this.happiness = Math.min(100, this.happiness + 8);
+      } else if (name === 'paw_tap' || name === 'curious') {
+        this.updateEnergy(this.energy - 3);
+        this.playfulness = Math.max(0, this.playfulness - 6);
+        this.happiness = Math.min(100, this.happiness + 4);
       } else if (name === 'scratch' || name === 'hop' || name === 'paw') {
         this.updateEnergy(this.energy - 10);
         this.playfulness = Math.max(0, this.playfulness - 15);
