@@ -125,8 +125,7 @@
       }
     }
 
-    .kitty-wrapper.state-interact .kitty-svg,
-    .kitty-wrapper.state-interact .kitty-sprite {
+    .kitty-wrapper.state-interact .kitty-svg {
       animation: kitty-happy-bounce 0.65s ease-out;
     }
 

@@ -207,14 +207,12 @@
         if (modern) {
           if (isRapid) {
             this.playSound('chime');
-            // Rapid tap: White bounces happily; Black gives a poised shake or fierce pounce
-            const rapidAnim = isBlack
-              ? (Math.random() < 0.55 ? 'shake' : 'pounce')
-              : 'small_hop';
+            // Rapid tap: White bounces happily; Black gives a poised shake
+            const rapidAnim = isBlack ? 'shake' : 'small_hop';
             this.spriteRenderer.play(rapidAnim, { loop: false, force: true, onComplete: returnToIdle });
           } else if (petIndex >= 2 && isBlack && Math.random() < 0.45) {
             // Black Kitty (calm & fierce): occasionally asserts boundary with a playful swat
-            this.playSound('meow');
+            this.playSound('meow_complaint');
             if (this.renderer && typeof this.renderer.showBubble === 'function') {
               this.renderer.showBubble('!', 1100);
             }
@@ -245,11 +243,15 @@
       if (!audio || !audio.enabled) {
         return;
       }
+      if (typeof audio.play === 'function') {
+        audio.play(event, this.character);
+        return;
+      }
       if (typeof audio.playPurr === 'function') {
-        if (event === 'purr') { audio.playPurr(); return; }
+        if (event === 'purr') { audio.playPurr(this.character); return; }
         if (event === 'chime') { audio.playChime(); return; }
         if (event === 'crunch') { audio.playCrunch(); return; }
-        if (event === 'meow') { audio.playMeow(); return; }
+        if (event === 'meow') { audio.playMeow(this.character); return; }
       }
     }
 
@@ -346,6 +348,16 @@
       // Both cats dream about fish, milk & toys while sleeping
       if (name === 'sleep') {
         this.startSleepDreams();
+        if (!options.isResume) this.playSound('sleep_sigh');
+      } else if (!options.isResume) {
+        if (name === 'drink') this.playSound('lap');
+        else if (name === 'yawn') this.playSound('yawn');
+        else if (name === 'shake') this.playSound('bell');
+        else if (name === 'wake_up') this.playSound('meow');
+        else if (name === 'curious') this.playSound(Math.random() < 0.35 ? 'meow_curious' : 'chirp');
+        else if (name === 'scratch') this.playSound('scratch');
+        else if (name === 'small_hop' || name === 'pounce' || name === 'vertical_jump') this.playSound('hop');
+        else if (name === 'walk' && Math.random() < 0.14) this.playSound('meow_curious');
       }
 
       const finish = () => {
@@ -963,6 +975,7 @@
           if (typeof this.renderer.showBubble === 'function') {
             this.renderer.showBubble(this.character === 'black' ? 'HISSS!' : '!', 1200);
           }
+          this.playSound('hiss');
           const angryAnim = this.character === 'black'
             ? (Math.random() < 0.5 ? 'pounce' : 'scratch')
             : 'shake';
