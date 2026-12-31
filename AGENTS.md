@@ -20,7 +20,7 @@ Keep this file **short (< 600 tokens)**. Overwrite **Current Handoff** in place 
 ## Current Handoff (Overwrite In Place)
 - **Updated:** 2026-12-31
 - **Active Branch:** `beta` (synced with `release` @ `v2.1.0`)
-- **CWS Status:** **`v2.1.0`** packaged cleanly into `dist/chrome-kitty-v2.1.0.zip` and published to GitHub Releases. `PRIVACY.md` live at `https://github.com/anubhavbaghel/chromekitty/blob/release/PRIVACY.md`.
+- **CWS Status:** **`v1.2.0`** is **Published - unlisted** (approved 2026-12-31). **`v2.1.0`** packaged cleanly into `dist/chrome-kitty-v2.1.0.zip` and published to GitHub Releases (ready to upload as update). `PRIVACY.md` live at `https://github.com/anubhavbaghel/chromekitty/blob/release/PRIVACY.md`.
 - **Last Done:**
   - Restored collapsible **Test mode** animation tester (24 animations incl. `duo_fight_standoff` & `duo_play_fight`) in `popup/popup.{html,css,js}`, auto-gated to unpacked installs via `!('update_url' in chrome.runtime.getManifest())` so CWS builds never show it.
   - Added continuity planning docs in `docs/` (`animation_production_plan.md`, `duo_interaction_storyboards.md`, `cat_audio_plan.md`).
