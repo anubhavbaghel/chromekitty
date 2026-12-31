@@ -18,7 +18,52 @@
   const soundToggle = document.getElementById('toggle-sound');
   const catButtons = document.querySelectorAll('.cat-btn');
   const duoFightBtn = document.getElementById('btn-duo-fight');
+  const devPanel = document.getElementById('dev-panel');
+  const testSelect = document.getElementById('test-animation-select');
+  const testBtn = document.getElementById('btn-test-anim');
+  const testStopBtn = document.getElementById('btn-test-stop');
   const bondStatus = document.getElementById('bond-status');
+
+  // Show manual Test mode only when loaded unpacked from the project folder
+  // (Chrome Web Store installs always include manifest.update_url)
+  const isUnpackedDev = Boolean(
+    typeof chrome !== 'undefined' &&
+    chrome.runtime &&
+    typeof chrome.runtime.getManifest === 'function' &&
+    !('update_url' in chrome.runtime.getManifest())
+  );
+
+  const ALL_SHARED_ANIMS = [
+    'idle', 'walk', 'run', 'loaf', 'lay', 'sleep',
+    'eat', 'drink', 'groom', 'yawn', 'stretch', 'curious',
+    'shake', 'petting', 'wake_up', 'small_hop', 'stalk', 'scratch',
+    'pounce', 'paw_tap', 'vertical_jump', 'duo_nose_lean', 'duo_play_fight',
+    'duo_fight_standoff'
+  ];
+
+  const TEST_ANIMATIONS = {
+    black: ALL_SHARED_ANIMS,
+    white: ALL_SHARED_ANIMS,
+    both: ALL_SHARED_ANIMS
+  };
+
+  function syncTestOptions(activeMode) {
+    if (!testSelect || !isUnpackedDev) return;
+    const list = TEST_ANIMATIONS[activeMode] || TEST_ANIMATIONS.white;
+    const prev = testSelect.value;
+    testSelect.replaceChildren();
+    list.forEach((name) => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      testSelect.appendChild(opt);
+    });
+    if (list.includes(prev)) {
+      testSelect.value = prev;
+    } else if (list.includes('loaf')) {
+      testSelect.value = 'loaf';
+    }
+  }
   const barEnergy = document.getElementById('bar-energy');
   const barFullness = document.getElementById('bar-fullness');
   const barHappiness = document.getElementById('bar-happiness');
@@ -110,6 +155,10 @@
     if (duoFightBtn) {
       duoFightBtn.hidden = activeMode !== 'both' || !enabled;
     }
+    if (devPanel) {
+      devPanel.hidden = !isUnpackedDev;
+    }
+    syncTestOptions(activeMode);
 
     const needs = settings.needs && typeof settings.needs === 'object' ? settings.needs : settings;
     setNeedBar(barEnergy, valEnergy, clampNeed(needs.energy ?? settings.energy, 100));
@@ -233,6 +282,18 @@
             });
           }
         });
+      });
+    }
+
+    if (isUnpackedDev && testBtn && testSelect) {
+      testBtn.addEventListener('click', () => {
+        sendAnimationToActiveTab(testSelect.value, { loop: true });
+      });
+    }
+
+    if (isUnpackedDev && testStopBtn) {
+      testStopBtn.addEventListener('click', () => {
+        sendAnimationToActiveTab('idle', { loop: false });
       });
     }
 

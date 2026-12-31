@@ -194,6 +194,15 @@
         <span>Reset position</span>
       </button>
     </footer>
+
+    <details class="dev-panel" id="dev-panel" hidden>
+      <summary class="dev-summary">Test mode</summary>
+      <div class="dev-row">
+        <select id="test-animation-select" class="dev-select" aria-label="Select animation to test"></select>
+        <button type="button" id="btn-test-anim" class="dev-btn dev-btn-primary">Loop</button>
+        <button type="button" id="btn-test-stop" class="dev-btn" title="Return to autonomous behavior">Auto</button>
+      </div>
+    </details>
   </div>
 
   <script src="../shared/storage.js"></script>
